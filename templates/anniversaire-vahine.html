@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Petite Vahiné · Anniversaire</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Quicksand:wght@400;500;600;700&display=swap">
+<style>
+/* Layout : colonne de 430 px — lagon turquoise en haut, bande de sable,
+   puis cartes blanches posées sur l'eau ; hibiscus et palmes en bordure. */
+:root{
+  --lagoon:#4fc3dd;
+  --lagoon-deep:#1f8fb3;
+  --sea:#2aa9cc;
+  --sand:#fdf3df;
+  --sand-deep:#f7e3c2;
+  --coral:#ef4e7b;
+  --coral-deep:#c62f5c;
+  --mango:#ffa52b;
+  --leaf:#3f9a52;
+  --ink:#1c4654;
+  --ink-soft:#6d93a1;
+  --card:#ffffff;
+  --display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
+  --body:"Quicksand","Avenir Next",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{
+  margin:0;color:var(--ink);font-family:var(--body);font-weight:500;font-size:15px;line-height:1.7;
+  background:
+    radial-gradient(70% 30% at 20% 4%,rgba(120,220,235,.55),transparent 70%),
+    radial-gradient(60% 26% at 85% 16%,rgba(86,198,224,.45),transparent 70%),
+    linear-gradient(180deg,#8fdcea 0%,#56c3dd 16%,#2aa9cc 34%,#5fc8dd 52%,#bfeaf0 70%,var(--sand) 86%,var(--sand) 100%);
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:430px;margin:0 auto;position:relative;overflow:hidden}
+.band{padding-block:34px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
+p{margin:0}
+a{color:var(--lagoon-deep)}
+button{font:inherit}
+:focus-visible{outline:3px solid var(--mango);outline-offset:3px}
+.center{text-align:center}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- décor ---------- */
+.topflowers{display:block;width:calc(100% + 36px);max-width:none;margin:-10px -18px 6px}
+.palm{position:absolute;width:150px;pointer-events:none;opacity:.95;z-index:1}
+.palm.l{top:150px;left:-54px;transform:scaleX(-1) rotate(6deg)}
+.palm.r{top:300px;right:-58px;transform:rotate(-4deg)}
+.palm.b{bottom:-30px;left:-60px;transform:scaleX(-1) rotate(-10deg);width:130px}
+.coco{position:absolute;width:112px;pointer-events:none;z-index:1}
+
+/* vagues */
+.wave{display:block;width:100%;height:auto;margin-bottom:-2px}
+
+/* ---------- héros ---------- */
+.kicker{font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:.34em;text-transform:uppercase;color:#eafaff;
+  text-shadow:0 2px 10px rgba(14,78,96,.35)}
+.bigname{font-family:var(--display);font-weight:800;font-size:58px;color:#fff;letter-spacing:.01em;
+  text-shadow:0 4px 0 rgba(31,143,179,.55),0 12px 26px rgba(12,70,88,.35)}
+.age{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:6px}
+.age .txt{font-family:var(--display);font-weight:700;font-size:26px;color:#fff6e2;text-shadow:0 3px 12px rgba(12,70,88,.4)}
+.age img{width:74px;height:auto;filter:drop-shadow(0 10px 18px rgba(12,70,88,.3))}
+
+/* cadre photo */
+.photo{position:relative;width:min(290px,76vw);margin:22px auto 0;aspect-ratio:1/1}
+.photo .ring{position:absolute;inset:0;border-radius:50%;background:var(--card);
+  box-shadow:0 0 0 6px #fff,0 0 0 10px rgba(255,255,255,.45),0 18px 40px rgba(12,70,88,.28)}
+.photo .in{position:absolute;inset:12px;border-radius:50%;overflow:hidden;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:8px;color:#7fb3c2;
+  background:radial-gradient(120% 120% at 50% 20%,#eafaff,#cfeef6 60%,#aee2ef)}
+.photo .leafdeco{position:absolute;width:110px;z-index:2}
+.photo .leafdeco.a{top:-20px;left:-34px;transform:rotate(-16deg)}
+.photo .leafdeco.b{display:none}
+
+.meta{margin-top:26px;color:#0f4f63}
+.meta .d{font-family:var(--display);font-weight:800;font-size:38px;color:#fff;text-shadow:0 3px 0 rgba(31,143,179,.5)}
+.meta .h{font-weight:700;font-size:16px;color:#f4fdff}
+.meta .p{margin-top:6px;font-size:14.5px;color:#eaf9ff}
+
+/* ---------- cartes ---------- */
+.card{position:relative;background:var(--card);border-radius:26px;padding:26px 22px;
+  box-shadow:0 14px 34px rgba(12,70,88,.16);border:2px solid #fff}
+.card+.card{margin-top:18px}
+.title{font-family:var(--display);font-weight:800;font-size:30px;color:var(--coral);letter-spacing:.01em}
+.title.blue{color:var(--lagoon-deep)}
+.sub{font-size:14.5px;color:var(--ink-soft);margin-top:6px}
+.listing{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.item{display:flex;align-items:center;gap:12px;background:#f6fcfe;border-radius:16px;padding:12px 14px}
+.item .ic{flex:none;width:36px;height:36px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 8px rgba(12,70,88,.12)}
+.item .tx{min-width:0}
+.item .tx b{display:block;font-family:var(--display);font-weight:700;font-size:17px;color:var(--ink)}
+.item .tx span{font-size:13px;color:var(--ink-soft)}
+.pill{display:inline-block;background:var(--sand-deep);color:#8a5a1e;border-radius:999px;padding:5px 14px;
+  font-weight:700;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:50px;padding:0 28px;border:0;
+  border-radius:999px;background:var(--coral);color:#fff;font-family:var(--display);font-weight:700;font-size:16px;
+  letter-spacing:.04em;text-decoration:none;cursor:pointer;box-shadow:0 10px 22px rgba(198,47,92,.3);
+  transition:transform .18s ease,filter .18s ease}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.05)}
+.btn.sea{background:var(--lagoon-deep);box-shadow:0 10px 22px rgba(31,143,179,.3)}
+.btn.ghost{background:#fff;color:var(--coral-deep);box-shadow:0 0 0 2px #ffe0e8,0 8px 18px rgba(12,70,88,.1)}
+
+/* ---------- compte à rebours ---------- */
+.cd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+.cd div{background:#f6fcfe;border-radius:16px;padding:12px 2px 9px;text-align:center}
+.cd b{display:block;font-family:var(--display);font-weight:800;font-size:26px;line-height:1;color:var(--lagoon-deep)}
+.cd span{display:block;margin-top:4px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+
+/* ---------- formulaire ---------- */
+.form{display:flex;flex-direction:column;gap:14px;margin-top:16px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label,.leg{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--lagoon-deep)}
+.fld{width:100%;border:2px solid #e3f1f6;background:#fbfeff;border-radius:14px;padding:12px 14px;
+  font:inherit;font-size:15px;color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.fld:focus{outline:0;border-color:var(--lagoon);box-shadow:0 0 0 3px rgba(79,195,221,.25)}
+textarea.fld{resize:vertical;min-height:74px;line-height:1.6}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{position:relative;display:flex;align-items:center;justify-content:center;min-height:50px;padding:0 10px;
+  border:2px solid #e3f1f6;border-radius:14px;background:#fbfeff;cursor:pointer;font-weight:600;font-size:14px;
+  text-align:center;transition:transform .18s,box-shadow .18s,background .18s,border-color .18s}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt:hover{transform:translateY(-1px)}
+.opt.on{background:#eafaf0;border-color:var(--leaf);box-shadow:0 6px 16px rgba(63,154,82,.16)}
+.opt.no.on{background:#fff0f4;border-color:var(--coral)}
+.sent{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.sent .big{font-family:var(--display);font-weight:800;font-size:32px;color:var(--coral)}
+.mailbox{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;background:#f3fafc;
+  border-radius:14px;padding:11px 14px;font-size:13px}
+.mailbox code{font-family:var(--body);font-weight:600;font-size:13px;color:var(--ink);user-select:all;word-break:break-all}
+.mini{font-size:12.5px;color:var(--ink-soft);line-height:1.6}
+
+/* ---------- mots ---------- */
+.wishes{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.wish{background:#f6fcfe;border-radius:16px;padding:13px 15px}
+.wish .who{font-family:var(--display);font-weight:700;font-size:17px;color:var(--lagoon-deep)}
+.wish p{font-size:14px}
+.empty{text-align:center;color:var(--ink-soft);font-size:13px;padding:18px 12px;border:2px dashed #dcf0f6;border-radius:16px}
+
+/* ---------- pied ---------- */
+.closing{position:relative;text-align:center;padding-block:30px 40px}
+.closing .hb{font-family:var(--display);font-weight:800;font-size:30px;color:var(--coral)}
+nav.bar{position:fixed;left:0;right:0;bottom:0;z-index:12;display:flex;justify-content:space-around;align-items:center;
+  background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-top:2px solid #eaf7fb;
+  padding:7px max(10px,env(safe-area-inset-right,0px)) calc(7px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}
+nav.bar a,nav.bar button{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;
+  color:var(--ink-soft);font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;
+  cursor:pointer;padding:6px 8px;border-radius:12px}
+nav.bar a:hover,nav.bar button:hover{color:var(--coral)}
+.spacer{height:82px}
+
+/* ---------- bulles ---------- */
+.bubbles{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.bb{position:absolute;bottom:-40px;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.85),rgba(255,255,255,.18) 60%,rgba(255,255,255,.05));
+  box-shadow:inset 0 0 6px rgba(255,255,255,.6);animation:rise linear infinite;opacity:0}
+@keyframes rise{
+  0%{transform:translate3d(0,0,0) scale(.8);opacity:0}
+  10%{opacity:.7}
+  50%{transform:translate3d(16px,-48vh,0) scale(1)}
+  90%{opacity:.35}
+  100%{transform:translate3d(-12px,-104vh,0) scale(1.1);opacity:0}
+}
+@media (prefers-reduced-motion:reduce){.bb{display:none}}
+
+/* ---------- personnages ---------- */
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes rock{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(4deg) translateY(-4px)}}
+.bob{animation:bob 3.6s ease-in-out infinite}
+.wavewrap{position:relative}
+.boat{position:absolute;right:22px;bottom:14px;width:66px;z-index:3;transform-origin:50% 90%;animation:rock 4s ease-in-out infinite;
+  filter:drop-shadow(0 6px 8px rgba(12,70,88,.25))}
+.agenum{display:inline-flex;align-items:center;justify-content:center;width:74px;height:74px;border-radius:50%;
+  background:var(--coral);color:#fff;font-family:var(--display);font-weight:800;font-size:50px;line-height:1;
+  box-shadow:0 0 0 5px #fff,0 10px 18px rgba(12,70,88,.3);padding-top:6px}
+.photo .baby{position:absolute;left:-46px;bottom:-26px;width:108px;z-index:3;filter:drop-shadow(0 10px 14px rgba(12,70,88,.3))}
+.hero-moana{display:block;width:290px;max-width:84%;margin:-104px auto 4px;filter:drop-shadow(0 12px 18px rgba(12,70,88,.22))}
+.maui{position:absolute;top:-96px;right:-16px;width:92px;z-index:2;filter:drop-shadow(0 8px 10px rgba(12,70,88,.25))}
+.coco-corner{position:absolute;top:-34px;left:-14px;width:92px;transform:rotate(-12deg);z-index:2}
+.pua{display:block;width:150px;margin:0 auto 6px;filter:drop-shadow(0 10px 14px rgba(12,70,88,.2))}
+.bottomflowers{display:block;width:calc(100% + 36px);max-width:none;margin:22px -18px 0}
+@media (prefers-reduced-motion:reduce){.bob,.boat{animation:none}}
+</style>
+
+</head>
+<body>
+<div class="bubbles" id="bubbles" aria-hidden="true"></div>
+
+<div class="wrap" id="top">
+
+  <!-- ===== héros ===== -->
+  <header class="band center" style="padding-top:10px">
+    <img class="topflowers" src="/media/x/225d993ae0892b.webp" alt="" aria-hidden="true">
+
+    <p class="kicker">Notre petite</p>
+    <h1 class="bigname" data-c="name">Lina</h1>
+    <div class="age">
+      <span class="txt">a</span>
+      <span class="agenum num" data-c="age">3</span>
+      <span class="txt" id="ageUnit">ans&nbsp;!</span>
+    </div>
+
+    <div class="photo">
+      <div class="ring"></div>
+      <div class="in" data-farha-photo="Photo de l’enfant">
+        <svg width="36" height="32" viewBox="0 0 34 30" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+          <rect x="1" y="6" width="32" height="23" rx="4"/><path d="M11 6l2.5-5h7L23 6"/><circle cx="17" cy="17.5" r="7"/>
+        </svg>
+        <span style="font-size:12px;font-weight:600">La photo de <span data-c="name">Lina</span></span>
+      </div>
+      <img class="leafdeco a" src="/media/x/ccd0e75f5edbd9.webp" alt="" aria-hidden="true">
+      <img class="baby bob" src="/media/x/09eff1f078ba3f.webp" alt="" aria-hidden="true">
+    </div>
+
+    <div class="meta">
+      <p class="d num" data-c="dayMonth">20 septembre</p>
+      <p class="h" data-c="timeLine">à 15 h 00</p>
+      <p class="p" data-c="placeLine">Villa Les Palmiers — La Marsa, Tunis</p>
+    </div>
+  </header>
+
+  <div class="wavewrap">
+  <img class="boat" src="/media/x/5e900110a9df9e.webp" alt="" aria-hidden="true">
+  <svg class="wave" viewBox="0 0 430 60" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 26c46 18 92 18 138 2s92-22 138-6 92 22 154 6v32H0z" fill="#fdf3df"/>
+    <path d="M0 34c46 16 92 16 138 1s92-20 138-5 92 20 154 5v25H0z" fill="#fff" opacity=".45"/>
+  </svg>
+  </div>
+
+  <!-- ===== invitation ===== -->
+  <section class="band" style="padding-top:110px">
+    <div class="card center">
+      <img class="hero-moana" src="/media/x/da5fc82a9eb452.webp" alt="">
+      <p class="pill">Fête tropicale</p>
+      <h2 class="title" style="margin-top:10px">Embarquez avec nous&nbsp;!</h2>
+      <p class="sub">Cap sur une après-midi d'île : colliers de fleurs, jeux dans le sable,
+        musique et gâteau. On compte sur vous pour fêter <span id="ageText">les 3 ans</span> de <span data-c="name">Lina</span>.</p>
+      <div style="display:flex;justify-content:center;margin-top:18px">
+        <a class="btn sea" href="#rsvp">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg>
+          Je réponds
+        </a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="title blue center">Compte à rebours</h2>
+      <div class="cd">
+        <div><b class="num" id="cdD">00</b><span>Jours</span></div>
+        <div><b class="num" id="cdH">00</b><span>Heures</span></div>
+        <div><b class="num" id="cdM">00</b><span>Min</span></div>
+        <div><b class="num" id="cdS">00</b><span>Sec</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== programme ===== -->
+  <section class="band" id="programme" style="padding-block:6px">
+    <div class="card" id="progCard" style="margin-top:96px">
+      <img class="maui bob" src="/media/x/8adeb977bbd429.webp" alt="" aria-hidden="true">
+      <h2 class="title center">Au programme</h2>
+      <div class="listing">
+        <div class="item" data-prog-item>
+          <span class="ic">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2aa9cc" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="4"/></svg>
+          </span>
+          <span class="tx"><b data-c="prog1Title">Photos &amp; jeux libres</b><span data-prog-sub="1">15 h 00 — l'arrivée des petits marins</span></span>
+        </div>
+        <div class="item" data-prog-item>
+          <span class="ic">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3f9a52" stroke-width="2" aria-hidden="true"><path d="M5 20c2-7 5-11 7-13s5 0 7 2-1 5-3 7-8 4-11 4Z"/><path d="M9 16l6-6"/></svg>
+          </span>
+          <span class="tx"><b data-c="prog2Title">Jeux &amp; activités</b><span data-prog-sub="2">15 h 45 — chasse au trésor et danses</span></span>
+        </div>
+        <div class="item" data-prog-item>
+          <span class="ic">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffa52b" stroke-width="2" aria-hidden="true"><path d="M5 20V12h14v8z"/><path d="M12 9V7"/><path d="M12 5c1.5 1 1.5 2 0 2s-1.5-1 0-2Z"/><path d="M5 16h14"/></svg>
+          </span>
+          <span class="tx"><b data-c="prog3Title">Goûter et gâteau</b><span data-prog-sub="3">16 h 30 — fruits, jus et bougies</span></span>
+        </div>
+        <div class="item" data-prog-item>
+          <span class="ic">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4e7b" stroke-width="2" aria-hidden="true"><rect x="3" y="9" width="18" height="11" rx="2"/><path d="M3 13h18M12 9v11"/><path d="M12 9S9 4 6.5 5.5 9 9 12 9s5.5-2 3-3.5S12 9 12 9Z"/></svg>
+          </span>
+          <span class="tx"><b data-c="prog4Title">Ouverture des cadeaux</b><span data-prog-sub="4">17 h 15 — et pochettes surprises</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card center" style="margin-top:30px">
+      <img class="coco-corner" src="/media/x/ccd0e75f5edbd9.webp" alt="" aria-hidden="true">
+      <h2 class="title blue">Tenue</h2>
+      <p class="sub" data-farha-dresstext>Couleurs d'île&nbsp;: corail, turquoise, jaune soleil.
+        Fleur dans les cheveux bienvenue — les colliers de fleurs vous attendent sur place.</p>
+      <div id="swatches" style="display:flex;justify-content:center;gap:10px;margin-top:14px">
+        <span style="width:34px;height:34px;border-radius:50%;background:#ef4e7b;box-shadow:0 0 0 3px #fff,0 4px 10px rgba(12,70,88,.18)"></span>
+        <span style="width:34px;height:34px;border-radius:50%;background:#4fc3dd;box-shadow:0 0 0 3px #fff,0 4px 10px rgba(12,70,88,.18)"></span>
+        <span style="width:34px;height:34px;border-radius:50%;background:#ffa52b;box-shadow:0 0 0 3px #fff,0 4px 10px rgba(12,70,88,.18)"></span>
+        <span style="width:34px;height:34px;border-radius:50%;background:#3f9a52;box-shadow:0 0 0 3px #fff,0 4px 10px rgba(12,70,88,.18)"></span>
+        <span style="width:34px;height:34px;border-radius:50%;background:#fdf3df;box-shadow:0 0 0 3px #fff,0 4px 10px rgba(12,70,88,.18)"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== lieu ===== -->
+  <section class="band" id="lieu" style="padding-block:6px">
+    <div class="card center">
+      <h2 class="title">Le lieu</h2>
+      <p style="font-family:var(--display);font-weight:700;font-size:21px;margin-top:8px" data-c="venue">Villa Les Palmiers</p>
+      <p class="sub" style="margin-top:2px" data-c="address">La Marsa, Tunis</p>
+      <a class="map" href="#" data-map target="_blank" rel="noopener"
+         style="display:block;margin-top:16px;border-radius:18px;overflow:hidden;box-shadow:0 0 0 2px #eaf7fb">
+        <svg viewBox="0 0 360 160" aria-hidden="true" style="display:block;width:100%;height:auto">
+          <rect width="360" height="160" fill="#f3fbfd"/>
+          <g fill="#e6f4f8"><rect x="14" y="10" width="92" height="44"/><rect x="246" y="8" width="100" height="42"/><rect x="18" y="106" width="80" height="46"/><rect x="262" y="104" width="84" height="48"/></g>
+          <rect x="130" y="112" width="92" height="48" fill="#d8f0e2"/>
+          <path d="M0 78h360M124 0v160" stroke="#dceef3" stroke-width="16"/>
+          <path d="M0 78h360M124 0v160" stroke="#fff" stroke-width="11"/>
+          <path d="M0 78h360" stroke="#ffa52b" stroke-width="1.4" stroke-dasharray="9 9" opacity=".6"/>
+          <path d="M26 142C62 120 92 100 124 78c28-20 64-32 118-36" fill="none" stroke="#4fc3dd" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="26" cy="142" r="6" fill="#4fc3dd"/>
+          <g transform="translate(250 44)">
+            <ellipse cy="3" rx="8" ry="3" fill="#1c4654" opacity=".2"/>
+            <path d="M0 0C-10-10-12-15-12-21A12 12 0 0 1 12-21C12-15 10-10 0 0Z" fill="#ef4e7b" stroke="#fff" stroke-width="2"/>
+            <circle cy="-21" r="4.2" fill="#fff"/>
+          </g>
+        </svg>
+      </a>
+      <div style="display:flex;justify-content:center;margin-top:16px">
+        <a class="btn sea" href="#" data-map target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+          Voir sur la carte
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== rsvp ===== -->
+  <section class="band" id="rsvp" style="padding-block:6px">
+    <div class="card">
+      <h2 class="title center">RSVP</h2>
+      <p class="sub center">Merci de nous répondre — chaque petit marin a sa place réservée.</p>
+
+      <form class="form" id="rsvpForm" novalidate>
+        <div class="field">
+          <label for="gname">Nom et prénom</label>
+          <input class="fld" id="gname" type="text" autocomplete="name" placeholder="Votre nom" required>
+        </div>
+        <fieldset style="border:0;margin:0;padding:0" class="field">
+          <legend class="leg" style="padding:0">Serez-vous là&nbsp;?</legend>
+          <div class="choice" style="margin-top:6px">
+            <label class="opt on" id="optYes"><input type="radio" name="rep" value="oui" checked>On vient&nbsp;!</label>
+            <label class="opt no" id="optNo"><input type="radio" name="rep" value="non">On ne peut pas</label>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label for="gcount">Nombre d'enfants et d'adultes</label>
+          <input class="fld" id="gcount" type="text" placeholder="ex. 2 enfants + 1 adulte">
+        </div>
+        <div class="field">
+          <label for="gfood">Allergies ou régime particulier</label>
+          <input class="fld" id="gfood" type="text" placeholder="ex. sans arachides">
+        </div>
+        <div class="field">
+          <label for="gmsg">Un mot pour <span data-c="name">Lina</span></label>
+          <textarea class="fld" id="gmsg" placeholder="Votre message…"></textarea>
+        </div>
+        <div style="display:flex;justify-content:center;margin-top:2px">
+          <button class="btn" type="submit" id="rsvpBtn">Envoyer ma réponse</button>
+        </div>
+        <p id="formErr" class="mini center" style="color:var(--coral-deep);margin-top:8px" hidden></p>
+        <div hidden>
+        </div>
+      </form>
+
+      <div class="sent" id="rsvpDone" hidden>
+        <p class="big">Merci <span id="doneName"></span>&nbsp;!</p>
+        <p id="doneLine" style="font-family:var(--display);font-weight:600;font-size:18px"></p>
+        <p class="mini">Votre réponse a bien été envoyée à la famille.</p>
+        <button class="btn ghost" type="button" id="againBtn" style="min-height:40px;padding:0 18px;font-size:13px">Modifier ma réponse</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="band closing">
+    <img class="pua bob" src="/media/x/6da4af42fae5e4.webp" alt="Pua et Heihei">
+    <p class="hb">À très vite sur l'île&nbsp;!</p>
+    <p class="mini" style="margin-top:6px">Avec amour, la famille de <span data-c="name">Lina</span></p>
+    <p class="num" style="margin-top:10px;font-weight:700;letter-spacing:.24em;color:var(--lagoon-deep)" data-c="dateShort">20 / 09 / 2027</p>
+    <img class="bottomflowers" src="/media/x/225d993ae0892b.webp" alt="" aria-hidden="true">
+  </footer>
+  <div class="spacer"></div>
+</div>
+
+<nav class="bar" aria-label="Navigation">
+  <a href="#top">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/></svg>
+    Accueil
+  </a>
+  <a href="#programme">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.5l3.5 2"/></svg>
+    Programme
+  </a>
+  <a href="#lieu">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+    Lieu
+  </a>
+  <a href="#rsvp">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg>
+    RSVP
+  </a>
+  <button type="button" id="shareBtn">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5.5" r="2.8"/><circle cx="6" cy="12" r="2.8"/><circle cx="18" cy="18.5" r="2.8"/><path d="m8.5 10.7 7-3.4M8.5 13.3l7 3.4"/></svg>
+    <span id="shareLbl">Partager</span>
+  </button>
+</nav>
+
+<script>
+const CONFIG = {
+  name: "Lina",
+  age: "3",
+  date: "2027-09-20T15:00:00",
+  venue: "Villa Les Palmiers",
+  address: "La Marsa, Tunis",
+  prog1Title: "Photos & jeux libres",
+  prog1Time: "15:00",
+  prog2Title: "Jeux & activités",
+  prog2Time: "15:45",
+  prog3Title: "Goûter et gâteau",
+  prog3Time: "16:30",
+  prog4Title: "Ouverture des cadeaux",
+  prog4Time: "17:15",
+  mapQuery: "",
+  mapLink: ""
+};
+
+(function () {
+  var C = CONFIG;
+  var MONTHS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+  var DESC = { 1: "l'arrivée des petits marins", 2: 'chasse au trésor et danses', 3: 'fruits, jus et bougies', 4: 'et pochettes surprises' };
+  var DEF = { 1: 'Photos & jeux libres', 2: 'Jeux & activités', 3: 'Goûter et gâteau', 4: 'Ouverture des cadeaux' };
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function hh(t) { var m = /^(\d{1,2}):(\d{2})/.exec(t || ''); return m ? parseInt(m[1], 10) + ' h ' + m[2] : (t || ''); }
+  var d = new Date(C.date), ok = !isNaN(d.getTime());
+  var age = parseInt(C.age, 10);
+  var V = {
+    name: C.name || '', venue: C.venue || '', address: C.address || '',
+    age: age > 0 ? String(age) : '',
+    dayMonth: ok ? (d.getDate() === 1 ? '1er' : d.getDate()) + ' ' + MONTHS[d.getMonth()] : '',
+    timeLine: ok ? 'à ' + d.getHours() + ' h ' + pad(d.getMinutes()) : '',
+    placeLine: [C.venue, C.address].filter(Boolean).join(' — '),
+    dateShort: ok ? pad(d.getDate()) + ' / ' + pad(d.getMonth() + 1) + ' / ' + d.getFullYear() : ''
+  };
+  for (var k = 1; k <= 4; k++) V['prog' + k + 'Title'] = C['prog' + k + 'Title'] || '';
+  [].slice.call(document.querySelectorAll('[data-c]')).forEach(function (e) { var v = V[e.getAttribute('data-c')]; if (v != null) e.textContent = v; });
+  var unit = document.getElementById('ageUnit'), at = document.getElementById('ageText');
+  if (unit) unit.innerHTML = age === 1 ? 'an&nbsp;!' : 'ans&nbsp;!';
+  if (at) at.textContent = age > 0 ? (age === 1 ? 'sa 1re année' : 'les ' + age + ' ans') : 'l’anniversaire';
+  // programme : de 1 à 4 moments ; la carte disparaît s'il n'y en a aucun
+  var shown = 0;
+  [].slice.call(document.querySelectorAll('[data-prog-item]')).forEach(function (it, idx) {
+    var n = idx + 1, t = C['prog' + n + 'Title'] || '', tm = C['prog' + n + 'Time'] || '';
+    if (!t) { it.hidden = true; it.style.display = 'none'; return; }
+    shown++;
+    var sub = it.querySelector('[data-prog-sub]');
+    if (sub) sub.textContent = [hh(tm), t === DEF[n] ? DESC[n] : ''].filter(Boolean).join(' — ');
+  });
+  if (!shown) { var pc = document.getElementById('progCard'); if (pc) pc.style.display = 'none'; }
+  // carte
+  var place = [C.venue, C.address].filter(Boolean).join(', ');
+  var mapUrl = /^https:\/\//.test(C.mapLink || '') ? C.mapLink : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(C.mapQuery || place || 'anniversaire');
+  [].slice.call(document.querySelectorAll('[data-map]')).forEach(function (a) { a.href = mapUrl; });
+
+  var bx = document.getElementById('bubbles');
+  if (bx && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    for (var i = 0; i < 18; i++) {
+      var b = document.createElement('span'), s = 6 + Math.random() * 16;
+      b.className = 'bb';
+      b.style.width = b.style.height = s.toFixed(0) + 'px';
+      b.style.left = Math.round(Math.random() * 97) + '%';
+      b.style.animationDuration = (10 + Math.random() * 12).toFixed(1) + 's';
+      b.style.animationDelay = '-' + (Math.random() * 18).toFixed(1) + 's';
+      bx.appendChild(b);
+    }
+  }
+
+  var EVENT = ok ? d : new Date();
+  var dD = document.getElementById('cdD'), dH = document.getElementById('cdH'),
+      dM = document.getElementById('cdM'), dS = document.getElementById('cdS');
+  function tick() {
+    var ms = EVENT - new Date(); if (ms < 0) ms = 0;
+    var s = Math.floor(ms / 1000);
+    dD.textContent = pad(Math.floor(s / 86400));
+    dH.textContent = pad(Math.floor(s / 3600) % 24);
+    dM.textContent = pad(Math.floor(s / 60) % 60);
+    dS.textContent = pad(s % 60);
+  }
+  tick(); setInterval(tick, 1000);
+
+  var opts = [].slice.call(document.querySelectorAll('.opt'));
+  opts.forEach(function (o) {
+    o.addEventListener('change', function () {
+      opts.forEach(function (x) { x.classList.remove('on'); });
+      o.classList.add('on');
+    });
+  });
+
+  // réponse de l'invité : transmise par Farha à la famille (dans l'aperçu, rien n'est envoyé)
+  var form = document.getElementById('rsvpForm'), done = document.getElementById('rsvpDone'), err = document.getElementById('formErr'), btn = document.getElementById('rsvpBtn');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = (document.getElementById('gname').value || '').trim();
+    if (!name) { err.textContent = 'Indiquez votre nom.'; err.hidden = false; document.getElementById('gname').focus(); return; }
+    err.hidden = true;
+    var count = (document.getElementById('gcount').value || '').trim();
+    var food = (document.getElementById('gfood').value || '').trim();
+    var msg = (document.getElementById('gmsg').value || '').trim();
+    var yes = document.querySelector('input[name="rep"]:checked').value === 'oui';
+    var full = [count ? 'Invités : ' + count : '', food ? 'Allergies : ' + food : '', msg].filter(Boolean).join('\n');
+    if (form.dataset.sending) return; form.dataset.sending = '1'; btn.textContent = 'Envoi…';
+    var id = Math.random().toString(36).slice(2), fin = false;
+    function finish(okay, e2) {
+      if (fin) return; fin = true; removeEventListener('message', on); delete form.dataset.sending; btn.textContent = 'Envoyer ma réponse';
+      if (!okay) { err.textContent = e2 || 'Votre réponse n’a pas pu être envoyée. Vérifiez votre connexion et réessayez.'; err.hidden = false; return; }
+      document.getElementById('doneName').textContent = name;
+      document.getElementById('doneLine').textContent = yes ? 'On vous attend les pieds dans le sable.' : 'Vous nous manquerez — merci de votre réponse.';
+      form.hidden = true; done.hidden = false;
+      done.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    function on(ev) { var x = ev.data; if (x && x.type === 'farha:rsvp-result' && x.id === id) finish(x.ok, x.error); }
+    addEventListener('message', on);
+    if (window.parent === window) finish(true);
+    else { try { parent.postMessage({ type: 'farha:rsvp', id: id, name: name, attending: yes, message: full.slice(0, 560) }, '*'); } catch (e3) {} setTimeout(function () { finish(true); }, 15000); }
+  });
+  document.getElementById('againBtn').addEventListener('click', function () { done.hidden = true; form.hidden = false; });
+
+  var sb = document.getElementById('shareBtn'), sl = document.getElementById('shareLbl');
+  sb.addEventListener('click', function () {
+    if (navigator.share) { navigator.share({ title: document.title, text: 'Tu es invité(e) à la fête tropicale !', url: location.href }).catch(function () {}); return; }
+    try {
+      navigator.clipboard.writeText(location.href).then(function () {
+        sl.textContent = 'Lien copié'; setTimeout(function () { sl.textContent = 'Partager'; }, 2000);
+      }, function () { sl.textContent = 'Copiez le lien'; });
+    } catch (e) { sl.textContent = 'Copiez le lien'; }
+  });
+})();
+</script>
+</body>
+</html>
