@@ -360,14 +360,8 @@ nav.bar a:hover,nav.bar button:hover{color:var(--coral)}
             <label class="opt no" id="optNo"><input type="radio" name="rep" value="non">On ne peut pas</label>
           </div>
         </fieldset>
-        <div class="field">
-          <label for="gcount">Nombre d'enfants et d'adultes</label>
-          <input class="fld" id="gcount" type="text" placeholder="ex. 2 enfants + 1 adulte">
-        </div>
-        <div class="field">
-          <label for="gfood">Allergies ou régime particulier</label>
-          <input class="fld" id="gfood" type="text" placeholder="ex. sans arachides">
-        </div>
+        
+        
         <div class="field">
           <label for="gmsg">Un mot pour <span data-c="name">Lina</span></label>
           <textarea class="fld" id="gmsg" placeholder="Votre message…"></textarea>
@@ -396,31 +390,9 @@ nav.bar a:hover,nav.bar button:hover{color:var(--coral)}
     <p class="num" style="margin-top:10px;font-weight:700;letter-spacing:.24em;color:var(--lagoon-deep)" data-c="dateShort">20 / 09 / 2027</p>
     <img class="bottomflowers" src="/media/x/225d993ae0892b.webp" alt="" aria-hidden="true">
   </footer>
-  <div class="spacer"></div>
 </div>
 
-<nav class="bar" aria-label="Navigation">
-  <a href="#top">
-    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/></svg>
-    Accueil
-  </a>
-  <a href="#programme">
-    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.5l3.5 2"/></svg>
-    Programme
-  </a>
-  <a href="#lieu">
-    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>
-    Lieu
-  </a>
-  <a href="#rsvp">
-    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg>
-    RSVP
-  </a>
-  <button type="button" id="shareBtn">
-    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5.5" r="2.8"/><circle cx="6" cy="12" r="2.8"/><circle cx="18" cy="18.5" r="2.8"/><path d="m8.5 10.7 7-3.4M8.5 13.3l7 3.4"/></svg>
-    <span id="shareLbl">Partager</span>
-  </button>
-</nav>
+
 
 <script>
 const CONFIG = {
@@ -519,11 +491,9 @@ const CONFIG = {
     var name = (document.getElementById('gname').value || '').trim();
     if (!name) { err.textContent = 'Indiquez votre nom.'; err.hidden = false; document.getElementById('gname').focus(); return; }
     err.hidden = true;
-    var count = (document.getElementById('gcount').value || '').trim();
-    var food = (document.getElementById('gfood').value || '').trim();
     var msg = (document.getElementById('gmsg').value || '').trim();
     var yes = document.querySelector('input[name="rep"]:checked').value === 'oui';
-    var full = [count ? 'Invités : ' + count : '', food ? 'Allergies : ' + food : '', msg].filter(Boolean).join('\n');
+    var full = msg;
     if (form.dataset.sending) return; form.dataset.sending = '1'; btn.textContent = 'Envoi…';
     var id = Math.random().toString(36).slice(2), fin = false;
     function finish(okay, e2) {
@@ -541,15 +511,6 @@ const CONFIG = {
   });
   document.getElementById('againBtn').addEventListener('click', function () { done.hidden = true; form.hidden = false; });
 
-  var sb = document.getElementById('shareBtn'), sl = document.getElementById('shareLbl');
-  sb.addEventListener('click', function () {
-    if (navigator.share) { navigator.share({ title: document.title, text: 'Tu es invité(e) à la fête tropicale !', url: location.href }).catch(function () {}); return; }
-    try {
-      navigator.clipboard.writeText(location.href).then(function () {
-        sl.textContent = 'Lien copié'; setTimeout(function () { sl.textContent = 'Partager'; }, 2000);
-      }, function () { sl.textContent = 'Copiez le lien'; });
-    } catch (e) { sl.textContent = 'Copiez le lien'; }
-  });
 })();
 </script>
 </body>
