@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Monde de Blocs · Anniversaire</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+[hidden]{display:none!important}
+/* Layout : colonne de 430 px — ciel à nuages cubiques, bande d'herbe et de terre,
+   puis panneaux « inventaire » en pierre posés sur le monde. */
+:root{
+  --sky:#5bb0ef;
+  --sky-2:#8fd0f7;
+  --grass:#6ac043;
+  --grass-dark:#3f8f28;
+  --dirt:#95603a;
+  --dirt-dark:#6d4328;
+  --stone:#a7a7a7;
+  --stone-dark:#6f6f6f;
+  --panel:#f3efe6;
+  --panel-2:#e3ddd0;
+  --ink:#2b2b2b;
+  --ink-soft:#6b6b6b;
+  --gold:#f2b134;
+  --redstone:#d8463a;
+  --diamond:#36d6d0;
+  --pixel:"Press Start 2P","Courier New",monospace;
+  --body:"Nunito","Trebuchet MS",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sky);color:var(--ink);font-family:var(--body);font-weight:600;font-size:15px;line-height:1.7;
+  -webkit-font-smoothing:antialiased;image-rendering:pixelated}
+.wrap{max-width:430px;margin:0 auto;position:relative;overflow:hidden;
+  background:linear-gradient(180deg,#4aa3e8 0%,#6fbdf2 22%,#9ad6f8 44%,#bfe6fb 60%,#dff1fc 74%,#eef7fd 100%)}
+.band{padding-block:30px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{margin:0;font-family:var(--pixel);font-weight:400;line-height:1.5;text-wrap:balance}
+p{margin:0}
+a{color:#1b6ca8}
+button{font:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.center{text-align:center}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- nuages cubiques ---------- */
+.sky{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.cloud{position:absolute;opacity:.95;animation:drift linear infinite}
+.cloud i{position:absolute;display:block;background:#fff;box-shadow:0 4px 0 rgba(180,214,236,.5)}
+@keyframes drift{from{transform:translateX(-140px)}to{transform:translateX(480px)}}
+
+/* ---------- blocs ---------- */
+.ground{position:relative;z-index:2;height:62px;margin-top:-2px;
+  background:
+    repeating-linear-gradient(90deg,#6ac043 0 24px,#5fb63b 24px 48px) 0 0/100% 18px no-repeat,
+    repeating-linear-gradient(90deg,#9a6340 0 24px,#8a5634 24px 48px) 0 18px/100% 44px no-repeat;
+  box-shadow:inset 0 3px 0 #7ed04f,inset 0 -3px 0 #5d3b22}
+.ground:after{content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 2px,transparent 2px 6px)}
+
+/* ---------- titres ---------- */
+.kicker{font-family:var(--pixel);font-size:10px;letter-spacing:.12em;color:#eaf6ff;
+  text-shadow:2px 2px 0 #2a6ea3}
+.title-block{display:inline-block;margin-top:14px;padding:14px 16px;background:
+  repeating-linear-gradient(90deg,#b4b4b4 0 15px,#a8a8a8 15px 30px),
+  repeating-linear-gradient(0deg,#9e9e9e 0 15px,#b0b0b0 15px 30px);
+  box-shadow:0 6px 0 #6f6f6f,0 10px 0 #4f4f4f,0 14px 20px rgba(14,54,84,.3);
+  border:3px solid #7d7d7d}
+.title-block h1{font-size:26px;color:#fff;text-shadow:3px 3px 0 #4a4a4a,0 0 2px #000;letter-spacing:.02em}
+.title-block .sub{margin-top:8px;font-family:var(--pixel);font-size:9px;color:#3c3c3c;letter-spacing:.1em}
+
+.agebox{display:inline-flex;align-items:center;gap:10px;margin-top:16px;padding:10px 14px;
+  background:repeating-linear-gradient(90deg,#8a5634 0 14px,#95603a 14px 28px);
+  border:3px solid #5d3b22;box-shadow:0 5px 0 #4a2f1b,0 9px 16px rgba(14,54,84,.28)}
+.agebox .n{font-family:var(--pixel);font-size:30px;color:#fff;text-shadow:3px 3px 0 #4a2f1b}
+.agebox .t{font-family:var(--pixel);font-size:11px;color:#ffe6b8}
+.agebox .grass{display:block;height:7px;background:#6ac043;box-shadow:0 2px 0 #4f9c2d}
+
+/* ---------- cadre photo ---------- */
+.photo{position:relative;width:min(262px,70vw);margin:26px auto 0;aspect-ratio:1/1;
+  background:repeating-linear-gradient(90deg,#b4b4b4 0 14px,#a3a3a3 14px 28px);
+  border:4px solid #7d7d7d;box-shadow:0 8px 0 #5f5f5f,0 14px 26px rgba(14,54,84,.3);padding:12px}
+.photo .in{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  background:linear-gradient(180deg,#bfe6fb,#8fd0f7);border:3px solid #6f6f6f;color:#2f6a8d}
+.torch{position:absolute;width:18px;height:62px;top:30px;z-index:2}
+.torch.l{left:-24px}.torch.r{right:-24px}
+
+/* ---------- panneaux ---------- */
+.panel{position:relative;background:var(--panel);border:4px solid #8a8378;
+  box-shadow:inset -3px -3px 0 var(--panel-2),inset 3px 3px 0 #fffdf8,0 8px 0 rgba(90,84,74,.45),0 14px 26px rgba(14,54,84,.18);
+  padding:22px 18px}
+.panel+.panel{margin-top:20px}
+.panel h2{font-size:14px;color:#3a3a3a;letter-spacing:.04em}
+.panel .lead{margin-top:12px;font-size:15px;color:#4a4a4a;font-weight:600}
+.tag{display:inline-block;font-family:var(--pixel);font-size:8.5px;letter-spacing:.1em;color:#fff;background:var(--grass-dark);
+  padding:7px 10px;box-shadow:0 3px 0 #2c6b1b}
+.tag.red{background:var(--redstone);box-shadow:0 3px 0 #9c2f26}
+.tag.blue{background:#2f80b8;box-shadow:0 3px 0 #1e5c88}
+
+/* ---------- bouton ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:50px;padding:0 24px;border:0;
+  font-family:var(--pixel);font-size:10px;letter-spacing:.06em;color:#fff;text-decoration:none;cursor:pointer;
+  background:#6ac043;border:3px solid #3f8f28;box-shadow:0 5px 0 #2c6b1b,0 9px 14px rgba(14,54,84,.25);
+  transition:transform .12s ease,box-shadow .12s ease}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #2c6b1b}
+.btn.stone{background:#9a9a9a;border-color:#6f6f6f;box-shadow:0 5px 0 #545454,0 9px 14px rgba(14,54,84,.25)}
+.btn.red{background:var(--redstone);border-color:#9c2f26;box-shadow:0 5px 0 #7d241d,0 9px 14px rgba(14,54,84,.25)}
+
+/* ---------- compte à rebours ---------- */
+.cd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.cd div{text-align:center;padding:12px 2px 9px;background:repeating-linear-gradient(90deg,#b4b4b4 0 12px,#a8a8a8 12px 24px);
+  border:3px solid #7d7d7d;box-shadow:0 4px 0 #5f5f5f}
+.cd b{display:block;font-family:var(--pixel);font-size:16px;color:#fff;text-shadow:2px 2px 0 #4a4a4a}
+.cd span{display:block;margin-top:6px;font-family:var(--pixel);font-size:7px;color:#3c3c3c;letter-spacing:.06em}
+
+/* ---------- inventaire (programme) ---------- */
+.slots{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.slot{display:flex;align-items:center;gap:12px;padding:10px 12px;background:#cfcabd;
+  border:3px solid #8a8378;box-shadow:inset -2px -2px 0 #b5b0a3,inset 2px 2px 0 #efece4}
+.slot .ic{flex:none;width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:#8f8a7e;
+  border:3px solid #6f6a60}
+.slot .tx{min-width:0}
+.slot .tx b{display:block;font-family:var(--pixel);font-size:10px;color:#2f2f2f;line-height:1.6}
+.slot .tx span{font-size:13px;color:#5a5a5a}
+
+/* ---------- barre de cœurs ---------- */
+.hearts{display:flex;justify-content:center;gap:6px;margin-top:14px}
+
+/* ---------- formulaire ---------- */
+.form{display:flex;flex-direction:column;gap:14px;margin-top:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label,.leg{font-family:var(--pixel);font-size:8px;letter-spacing:.08em;color:#4a4a4a}
+.fld{width:100%;border:3px solid #8a8378;background:#fffdf8;padding:12px 13px;font:inherit;font-size:15px;color:var(--ink);
+  box-shadow:inset 2px 2px 0 #ddd8cc}
+.fld:focus{outline:0;border-color:var(--grass-dark);box-shadow:inset 2px 2px 0 #ddd8cc,0 0 0 3px rgba(63,143,40,.25)}
+textarea.fld{resize:vertical;min-height:74px;line-height:1.6}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.opt{position:relative;display:flex;align-items:center;justify-content:center;min-height:50px;padding:0 8px;cursor:pointer;
+  background:#dcd7ca;border:3px solid #8a8378;font-family:var(--pixel);font-size:8.5px;line-height:1.6;text-align:center;
+  color:#3a3a3a;transition:transform .12s ease,box-shadow .12s ease,background .12s ease}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt.on{background:#9ee07a;border-color:#3f8f28;box-shadow:0 4px 0 #2c6b1b}
+.opt.no.on{background:#f0a49c;border-color:#9c2f26;box-shadow:0 4px 0 #7d241d}
+.sent{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.sent .big{font-family:var(--pixel);font-size:16px;color:var(--grass-dark)}
+.mailbox{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;background:#e7e2d6;
+  border:3px solid #8a8378;padding:10px 12px;font-size:13px}
+.mailbox code{font-family:var(--body);font-weight:700;font-size:13px;color:#2f2f2f;user-select:all;word-break:break-all}
+.mini{font-size:12.5px;color:var(--ink-soft);line-height:1.6;font-weight:600}
+
+/* ---------- messages ---------- */
+.wishes{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.wish{background:#e7e2d6;border:3px solid #8a8378;padding:12px 14px}
+.wish .who{font-family:var(--pixel);font-size:9px;color:#2f6a8d}
+.wish p{margin-top:6px;font-size:14px;color:#3f3f3f}
+.empty{text-align:center;color:var(--ink-soft);font-size:13px;padding:16px 10px;border:3px dashed #b9b2a4;background:#efece4}
+
+/* ---------- carte ---------- */
+.map{display:block;margin-top:14px;border:3px solid #8a8378}
+.map svg{display:block;width:100%;height:auto}
+
+/* ---------- pied ---------- */
+.closing{position:relative;text-align:center;padding-block:28px 40px;
+  background:linear-gradient(180deg,#eef7fd,#dff1fc)}
+.closing h2{font-size:13px;color:#2f6a8d}
+.bedrock{height:34px;background:repeating-linear-gradient(90deg,#6f6f6f 0 22px,#5c5c5c 22px 44px);
+  box-shadow:inset 0 3px 0 #868686}
+@media (prefers-reduced-motion:reduce){.cloud{animation:none}}
+/* ---------- éléments Minecraft ajoutés ---------- */
+.mc-logo{display:block;width:min(330px,82vw);height:auto;margin:12px auto 0;filter:drop-shadow(0 5px 0 rgba(23,72,107,.35));animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.agebox .agenum{display:block;height:58px;width:auto;filter:drop-shadow(2px 3px 0 rgba(74,47,27,.55))}
+.bee-wrap{position:absolute;inset:0;pointer-events:none;z-index:3}
+.bee{position:absolute;top:118px;right:8px;width:72px;height:auto;animation:buzz 7s ease-in-out infinite}
+@keyframes buzz{0%{transform:translate(0,0) rotate(-4deg)}25%{transform:translate(-26px,14px) rotate(3deg)}50%{transform:translate(-8px,30px) rotate(-2deg)}75%{transform:translate(10px,10px) rotate(5deg)}100%{transform:translate(0,0) rotate(-4deg)}}
+.ground .mob{position:absolute;bottom:52px;height:auto;z-index:2;pointer-events:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.18))}
+.ground .alex{left:8px;height:122px;width:auto;animation:walk 1.6s steps(2) infinite}
+.ground .creeper{right:4px;height:136px;width:auto;animation:bob 2.6s ease-in-out infinite}
+@keyframes walk{0%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.panel .tnt{position:absolute;top:-24px;right:-8px;width:58px;height:auto;transform:rotate(8deg);animation:fuse 1.4s ease-in-out infinite;filter:drop-shadow(0 4px 0 rgba(90,84,74,.35))}
+@keyframes fuse{0%,100%{transform:rotate(8deg) scale(1)}50%{transform:rotate(5deg) scale(1.07)}}
+.panel .hammer{position:absolute;top:-22px;right:-6px;width:74px;height:auto;transform-origin:20% 85%;animation:swing 2.4s ease-in-out infinite;filter:drop-shadow(0 4px 0 rgba(90,84,74,.35))}
+@keyframes swing{0%,100%{transform:rotate(0)}50%{transform:rotate(-14deg)}}
+.closing .dog{position:absolute;left:14px;bottom:0;height:92px;width:auto;filter:drop-shadow(0 3px 0 rgba(0,0,0,.2))}
+@media (prefers-reduced-motion:reduce){.mc-logo,.bee,.ground .alex,.ground .creeper,.panel .tnt,.panel .hammer{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="top">
+
+  <!-- ciel -->
+  <div class="sky" aria-hidden="true" id="sky"></div>
+
+  <!-- ===== héros ===== -->
+  <header class="band center" style="position:relative;z-index:1;padding-top:26px;padding-bottom:44px">
+    <div class="bee-wrap" aria-hidden="true"><img class="bee" src="/media/x/0e96eac96e99d4.webp" alt=""></div>
+    <p class="kicker">Mission anniversaire</p>
+    <img class="mc-logo" src="/media/x/7b3cd898a8ce7f.webp" alt="Minecraft">
+
+    <div><div class="title-block">
+      <h1 data-c="nameUp">ADAM</h1>
+      <p class="sub">passe au niveau supérieur</p>
+    </div></div>
+
+    <div><div class="agebox">
+      <img class="agenum" id="ageImg" alt="" src="/media/x/dd5fbe9142688a.webp"><span class="n" id="ageTxt" hidden>8</span>
+      <span class="t" id="ageUnit">ANS</span>
+    </div></div>
+
+    <div class="photo">
+      <svg class="torch l" viewBox="0 0 16 56" aria-hidden="true">
+        <rect x="5" y="18" width="6" height="38" fill="#8a5634"/>
+        <rect x="5" y="18" width="3" height="38" fill="#a06a42"/>
+        <rect x="3" y="8" width="10" height="12" fill="#f2b134"/>
+        <rect x="5" y="2" width="6" height="8" fill="#ffd978"/>
+        <rect x="6" y="0" width="4" height="4" fill="#fff0c2"/>
+      </svg>
+      <svg class="torch r" viewBox="0 0 16 56" aria-hidden="true">
+        <rect x="5" y="18" width="6" height="38" fill="#8a5634"/>
+        <rect x="5" y="18" width="3" height="38" fill="#a06a42"/>
+        <rect x="3" y="8" width="10" height="12" fill="#f2b134"/>
+        <rect x="5" y="2" width="6" height="8" fill="#ffd978"/>
+        <rect x="6" y="0" width="4" height="4" fill="#fff0c2"/>
+      </svg>
+      <div class="in" data-farha-photo="Photo de l’enfant">
+        <svg width="40" height="34" viewBox="0 0 20 17" aria-hidden="true" shape-rendering="crispEdges">
+          <rect x="0" y="3" width="20" height="14" fill="#2f6a8d" opacity=".25"/>
+          <rect x="6" y="0" width="8" height="3" fill="#2f6a8d" opacity=".25"/>
+          <rect x="7" y="7" width="6" height="6" fill="#2f6a8d" opacity=".45"/>
+        </svg>
+        <span style="font-family:var(--pixel);font-size:8px">PHOTO DE <span data-c="nameUp">ADAM</span></span>
+      </div>
+    </div>
+
+    <div class="hearts" aria-hidden="true" id="hearts"></div>
+
+    <p style="margin-top:18px;font-family:var(--pixel);font-size:12px;color:#17486b;text-shadow:1px 1px 0 #d6ecfb">
+      <span data-c="dayUp">SAMEDI 20 MARS</span>
+    </p>
+    <p style="font-family:var(--pixel);font-size:9px;color:#2f6a8d;margin-top:8px" data-c="hours">14:00 &gt; 18:00</p>
+  </header>
+
+  <div class="ground" aria-hidden="true">
+    <img class="mob alex" src="/media/x/6b045f5d925470.webp" alt="">
+    <img class="mob creeper" src="/media/x/c300f0565e6ecf.webp" alt="">
+  </div>
+
+  <!-- ===== invitation ===== -->
+  <section class="band" style="padding-top:22px">
+    <div class="panel center">
+      <span class="tag">Nouvelle quête</span>
+      <h2 style="margin-top:14px">TU ES INVITÉ&nbsp;!</h2>
+      <p class="lead"><span data-c="name">Adam</span> t'attend pour construire, creuser et souffler les bougies.
+        Apporte ta pioche&nbsp;: il y a un trésor caché dans le jardin.</p>
+      <div style="display:flex;justify-content:center;margin-top:18px">
+        <a class="btn" href="#rsvp">JE RÉPONDS</a>
+      </div>
+    </div>
+
+    <div class="panel">
+      <img class="tnt" src="/media/x/e698347e588a36.webp" alt="" aria-hidden="true">
+      <h2 class="center">COMPTE À REBOURS</h2>
+      <div class="cd">
+        <div><b class="num" id="cdD">00</b><span>JOURS</span></div>
+        <div><b class="num" id="cdH">00</b><span>HRS</span></div>
+        <div><b class="num" id="cdM">00</b><span>MIN</span></div>
+        <div><b class="num" id="cdS">00</b><span>SEC</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== programme ===== -->
+  <section class="band" id="programme" style="padding-block:6px">
+    <div class="panel" id="progCard">
+      <h2 class="center">LE PROGRAMME</h2>
+      <div class="slots">
+        <div class="slot" data-prog-item>
+          <span class="ic">
+            <svg width="24" height="24" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="1" y="1" width="4" height="4" fill="#8fd0f7"/><rect x="5" y="1" width="4" height="4" fill="#6ac043"/>
+              <rect x="1" y="5" width="4" height="4" fill="#f2b134"/><rect x="5" y="5" width="4" height="4" fill="#d8463a"/>
+              <rect x="9" y="3" width="2" height="6" fill="#95603a"/>
+            </svg>
+          </span>
+          <span class="tx"><b data-c="prog1Title">ACCUEIL DES JOUEURS</b><span data-prog-sub="1">14 h 00 — on rejoint le monde</span></span>
+        </div>
+        <div class="slot" data-prog-item>
+          <span class="ic">
+            <svg width="24" height="24" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="6" y="1" width="5" height="2" fill="#a7a7a7"/><rect x="8" y="3" width="3" height="2" fill="#a7a7a7"/>
+              <rect x="2" y="6" width="2" height="2" fill="#95603a"/><rect x="4" y="4" width="2" height="2" fill="#95603a"/>
+              <rect x="1" y="8" width="2" height="3" fill="#6d4328"/>
+            </svg>
+          </span>
+          <span class="tx"><b data-c="prog2Title">CHASSE AU TRÉSOR</b><span data-prog-sub="2">14 h 30 — pioches et coffres cachés</span></span>
+        </div>
+        <div class="slot" data-prog-item>
+          <span class="ic">
+            <svg width="24" height="24" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="1" y="5" width="10" height="6" fill="#f3efe6"/><rect x="1" y="7" width="10" height="1" fill="#e2b06a"/>
+              <rect x="3" y="2" width="1" height="3" fill="#d8463a"/><rect x="6" y="2" width="1" height="3" fill="#36d6d0"/>
+              <rect x="9" y="2" width="1" height="3" fill="#f2b134"/>
+              <rect x="3" y="1" width="1" height="1" fill="#ffd978"/><rect x="6" y="1" width="1" height="1" fill="#ffd978"/><rect x="9" y="1" width="1" height="1" fill="#ffd978"/>
+            </svg>
+          </span>
+          <span class="tx"><b data-c="prog3Title">GÂTEAU ET GOÛTER</b><span data-prog-sub="3">16 h 00 — bougies et jus de pomme</span></span>
+        </div>
+        <div class="slot" data-prog-item>
+          <span class="ic">
+            <svg width="24" height="24" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="1" y="4" width="10" height="7" fill="#95603a"/><rect x="1" y="4" width="10" height="2" fill="#a86f45"/>
+              <rect x="5" y="6" width="2" height="3" fill="#f2b134"/>
+              <rect x="3" y="2" width="6" height="2" fill="#6d4328"/>
+            </svg>
+          </span>
+          <span class="tx"><b data-c="prog4Title">OUVERTURE DES COFFRES</b><span data-prog-sub="4">17 h 00 — cadeaux et pochettes surprises</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel center">
+      <img class="hammer" src="/media/x/c2caa93a60b44e.webp" alt="" aria-hidden="true">
+      <span class="tag blue">Équipement</span>
+      <h2 style="margin-top:14px">TENUE D'AVENTURIER</h2>
+      <p class="lead" data-farha-dresstext>Viens à l'aise pour courir&nbsp;: t-shirt, baskets et, si tu veux,
+        une tête de bloc en carton — on en fabriquera sur place.</p>
+      <div id="swatches" style="display:flex;justify-content:center;gap:8px;margin-top:16px">
+        <span style="width:34px;height:34px;background:#6ac043;border:3px solid #3f8f28"></span>
+        <span style="width:34px;height:34px;background:#95603a;border:3px solid #6d4328"></span>
+        <span style="width:34px;height:34px;background:#a7a7a7;border:3px solid #6f6f6f"></span>
+        <span style="width:34px;height:34px;background:#36d6d0;border:3px solid #1f9e9a"></span>
+        <span style="width:34px;height:34px;background:#f2b134;border:3px solid #c88a1b"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== lieu ===== -->
+  <section class="band" id="lieu" style="padding-block:6px">
+    <div class="panel center">
+      <h2>LE SPAWN</h2>
+      <p style="margin-top:12px;font-family:var(--pixel);font-size:11px;color:#2f2f2f;line-height:1.7" data-c="venueUp">VILLA LES OLIVIERS</p>
+      <p class="mini" style="margin-top:6px" data-c="address">La Soukra, Ariana</p>
+      <a class="map" href="#" data-map target="_blank" rel="noopener" aria-label="Ouvrir dans Google Maps">
+        <svg viewBox="0 0 360 150" shape-rendering="crispEdges" aria-hidden="true">
+          <rect width="360" height="150" fill="#cfe7b6"/>
+          <g fill="#bedca2"><rect x="0" y="0" width="360" height="10"/><rect x="0" y="140" width="360" height="10"/></g>
+          <g fill="#9ac97c"><rect x="18" y="18" width="60" height="36"/><rect x="250" y="14" width="70" height="40"/><rect x="26" y="96" width="56" height="34"/><rect x="268" y="94" width="64" height="38"/></g>
+          <rect x="128" y="104" width="86" height="46" fill="#7fc0e8"/>
+          <rect x="0" y="66" width="360" height="18" fill="#b9ad96"/>
+          <rect x="120" y="0" width="18" height="150" fill="#b9ad96"/>
+          <g fill="#f3efe6"><rect x="10" y="74" width="16" height="4"/><rect x="46" y="74" width="16" height="4"/><rect x="82" y="74" width="16" height="4"/><rect x="154" y="74" width="16" height="4"/><rect x="190" y="74" width="16" height="4"/><rect x="226" y="74" width="16" height="4"/><rect x="262" y="74" width="16" height="4"/><rect x="298" y="74" width="16" height="4"/></g>
+          <g>
+            <rect x="238" y="22" width="24" height="24" fill="#d8463a"/>
+            <rect x="238" y="22" width="24" height="6" fill="#e86b60"/>
+            <rect x="246" y="46" width="8" height="12" fill="#9c2f26"/>
+          </g>
+        </svg>
+      </a>
+      <div style="display:flex;justify-content:center;margin-top:16px">
+        <a class="btn stone" href="#" data-map target="_blank" rel="noopener">VOIR LA CARTE</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== rsvp ===== -->
+  <section class="band" id="rsvp" style="padding-block:6px">
+    <div class="panel">
+      <h2 class="center">CONFIRME TA PLACE</h2>
+      <p class="mini center" style="margin-top:10px">Réponds-nous pour qu'on prépare ton équipement.</p>
+
+      <form class="form" id="rsvpForm" novalidate>
+        <div class="field">
+          <label for="gname">NOM DU JOUEUR</label>
+          <input class="fld" id="gname" type="text" autocomplete="name" placeholder="Ton nom" required>
+        </div>
+        <fieldset style="border:0;margin:0;padding:0" class="field">
+          <legend class="leg" style="padding:0">TU VIENS&nbsp;?</legend>
+          <div class="choice">
+            <label class="opt on" id="optYes"><input type="radio" name="rep" value="oui" checked>JE VIENS</label>
+            <label class="opt no" id="optNo"><input type="radio" name="rep" value="non">PAS CETTE FOIS</label>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label for="gmsg">UN MOT POUR <span data-c="nameUp">ADAM</span></label>
+          <textarea class="fld" id="gmsg" placeholder="Ton message…"></textarea>
+        </div>
+        <div style="display:flex;justify-content:center;margin-top:2px">
+          <button class="btn" type="submit" id="rsvpBtn">ENVOYER</button>
+        </div>
+        <p id="formErr" class="mini center" style="color:#b3261e;margin-top:8px" hidden></p>
+      </form>
+
+      <div class="sent" id="rsvpDone" hidden>
+        <p class="big">MERCI <span id="doneName"></span></p>
+        <p class="mini" id="doneLine" style="font-size:14px"></p>
+      </div>
+    </div>
+
+  </section>
+
+  <footer class="closing band">
+    <img class="dog" src="/media/x/32b42d17eccbef.webp" alt="" aria-hidden="true">
+    <h2>À TOUT DE SUITE&nbsp;!</h2>
+    <p class="mini" style="margin-top:10px" data-c="family">La famille d’Adam</p>
+    <p class="num" style="margin-top:10px;font-family:var(--pixel);font-size:10px;color:#2f6a8d" data-c="dateShort">20 / 03 / 2027</p>
+  </footer>
+  <div class="bedrock" aria-hidden="true"></div>
+</div>
+
+<script>
+const CONFIG = {
+  name: "Adam",
+  age: "8",
+  date: "2027-03-20T14:00:00",
+  endTime: "18:00",
+  venue: "Villa Les Oliviers",
+  address: "La Soukra, Ariana",
+  prog1Title: "Accueil des joueurs",
+  prog1Time: "14:00",
+  prog2Title: "Chasse au trésor",
+  prog2Time: "14:30",
+  prog3Title: "Gâteau et goûter",
+  prog3Time: "16:00",
+  prog4Title: "Ouverture des coffres",
+  prog4Time: "17:00",
+  mapQuery: "",
+  mapLink: ""
+};
+
+(function () {
+  var C = CONFIG;
+  var DAYS = ['DIMANCHE','LUNDI','MARDI','MERCREDI','JEUDI','VENDREDI','SAMEDI'];
+  var MONTHS = ['JANVIER','FÉVRIER','MARS','AVRIL','MAI','JUIN','JUILLET','AOÛT','SEPTEMBRE','OCTOBRE','NOVEMBRE','DÉCEMBRE'];
+  var DEF = { 1: 'Accueil des joueurs', 2: 'Chasse au trésor', 3: 'Gâteau et goûter', 4: 'Ouverture des coffres' };
+  var DESC = { 1: 'on rejoint le monde', 2: 'pioches et coffres cachés', 3: 'bougies et jus de pomme', 4: 'cadeaux et pochettes surprises' };
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function hh(t) { var m = /^(\d{1,2}):(\d{2})/.exec(t || ''); return m ? parseInt(m[1], 10) + ' h ' + m[2] : (t || ''); }
+  var d = new Date(C.date), ok = !isNaN(d.getTime()), up = function (x) { return String(x || '').toUpperCase(); };
+  var start = ok ? pad(d.getHours()) + ':' + pad(d.getMinutes()) : '';
+  var V = {
+    name: C.name || '', nameUp: up(C.name), address: C.address || '', venueUp: up(C.venue),
+    dayUp: ok ? DAYS[d.getDay()] + ' ' + (d.getDate() === 1 ? '1ER' : d.getDate()) + ' ' + MONTHS[d.getMonth()] : '',
+    hours: start + (/^\d{1,2}:\d{2}/.test(C.endTime || '') ? ' > ' + C.endTime : ''),
+    family: 'La famille ' + (/^[aeiouàâéèêëîïôöûüAEIOUÀÂÉÈÊËÎÏÔÖÛÜ]/.test(C.name || '') ? 'd’' : 'de ') + (C.name || ''),
+    dateShort: ok ? pad(d.getDate()) + ' / ' + pad(d.getMonth() + 1) + ' / ' + d.getFullYear() : ''
+  };
+  for (var k = 1; k <= 4; k++) V['prog' + k + 'Title'] = up(C['prog' + k + 'Title']);
+  [].slice.call(document.querySelectorAll('[data-c]')).forEach(function (e) { var v = V[e.getAttribute('data-c')]; if (v != null) e.textContent = v; });
+
+  // âge : chiffres en blocs de 1 à 10, sinon en texte
+  var AGE = parseInt(C.age, 10) || 0;
+  var DIGITS = {1:"/media/x/30111b8ea9ab78.webp",2:"/media/x/df00a2a680c242.webp",3:"/media/x/8b272b002196d7.webp",4:"/media/x/97094449abc954.webp",5:"/media/x/11b44c374aa47f.webp",6:"/media/x/a626a539302f58.webp",7:"/media/x/e1f341e41ea5e5.webp",8:"/media/x/dd5fbe9142688a.webp",9:"/media/x/dc0f87f892aa9d.webp",10:"/media/x/042a74079ccd93.webp"};
+  var ai = document.getElementById('ageImg'), at = document.getElementById('ageTxt');
+  if (ai && DIGITS[AGE]) { ai.src = DIGITS[AGE]; ai.alt = String(AGE); }
+  else if (ai) { ai.hidden = true; at.hidden = false; at.textContent = AGE > 0 ? AGE : ''; }
+  document.getElementById('ageUnit').textContent = AGE === 1 ? 'AN' : 'ANS';
+
+  // programme : de 1 à 4 moments ; la carte disparaît s'il n'y en a aucun
+  var shown = 0;
+  [].slice.call(document.querySelectorAll('[data-prog-item]')).forEach(function (it, idx) {
+    var n = idx + 1, t = C['prog' + n + 'Title'] || '', tm = C['prog' + n + 'Time'] || '';
+    if (!t) { it.hidden = true; return; }
+    shown++;
+    var sub = it.querySelector('[data-prog-sub]');
+    if (sub) sub.textContent = [hh(tm), t === DEF[n] ? DESC[n] : ''].filter(Boolean).join(' — ');
+  });
+  if (!shown) document.getElementById('progCard').hidden = true;
+
+  var place = [C.venue, C.address].filter(Boolean).join(', ');
+  var mapUrl = /^https:\/\//.test(C.mapLink || '') ? C.mapLink : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(C.mapQuery || place || 'anniversaire');
+  [].slice.call(document.querySelectorAll('[data-map]')).forEach(function (a) { a.href = mapUrl; });
+
+  /* nuages cubiques */
+  var sky = document.getElementById('sky');
+  if (sky) {
+    var plans = [
+      [[0,0,54,16],[18,-14,30,14],[40,-8,34,14],[64,2,26,14]],
+      [[0,0,40,14],[22,-12,28,14],[46,0,22,14]],
+      [[0,0,64,16],[16,-14,36,16],[52,-6,28,14],[78,4,22,12]]
+    ];
+    for (var i = 0; i < 7; i++) {
+      var c = document.createElement('div'), parts = plans[i % 3];
+      c.className = 'cloud';
+      c.style.top = (18 + i * 92 + Math.random() * 40) + 'px';
+      c.style.left = (-120 - Math.random() * 120) + 'px';
+      c.style.animationDuration = (52 + Math.random() * 48).toFixed(0) + 's';
+      c.style.animationDelay = '-' + (Math.random() * 60).toFixed(0) + 's';
+      c.style.transform = 'scale(' + (0.7 + Math.random() * 0.6).toFixed(2) + ')';
+      for (var j = 0; j < parts.length; j++) {
+        var b = document.createElement('i'), p = parts[j];
+        b.style.left = p[0] + 'px'; b.style.top = p[1] + 'px';
+        b.style.width = p[2] + 'px'; b.style.height = p[3] + 'px';
+        c.appendChild(b);
+      }
+      sky.appendChild(c);
+    }
+  }
+
+  /* barre de cœurs pixel */
+  var hb = document.getElementById('hearts');
+  if (hb) {
+    var svg = '<svg width="22" height="20" viewBox="0 0 11 10" shape-rendering="crispEdges" aria-hidden="true">'
+      + '<rect x="1" y="1" width="3" height="1" fill="#d8463a"/><rect x="7" y="1" width="3" height="1" fill="#d8463a"/>'
+      + '<rect x="0" y="2" width="11" height="2" fill="#d8463a"/><rect x="1" y="4" width="9" height="2" fill="#d8463a"/>'
+      + '<rect x="2" y="6" width="7" height="1" fill="#d8463a"/><rect x="3" y="7" width="5" height="1" fill="#d8463a"/>'
+      + '<rect x="4" y="8" width="3" height="1" fill="#d8463a"/><rect x="5" y="9" width="1" height="1" fill="#d8463a"/>'
+      + '<rect x="1" y="2" width="2" height="2" fill="#f08d84"/></svg>';
+    for (var h = 0; h < 5; h++) { var s = document.createElement('span'); s.innerHTML = svg; hb.appendChild(s); }
+  }
+
+  /* compte à rebours */
+  var EVENT = ok ? d : new Date();
+  var dD = document.getElementById('cdD'), dH = document.getElementById('cdH'),
+      dM = document.getElementById('cdM'), dS = document.getElementById('cdS');
+  function tick() {
+    var ms = EVENT - new Date(); if (ms < 0) ms = 0;
+    var s = Math.floor(ms / 1000);
+    dD.textContent = pad(Math.floor(s / 86400));
+    dH.textContent = pad(Math.floor(s / 3600) % 24);
+    dM.textContent = pad(Math.floor(s / 60) % 60);
+    dS.textContent = pad(s % 60);
+  }
+  tick(); setInterval(tick, 1000);
+
+  var opts = [].slice.call(document.querySelectorAll('.opt'));
+  opts.forEach(function (o) {
+    o.addEventListener('change', function () {
+      opts.forEach(function (x) { x.classList.remove('on'); });
+      o.classList.add('on');
+    });
+  });
+
+  // réponse de l'invité : transmise par Farha à la famille (dans l'aperçu, rien n'est envoyé)
+  var form = document.getElementById('rsvpForm'), done = document.getElementById('rsvpDone'), err = document.getElementById('formErr'), btn = document.getElementById('rsvpBtn');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = (document.getElementById('gname').value || '').trim();
+    if (!name) { err.textContent = 'Écris ton nom.'; err.hidden = false; document.getElementById('gname').focus(); return; }
+    err.hidden = true;
+    var msg = (document.getElementById('gmsg').value || '').trim();
+    var yes = document.querySelector('input[name="rep"]:checked').value === 'oui';
+    if (form.dataset.sending) return; form.dataset.sending = '1'; btn.textContent = 'ENVOI…';
+    var id = Math.random().toString(36).slice(2), fin = false;
+    function finish(okay, e2) {
+      if (fin) return; fin = true; removeEventListener('message', on); delete form.dataset.sending; btn.textContent = 'ENVOYER';
+      if (!okay) { err.textContent = e2 || 'Ta réponse n’a pas pu être envoyée. Vérifie ta connexion et réessaie.'; err.hidden = false; return; }
+      document.getElementById('doneName').textContent = name.toUpperCase();
+      document.getElementById('doneLine').textContent = yes ? 'Ta place est réservée dans le monde.' : 'Dommage — on pensera à toi en creusant.';
+      form.hidden = true; done.hidden = false;
+      done.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    function on(ev) { var x = ev.data; if (x && x.type === 'farha:rsvp-result' && x.id === id) finish(x.ok, x.error); }
+    addEventListener('message', on);
+    if (window.parent === window) finish(true);
+    else { try { parent.postMessage({ type: 'farha:rsvp', id: id, name: name, attending: yes, message: msg.slice(0, 560) }, '*'); } catch (e3) {} setTimeout(function () { finish(true); }, 15000); }
+  });
+})();
+</script>
+</body>
+</html>
