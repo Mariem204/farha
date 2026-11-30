@@ -23,8 +23,9 @@ body{font-weight:400}
 .arch-text p{margin:0;font-family:var(--display);font-size:15.5px;line-height:1.8;color:#5a4526;text-wrap:balance}
 .arch-text p.an{font-family:var(--script);font-weight:700;font-size:36px;line-height:1.4;color:#b8913f;padding:18px 0}
 /* champs du formulaire : écriture et indications à droite */
-.fld{direction:rtl;text-align:right}
-.fld::placeholder{text-align:right}
+.fld{direction:rtl!important;text-align:right!important}
+.fld::placeholder{text-align:right!important;direction:rtl}
+.fld::-webkit-input-placeholder{text-align:right!important}
 /* titres plus dorés */
 .sectitle,.names,.closing .n2,.cal .d,.kicker{color:#b8913f!important}
 /* programme : la ligne à droite (lecture de droite à gauche) */
@@ -493,7 +494,7 @@ nav.bar a:hover,nav.bar button:hover{color:var(--sage)}
       <form class="form" id="rsvpForm" novalidate style="margin-top:0">
         <div class="field">
           <label for="gname">الاسم واللقب</label>
-          <input class="fld" id="gname" name="gname" type="text" autocomplete="name" placeholder="اكتب اسمك" required>
+          <input class="fld" dir="rtl" id="gname" name="gname" type="text" autocomplete="name" placeholder="اكتب اسمك" required>
         </div>
         
         <fieldset style="border:0;margin:0;padding:0" class="field">
@@ -505,7 +506,7 @@ nav.bar a:hover,nav.bar button:hover{color:var(--sage)}
         </fieldset>
         <div class="field">
           <label for="gmsg">كلمة للعرسان</label>
-          <textarea class="fld" id="gmsg" name="gmsg" placeholder="اكتب كلمة حلوة…"></textarea>
+          <textarea class="fld" dir="rtl" id="gmsg" name="gmsg" placeholder="اكتب كلمة حلوة…"></textarea>
         </div>
         <div style="display:flex;justify-content:center;margin-top:2px">
           <button class="btn" type="submit" id="rsvpBtn">ابعث</button>
@@ -706,7 +707,7 @@ const CONFIG = {
         cancelAnimationFrame(raf);
         if (st && st.parentNode) st.parentNode.removeChild(st);
       }, 1500);
-    }, reduce ? 120 : 6800);
+    }, reduce ? 120 : 4800);
   }
   if (st) {
     document.body.style.overflow = 'hidden';
