@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Olive & encre · Mariage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap">
+<style>
+[hidden]{display:none!important}
+.slot img:not([src=""]) ~ svg,.slot img:not([src=""]) ~ .ph{opacity:0}
+.slot{cursor:default}.slot:hover{background:none}
+:root{
+  --olive:#5d6b3c; --olive-deep:#45512b; --olive-soft:#8d9a6d; --sage:#b9c19c;
+  --paper:#f7f5ee; --paper-2:#efece1; --ink:#2a2a24; --ink-soft:#6f6d64;
+  --gold:#b48f4c; --gold-l:#d9c08a; --heart:#c8402f;
+  --script:"Pinyon Script","Great Vibes",cursive;
+  --hand:"Caveat","Segoe Script",cursive;
+  --serif:"Cormorant Garamond",Georgia,serif;
+  --body:"Jost","Avenir Next",system-ui,sans-serif;
+  --couple:url(/media/x/562a213738f0de.webp);
+  --branch:url(/media/x/fbb6792b8b7362.webp);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font-family:var(--body);font-weight:300;font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased;
+  background:var(--olive) radial-gradient(120% 80% at 50% 0%,#6b7a47 0%,var(--olive) 45%,var(--olive-deep) 100%) fixed;min-height:100vh}
+.sheet{max-width:440px;margin:0 auto;background:var(--paper);position:relative;overflow:hidden;box-shadow:0 0 60px rgba(0,0,0,.25)}
+/* grain papier */
+.sheet:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.55;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .42  0 0 0 0 .33  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.sheet>*{position:relative;z-index:1}
+.band{padding-block:40px;padding-left:max(26px,env(safe-area-inset-left,0px));padding-right:max(26px,env(safe-area-inset-right,0px))}
+h1,h2,h3{margin:0;font-weight:400;line-height:1.1;text-wrap:balance}
+p{margin:0}
+a{color:var(--olive-deep)}
+button{font:inherit}
+:focus-visible{outline:2px solid var(--olive);outline-offset:3px}
+.center{text-align:center}
+.num{font-variant-numeric:tabular-nums}
+.caps{font-size:11px;font-weight:400;letter-spacing:.32em;text-transform:uppercase;color:var(--ink-soft)}
+.hand-caps{font-family:var(--hand);font-weight:600;font-size:21px;letter-spacing:.07em;text-transform:uppercase;color:var(--olive);line-height:1.25}
+.title{font-family:var(--script);font-size:44px;color:var(--olive-deep);line-height:1.15}
+svg .ln{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+svg .ln.thin{stroke-width:1.1}
+svg .fillw{fill:var(--paper)}
+
+/* ---------- héros ---------- */
+.hero{padding-top:30px;padding-bottom:30px}
+.arc{display:block;width:260px;height:auto;margin:0 auto -6px;overflow:visible}
+.arc text{font-family:var(--body);font-weight:400;font-size:15px;letter-spacing:7px;fill:var(--olive-deep)}
+.date{font-family:var(--script);font-size:66px;color:var(--ink);line-height:1;margin-top:2px;letter-spacing:.02em}
+.art{position:relative;width:100%;aspect-ratio:690/610;margin:10px auto 0;isolation:isolate}
+.art .ill{position:absolute;inset:0;background:var(--couple) center/100% 100% no-repeat;pointer-events:none;z-index:2}
+.slot{position:absolute;z-index:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;cursor:pointer;
+  background:#efeadc;overflow:hidden;color:var(--olive-soft);text-align:center}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:sepia(.18) saturate(.92) contrast(1.02)}
+.slot img[src=""]{display:none}
+.slot .ph{font-family:var(--hand);font-size:15px;line-height:1.05;padding:0 6px;transition:opacity .3s}
+.slot svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.slot.has .ph,.slot.has svg{opacity:0}
+.slot input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.slot:hover{background:#ebe5d4}
+.ground{width:72%;height:10px;margin:-8px auto 0;border-radius:50%;background:radial-gradient(closest-side,rgba(93,107,60,.18),transparent)}
+.invite{margin-top:18px}
+.names{font-family:var(--script);font-size:58px;color:var(--ink);margin-top:6px;line-height:1.05}
+.names .amp{display:block;font-size:40px;color:var(--gold);margin:-4px 0 -6px}
+.lead{margin-top:18px;font-family:var(--serif);font-size:18px;color:#4a4a44;line-height:1.6;font-style:italic}
+.flourish{display:flex;align-items:center;justify-content:center;gap:12px;margin:22px auto 0;color:var(--gold)}
+.flourish i{height:1px;width:64px;background:linear-gradient(90deg,transparent,currentColor)}
+.flourish i:last-child{transform:scaleX(-1)}
+.sprig{display:block;width:210px;aspect-ratio:600/185;margin:0 auto;background:var(--branch) center/contain no-repeat}
+.sprig.sm{width:150px;margin-bottom:8px}
+.sprig.flip{transform:scaleX(-1)}
+.venue{margin-top:26px;padding:26px 20px 24px;border:1px solid var(--gold-l);border-radius:2px;position:relative;background:rgba(255,255,255,.35)}
+.venue:before{content:"";position:absolute;inset:5px;border:1px solid rgba(180,143,76,.35);pointer-events:none}
+.venue .big{font-family:var(--script);font-size:40px;color:var(--olive-deep)}
+.venue .where{margin-top:8px;font-size:14.5px;color:#4a4a44;line-height:1.7}
+.venue .where strong{font-weight:500;color:var(--ink);font-size:15.5px;letter-spacing:.03em}
+.venue .when{margin-top:10px;font-family:var(--hand);font-size:22px;color:var(--olive)}
+
+/* ---------- bouton ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:0 28px;border:0;
+  background:var(--olive);color:#fffdf7;font-size:12px;font-weight:400;letter-spacing:.22em;text-transform:uppercase;
+  text-decoration:none;cursor:pointer;border-radius:40px;transition:background .2s ease,transform .18s ease,box-shadow .2s;box-shadow:0 6px 16px -8px rgba(69,81,43,.7)}
+.btn:hover{background:var(--olive-deep);transform:translateY(-1px)}
+.btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.6}
+.btn.line{background:none;color:var(--olive-deep);box-shadow:inset 0 0 0 1px var(--olive-soft)}
+
+/* ---------- programme ---------- */
+.timeline{position:relative;margin-top:26px}
+.timeline:before{content:"";position:absolute;left:50%;top:6px;bottom:6px;width:0;border-left:1px dashed var(--gold)}
+.step{position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:14px;padding-block:14px}
+.step .dot{position:absolute;left:50%;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--olive),0 0 0 4px var(--paper)}
+.step .dot:after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--olive)}
+.step .when{text-align:right;padding-right:20px}
+.step.rev .when{order:2;text-align:left;padding:0 0 0 20px}
+.step.rev .pic{order:1;justify-self:end;padding-right:20px}
+.step .pic{padding-left:20px}
+.step .h{font-family:var(--serif);font-size:26px;font-weight:500;color:var(--olive-deep);line-height:1.1}
+.step .t{font-family:var(--hand);font-size:19px;color:var(--ink-soft);line-height:1.2}
+.step svg{display:block;width:100%;max-width:108px;height:auto}
+.step svg .ln{stroke:#3b3b33}
+
+/* ---------- blocs ---------- */
+.note h3{font-family:var(--script);font-size:42px;color:var(--olive-deep)}
+.note p{margin-top:8px;font-family:var(--serif);font-size:17px;font-style:italic;color:#4a4a44;line-height:1.6}
+.note svg{display:block;width:84px;height:auto;margin:0 auto}
+.swatches{display:flex;justify-content:center;gap:14px;margin-top:18px}
+.swatches span{width:38px;height:38px;border-radius:50%;box-shadow:0 0 0 3px var(--paper),0 0 0 4px var(--gold-l);}
+.swatches.lbl{gap:14px;margin-top:8px}
+.swatches.lbl em{width:38px;font-style:normal;font-family:var(--hand);font-size:14px;color:var(--ink-soft);text-align:center;line-height:1.1}
+.tint{background:var(--paper-2)}
+
+/* ---------- compte à rebours ---------- */
+.cd{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px}
+.cd>div{padding:14px 0 10px;border:1px solid var(--gold-l);border-radius:60px 60px 4px 4px;background:rgba(255,255,255,.5)}
+.cd b{display:block;font-family:var(--serif);font-size:32px;font-weight:500;color:var(--olive-deep);text-align:center;line-height:1.1}
+.cd span{display:block;margin-top:4px;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft);text-align:center}
+
+/* ---------- formulaire ---------- */
+.form{display:flex;flex-direction:column;gap:22px;margin-top:24px;padding:26px 22px;background:rgba(255,255,255,.55);border:1px solid rgba(180,143,76,.35)}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label,.leg{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft)}
+.fld{width:100%;border:0;border-bottom:1px solid #cfcab9;background:none;padding:9px 2px;font:inherit;font-size:15.5px;color:var(--ink);border-radius:0}
+.fld:focus{outline:0;border-bottom-color:var(--olive)}
+textarea.fld{resize:vertical;min-height:56px;line-height:1.7}
+.radios{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.rad{position:relative;display:flex;align-items:center;gap:11px;cursor:pointer;font-family:var(--serif);font-size:18px;color:var(--ink)}
+.rad input{position:absolute;opacity:0;pointer-events:none}
+.rad i{flex:none;width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px #b9b6a9;transition:box-shadow .18s ease}
+.rad.on i{box-shadow:inset 0 0 0 5px var(--olive)}
+.sent{text-align:center;padding:26px 0 6px}
+.sent .big{font-family:var(--script);font-size:46px;color:var(--olive-deep)}
+.mini{font-size:13px;color:var(--ink-soft);line-height:1.7}
+
+/* ---------- pied ---------- */
+.closing{text-align:center;padding-block:36px 46px;background:var(--paper-2)}
+.mini-couple{width:200px;aspect-ratio:690/610;margin:0 auto;background:var(--couple) center/100% 100% no-repeat}
+.foot-art{position:relative;width:310px;margin:0 auto}
+.foot-art .br{position:absolute;bottom:4px;width:150px;aspect-ratio:600/185;background:var(--branch) center/contain no-repeat}
+.foot-art .br.l{left:-34px;transform:rotate(-58deg);transform-origin:80% 50%}
+.foot-art .br.r{right:-34px;transform:scaleX(-1) rotate(-58deg);transform-origin:80% 50%}
+.closing .sig{margin-top:8px;font-family:var(--script);font-size:36px;color:var(--olive-deep);line-height:1.25}
+.closing .sig small{display:block;font-family:var(--hand);font-size:20px;color:var(--ink-soft)}
+.rule{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--gold);margin-top:14px}
+.rule i{height:1px;width:52px;background:currentColor}
+
+
+/* ---------- branches d'olivier ---------- */
+.corner{position:absolute;top:-10px;width:200px;aspect-ratio:600/185;background:var(--branch) center/contain no-repeat;pointer-events:none;z-index:0}
+.corner.l{left:-62px;transform:rotate(38deg);transform-origin:20% 50%}
+.corner.r{right:-62px;transform:scaleX(-1) rotate(38deg);transform-origin:20% 50%}
+.corner i{display:block;width:100%;height:100%;background:inherit;animation:sway 7s ease-in-out infinite;transform-origin:0 50%}
+.corner{background:none}
+.corner i{background:var(--branch) center/contain no-repeat}
+.corner.r i{animation-delay:-3.5s}
+@keyframes sway{0%,100%{transform:rotate(0)}50%{transform:rotate(3.5deg)}}
+.laurel{position:relative;height:56px;width:250px;margin:-8px auto 0}
+.laurel span{position:absolute;bottom:0;width:132px;aspect-ratio:600/185;background:var(--branch) center/contain no-repeat}
+.laurel span.l{left:0;transform:rotate(-14deg)}
+.laurel span.r{right:0;transform:scaleX(-1) rotate(-14deg)}
+.laurel b{position:absolute;left:50%;bottom:6px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--gold)}
+.divider{display:flex;align-items:center;justify-content:center;gap:0;margin:0 auto}
+.divider .sprig{width:170px;animation:sway 8s ease-in-out infinite;transform-origin:50% 50%}
+.leaves{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.leaves svg{position:absolute;top:-30px;width:16px;height:16px;opacity:0;animation:fall linear infinite}
+.leaves path{fill:#a9b48a}
+.leaves path+path{fill:none;stroke:#7d8a5c;stroke-width:.8}
+@keyframes fall{0%{opacity:0;transform:translate(0,0) rotate(0)}10%{opacity:.85}85%{opacity:.7}100%{opacity:0;transform:translate(var(--dx,40px),620px) rotate(var(--rot,260deg))}}
+.hero{position:relative}
+.hero>*:not(.leaves):not(.corner){position:relative;z-index:1}
+
+/* ---------- animations ---------- */
+.rv{opacity:0;transform:translateY(18px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+.hero .a1,.hero .a2,.hero .a3{opacity:0;animation:up 1.1s cubic-bezier(.2,.7,.2,1) forwards}
+.hero .a2{animation-delay:.25s}.hero .a3{animation-delay:.55s}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.heartbeat{animation:beat 2.4s ease-in-out infinite;transform-origin:center}
+@keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.15)}24%{transform:scale(1)}36%{transform:scale(1.1)}}
+.nobranch .sprig{display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv,.hero .a1,.hero .a2,.hero .a3{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="sheet" id="top" data-branch="1">
+
+  <!-- ===== save the date ===== -->
+  <header class="band center hero">
+    <div class="corner l" aria-hidden="true"><i></i></div>
+    <div class="corner r" aria-hidden="true"><i></i></div>
+    <div class="leaves" aria-hidden="true" id="leaves"></div>
+    <svg class="arc a1" viewBox="0 0 260 70" aria-label="Save the date">
+      <path id="arcp" d="M20 64 Q130 -4 240 64" fill="none"/>
+      <text text-anchor="middle"><textPath href="#arcp" startOffset="50%">SAVE THE DATE</textPath></text>
+    </svg>
+    <p class="date num a1" data-c="dateDots">14.02.26</p>
+
+    <div class="art a2" aria-label="Illustration des deux mariés tenant chacun un cadre doré avec une photo d'enfance">
+      <div class="slot" style="left:17.54%;top:5.25%;width:23.48%;height:27.87%">
+        <img id="photoLui" src="" alt="" data-farha-photo="Photo d’enfance du marié">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.4"/><path d="M8.5 6l1.5-2h4l1.5 2"/></svg>
+        <span class="ph">photo<br>d'enfance</span>
+      </div>
+      <div class="slot" style="left:60.43%;top:11.80%;width:27.83%;height:30.82%">
+        <img id="photoElle" src="" alt="" data-farha-photo="Photo d’enfance de la mariée">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.4"/><path d="M8.5 6l1.5-2h4l1.5 2"/></svg>
+        <span class="ph">photo<br>d'enfance</span>
+      </div>
+      <div class="ill"></div>
+    </div>
+    <div class="ground"></div>
+
+    <div class="invite a3">
+      <p class="hand-caps">Nous vous invitons<br>au mariage de</p>
+      <h1 class="names"><span data-c="bride">Amira</span><span class="amp">&amp;</span><span data-c="groom">Youssef</span></h1>
+      <div class="laurel" aria-hidden="true"><span class="l"></span><span class="r"></span><b></b></div>
+    </div>
+
+    <div class="flourish rv"><i></i>
+      <svg class="heartbeat" width="18" height="17" viewBox="0 0 26 24" aria-hidden="true"><path d="M13 22S3 15.6 3 9.4A5.4 5.4 0 0 1 13 6a5.4 5.4 0 0 1 10 3.4C23 15.6 13 22 13 22Z" fill="none" stroke="#c8402f" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    <i></i></div>
+
+    <p class="lead rv" data-c="invitText">Avec beaucoup d'émotion, nous vous invitons à partager l'un des plus beaux jours de notre vie. Votre présence est le plus beau des cadeaux.</p>
+
+    <div class="venue rv">
+      <div class="sprig sm" aria-hidden="true" style="margin-top:-4px"></div>
+      <p class="big">Nous nous marions&nbsp;!</p>
+      <p class="caps" style="margin-top:10px" data-c="dateLong">Samedi 14 février 2026</p>
+      <p class="where">Rendez-vous à <strong data-c="venue">Dar El Marsa</strong><br><span data-c="address">La Marsa, Tunis</span></p>
+      <p class="when" data-c="fromTime">à partir de 15h30</p>
+      <div style="margin-top:18px">
+        <a class="btn" href="#" data-map target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>Ouvrir la carte</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== programme ===== -->
+  <section class="band tint" id="programme" data-prog-sec>
+    <div class="divider rv" aria-hidden="true"><div class="sprig"></div></div>
+    <p class="caps center rv" data-c="dayMonth">Le 14 février</p>
+    <h2 class="center title rv" style="margin-top:4px">Programme du jour</h2>
+    <div class="rv">
+    <div class="timeline">
+      <div class="step" data-prog-item>
+        <span class="dot"></span>
+        <div class="when"><p class="h num" data-c="prog1Time">15:30</p><p class="t" data-c="prog1Title">accueil des invités</p></div>
+        <div class="pic">
+          <svg viewBox="0 0 120 100" aria-hidden="true">
+            <path class="ln" d="M36 86V58c0-10 7-16 16-16h16c9 0 16 6 16 16v28"/>
+            <circle class="ln fillw" cx="60" cy="26" r="14"/>
+            <path class="ln thin" d="M50 18c6-6 16-6 20 2"/>
+            <path class="ln" d="M52 42l8 10 8-10"/>
+            <path class="ln thin" d="M60 52v18"/>
+            <path class="ln" d="M46 58l-10 8M74 58l10 8"/>
+            <path class="ln thin" d="M88 34l4-8M96 44l9-3M86 50l6 6"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="step rev" data-prog-item>
+        <span class="dot"></span>
+        <div class="when"><p class="h num" data-c="prog2Time">16:00</p><p class="t" data-c="prog2Title">cérémonie</p></div>
+        <div class="pic">
+          <svg viewBox="0 0 120 100" aria-hidden="true">
+            <path class="ln" d="M30 70c-8-6-12-14-12-22h28c0 8-4 16-12 22l-2 2v12"/>
+            <path class="ln" d="M24 86h22"/>
+            <path class="ln" d="M90 70c8-6 12-14 12-22H74c0 8 4 16 12 22l2 2v12"/>
+            <path class="ln" d="M74 86h22"/>
+            <path class="ln thin" d="M18 48h28M74 48h28"/>
+            <path d="M60 30s-7-4.6-7-9.6A3.8 3.8 0 0 1 60 17a3.8 3.8 0 0 1 7 3.4C67 25.4 60 30 60 30Z" fill="none" stroke="#c8402f" stroke-width="1.6" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="step" data-prog-item>
+        <span class="dot"></span>
+        <div class="when"><p class="h num" data-c="prog3Time">17:00</p><p class="t" data-c="prog3Title">dîner</p></div>
+        <div class="pic">
+          <svg viewBox="0 0 120 100" aria-hidden="true">
+            <path class="ln" d="M14 78h92"/>
+            <ellipse class="ln fillw" cx="60" cy="66" rx="30" ry="8"/>
+            <path class="ln" d="M44 54c0-8 6-12 16-12s16 4 16 12"/>
+            <path class="ln thin" d="M52 42v-8M60 42V30M68 42v-8"/>
+            <path class="ln" d="M30 66V48M90 66V48"/>
+            <path d="M60 24s-5-3.4-5-7A2.8 2.8 0 0 1 60 15a2.8 2.8 0 0 1 5 2C65 20.6 60 24 60 24Z" fill="none" stroke="#c8402f" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="step rev" data-prog-item>
+        <span class="dot"></span>
+        <div class="when"><p class="h num" data-c="prog4Time">22:00</p><p class="t" data-c="prog4Title">fête et musique</p></div>
+        <div class="pic">
+          <svg viewBox="0 0 120 100" aria-hidden="true">
+            <circle class="ln fillw" cx="44" cy="26" r="11"/>
+            <path class="ln" d="M44 37v24l-12 26M44 61l12 26"/>
+            <path class="ln" d="M44 42l-16 8M44 42l18-6"/>
+            <circle class="ln fillw" cx="82" cy="30" r="10"/>
+            <path class="ln" d="M82 40c-10 10-12 24-10 46h22c2-22 0-36-10-46z"/>
+            <path class="ln" d="M82 46l-14-8M82 46l14-10"/>
+            <path class="ln thin" d="M16 30c4-2 8 0 8 4M18 20v10"/>
+            <path class="ln thin" d="M104 60c4-2 8 0 8 4M106 50v10"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  
+    </div>
+  </section>
+
+  <!-- ===== dress code ===== -->
+  <section class="band">
+    <div class="note center rv">
+      <svg viewBox="0 0 120 110" aria-hidden="true">
+        <path class="ln" d="M36 100V56c0-12 6-20 14-24l8-4"/>
+        <path class="ln" d="M62 100V56c0-12-6-20-14-24l-8-4"/>
+        <path class="ln" d="M49 28l-7 10 7 9 7-9-7-10z"/>
+        <path class="ln" d="M78 100c-2-26 2-44 10-54l6-6"/>
+        <path class="ln" d="M110 100c2-26-2-44-10-54l-6-6"/>
+        <path class="ln" d="M94 40c-8 8-13 22-13 34"/>
+        <path class="ln" d="M94 40c8 8 13 22 13 34"/>
+        <path class="ln thin" d="M84 34c0 6 4 9 10 9s10-3 10-9"/>
+      </svg>
+      
+      <h3 style="margin-top:8px">Dress code</h3>
+      <p data-farha-dresstext>Nous serions ravis si votre tenue reprenait les couleurs de notre fête&nbsp;:
+        beige, terracotta et vert olive.</p>
+      <div class="swatches" id="swatches">
+        <span style="background:#e6d8c3"></span>
+        <span style="background:#c9a68a"></span>
+        <span style="background:#9c6a4a"></span>
+        <span style="background:#5d6b3c"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== compte à rebours ===== -->
+  <section class="band tint">
+    <p class="caps center rv">Plus que</p>
+    <h2 class="center title rv" style="margin-top:2px">On se voit dans…</h2>
+    <div class="cd rv">
+      <div><b class="num" id="cdD">00</b><span>jours</span></div>
+      <div><b class="num" id="cdH">00</b><span>heures</span></div>
+      <div><b class="num" id="cdM">00</b><span>min</span></div>
+      <div><b class="num" id="cdS">00</b><span>sec</span></div>
+    </div>
+  </section>
+
+  <!-- ===== questionnaire ===== -->
+  <section class="band" id="rsvp" style="padding-bottom:44px">
+    <div class="divider rv" aria-hidden="true"><div class="sprig flip"></div></div>
+    <h2 class="center title rv">Questionnaire</h2>
+    <p class="mini center rv" style="margin-top:8px">Vos réponses nous aideront à tout organiser.<br>
+      Merci de nous confirmer votre présence.</p>
+
+    <form class="form rv" id="rsvpForm" novalidate>
+      <div class="field">
+        <label for="gname">Nom et prénom</label>
+        <input class="fld" id="gname" type="text" autocomplete="name" required>
+      </div>
+      <fieldset style="border:0;margin:0;padding:0">
+        <legend class="leg" style="padding:0">Comptez-vous être présent·e&nbsp;?</legend>
+        <div class="radios">
+          <label class="rad on"><input type="radio" name="rep" value="oui" checked><i></i>Oui, avec plaisir</label>
+          <label class="rad"><input type="radio" name="rep" value="non"><i></i>Non, malheureusement</label>
+        </div>
+      </fieldset>
+      
+      <div class="field">
+        <label for="gmsg">Un mot pour nous</label>
+        <textarea class="fld" id="gmsg"></textarea>
+      </div>
+      <div class="center"><button class="btn" type="submit" id="rsvpBtn">Envoyer</button></div>
+      <p id="formErr" class="mini center" style="color:#9c3b2a;margin-top:8px" hidden></p>
+    </form>
+
+    <div class="sent" id="rsvpDone" hidden>
+      <p class="big">Merci <span id="doneName"></span>&nbsp;!</p>
+      <p class="mini" id="doneLine" style="margin-top:6px"></p>
+      <div style="margin-top:16px"><button class="btn line" type="button" id="againBtn">Modifier ma réponse</button></div>
+    </div>
+  </section>
+
+  <!-- ===== pied ===== -->
+  <footer class="closing">
+    <div class="foot-art rv" aria-hidden="true"><div class="br l"></div><div class="br r"></div><div class="mini-couple"></div></div>
+    <p class="sig rv"><small>Avec amour,</small><span data-c="bride">Amira</span> &amp; <span data-c="groom">Youssef</span></p>
+    <p class="caps num" style="margin-top:12px" data-c="dateMid">14 · 02 · 2026</p>
+    <div class="rule"><i></i>
+      <svg width="16" height="15" viewBox="0 0 26 24" aria-hidden="true"><path d="M13 22S3 15.6 3 9.4A5.4 5.4 0 0 1 13 6a5.4 5.4 0 0 1 10 3.4C23 15.6 13 22 13 22Z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+      <i></i></div>
+  </footer>
+</div>
+
+<script>
+const CONFIG = {
+  bride: "Amira",
+  groom: "Youssef",
+  date: "2027-06-12T15:30:00",
+  venue: "Dar El Marsa",
+  address: "La Marsa, Tunis",
+  invitText: "Avec beaucoup d'émotion, nous vous invitons à partager l'un des plus beaux jours de notre vie. Votre présence est le plus beau des cadeaux.",
+  prog1Title: "accueil des invités",
+  prog1Time: "15:30",
+  prog2Title: "cérémonie",
+  prog2Time: "16:00",
+  prog3Title: "dîner",
+  prog3Time: "17:00",
+  prog4Title: "fête et musique",
+  prog4Time: "22:00",
+  mapQuery: "",
+  mapLink: ""
+};
+
+(function () {
+  var C = CONFIG, d = new Date(C.date), ok = !isNaN(d.getTime());
+  var sheet = document.getElementById('top');
+  if (sheet.getAttribute('data-branch') !== '1') sheet.classList.add('nobranch');
+  var DAYS = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+  var MONTHS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+  function p2(n) { return (n < 10 ? '0' : '') + n; }
+  var dn = ok ? (d.getDate() === 1 ? '1er' : d.getDate()) : '';
+  var V = { bride: C.bride || '', groom: C.groom || '', venue: C.venue || '', address: C.address || '', invitText: C.invitText || '',
+    dateDots: ok ? p2(d.getDate()) + '.' + p2(d.getMonth() + 1) + '.' + String(d.getFullYear()).slice(2) : '',
+    dateLong: ok ? DAYS[d.getDay()] + ' ' + dn + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear() : '',
+    fromTime: ok ? 'à partir de ' + d.getHours() + 'h' + p2(d.getMinutes()) : '',
+    dayMonth: ok ? 'Le ' + dn + ' ' + MONTHS[d.getMonth()] : '',
+    dateMid: ok ? p2(d.getDate()) + ' · ' + p2(d.getMonth() + 1) + ' · ' + d.getFullYear() : '' };
+  for (var k = 1; k <= 4; k++) { V['prog' + k + 'Title'] = C['prog' + k + 'Title'] || ''; V['prog' + k + 'Time'] = C['prog' + k + 'Time'] || ''; }
+  [].slice.call(document.querySelectorAll('[data-c]')).forEach(function (e) { var v = V[e.getAttribute('data-c')]; if (v != null) e.textContent = v; });
+  // programme : de 1 à 4 moments ; la section disparaît s'il n'y en a aucun
+  var shown = 0;
+  [].slice.call(document.querySelectorAll('[data-prog-item]')).forEach(function (it, i) { if (C['prog' + (i + 1) + 'Title']) shown++; else it.hidden = true; });
+  if (!shown) document.querySelector('[data-prog-sec]').hidden = true;
+  var place = [C.venue, C.address].filter(Boolean).join(', ');
+  var mapUrl = /^https:\/\//.test(C.mapLink || '') ? C.mapLink : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(C.mapQuery || place || 'mariage');
+  [].slice.call(document.querySelectorAll('[data-map]')).forEach(function (a) { a.href = mapUrl; });
+
+  /* --- feuilles qui tombent --- */
+  var lv = document.getElementById('leaves');
+  if (lv && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    for (var i = 0; i < 9; i++) {
+      var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      s.setAttribute('viewBox', '0 0 20 20');
+      s.innerHTML = '<path d="M2 18C2 9 9 2 18 2c0 9-7 16-16 16z"/><path d="M3 17L16 4"/>';
+      var sz = 11 + Math.random() * 9;
+      s.style.cssText = 'left:' + (4 + Math.random() * 90) + '%;width:' + sz + 'px;height:' + sz + 'px;animation-duration:' +
+        (9 + Math.random() * 8) + 's;animation-delay:' + (-Math.random() * 14) + 's;--dx:' + (Math.random() * 120 - 60) + 'px;--rot:' + (Math.random() * 400 - 200) + 'deg';
+      lv.appendChild(s);
+    }
+  }
+
+  /* --- apparitions au défilement --- */
+  var rv = [].slice.call(document.querySelectorAll('.rv'));
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: .12, rootMargin: '0px 0px -30px 0px' });
+    rv.forEach(function (el) { io.observe(el); });
+  } else rv.forEach(function (el) { el.classList.add('in'); });
+
+  /* --- compte à rebours --- */
+  var dD = document.getElementById('cdD'), dH = document.getElementById('cdH'),
+      dM = document.getElementById('cdM'), dS = document.getElementById('cdS');
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function tick() {
+    var ms = (ok ? d : new Date()) - new Date(); if (ms < 0) ms = 0;
+    var s = Math.floor(ms / 1000);
+    dD.textContent = pad(Math.floor(s / 86400));
+    dH.textContent = pad(Math.floor(s / 3600) % 24);
+    dM.textContent = pad(Math.floor(s / 60) % 60);
+    dS.textContent = pad(s % 60);
+  }
+  tick(); setInterval(tick, 1000);
+
+  /* --- réponse de l'invité : transmise par Farha aux mariés (dans l'aperçu, rien n'est envoyé) --- */
+  var rads = [].slice.call(document.querySelectorAll('.rad'));
+  rads.forEach(function (r) {
+    r.addEventListener('change', function () {
+      rads.forEach(function (x) { x.classList.remove('on'); });
+      r.classList.add('on');
+    });
+  });
+  var form = document.getElementById('rsvpForm'), done = document.getElementById('rsvpDone'), err = document.getElementById('formErr'), btn = document.getElementById('rsvpBtn');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = (document.getElementById('gname').value || '').trim();
+    if (!name) { err.textContent = 'Indiquez votre nom.'; err.hidden = false; document.getElementById('gname').focus(); return; }
+    err.hidden = true;
+    var msg = (document.getElementById('gmsg').value || '').trim();
+    var yes = document.querySelector('input[name="rep"]:checked').value !== 'non';
+    if (form.dataset.sending) return; form.dataset.sending = '1'; btn.textContent = 'Envoi…';
+    var id = Math.random().toString(36).slice(2), fin = false;
+    function finish(okay, e2) {
+      if (fin) return; fin = true; removeEventListener('message', on); delete form.dataset.sending; btn.textContent = 'Envoyer';
+      if (!okay) { err.textContent = e2 || 'Votre réponse n’a pas pu être envoyée. Vérifiez votre connexion et réessayez.'; err.hidden = false; return; }
+      document.getElementById('doneName').textContent = name;
+      document.getElementById('doneLine').textContent = yes ? 'Votre place vous attend, à très vite.' : 'Vous nous manquerez — merci de nous avoir répondu.';
+      form.hidden = true; done.hidden = false;
+      done.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    function on(ev) { var x = ev.data; if (x && x.type === 'farha:rsvp-result' && x.id === id) finish(x.ok, x.error); }
+    addEventListener('message', on);
+    if (window.parent === window) finish(true);
+    else { try { parent.postMessage({ type: 'farha:rsvp', id: id, name: name, attending: yes, message: msg.slice(0, 560) }, '*'); } catch (e3) {} setTimeout(function () { finish(true); }, 15000); }
+  });
+  document.getElementById('againBtn').addEventListener('click', function () { done.hidden = true; form.hidden = false; });
+})();
+</script>
+</body></html>
