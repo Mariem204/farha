@@ -126,7 +126,7 @@ img[src=""]{visibility:hidden}
 /* ---------- scène d'ouverture ---------- */
 .stage{position:fixed;inset:0;overflow:hidden;background:#efe4cf;z-index:60;transition:opacity 1.4s ease}
 .stage.gone{opacity:0;pointer-events:none}
-.hall{position:absolute;inset:0;background:var(--venue) center 62%/cover no-repeat;transform:scale(1.14);backface-visibility:hidden;
+.hall{position:absolute;inset:0;background:var(--hall) center/cover no-repeat;transform:scale(1.25);
   transition:transform 9s cubic-bezier(.2,.7,.2,1)}
 .stage.open .hall{transform:scale(1.02)}
 .rays{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 2s;
@@ -474,21 +474,7 @@ nav.bar a:hover,nav.bar button:hover{color:var(--sage)}
       <p class="n" data-c="venue">Salle Le Pacha</p>
       <p class="c" data-c="address">Gammarth, Tunis</p>
       <a class="map" href="#" data-map target="_blank" rel="noopener" aria-label="Ouvrir dans Google Maps">
-        <svg viewBox="0 0 360 170" aria-hidden="true">
-          <rect width="360" height="170" fill="#fbf6f1"/>
-          <g fill="#f2e9e0"><rect x="14" y="12" width="96" height="48"/><rect x="242" y="8" width="104" height="46"/><rect x="18" y="112" width="84" height="50"/><rect x="262" y="110" width="84" height="52"/></g>
-          <rect x="132" y="120" width="92" height="50" fill="#f3ead8"/>
-          <path d="M0 84h360M126 0v170" stroke="#eee1d6" stroke-width="16"/>
-          <path d="M0 84h360M126 0v170" stroke="#fffdfb" stroke-width="11"/>
-          <path d="M0 84h360" stroke="#c6a36a" stroke-width="1.3" stroke-dasharray="9 9" opacity=".5"/>
-          <path d="M26 152C62 128 94 108 126 84c28-22 64-34 118-38" fill="none" stroke="#d0ae5c" stroke-width="4" stroke-linecap="round"/>
-          <circle cx="26" cy="152" r="6" fill="#d0ae5c"/>
-          <g transform="translate(248 46)">
-            <ellipse cy="3" rx="8" ry="3" fill="#5d5a55" opacity=".2"/>
-            <path d="M0 0C-10-10-12-15-12-21A12 12 0 0 1 12-21C12-15 10-10 0 0Z" fill="#b8913f" stroke="#fff" stroke-width="2"/>
-            <circle cy="-21" r="4.2" fill="#fff"/>
-          </g>
-        </svg>
+        <img src="/media/x/d3faa00ec1f82f.jpg" alt="روستيك دار بوراوي قرطاج" loading="lazy" style="display:block;width:100%;height:220px;object-fit:cover">
       </a>
       <div style="display:flex;justify-content:center;margin-top:18px">
         <a class="btn" href="#" data-map target="_blank" rel="noopener">
