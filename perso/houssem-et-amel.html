@@ -19,10 +19,12 @@
 body{font-weight:400}
 .names{font-size:46px;line-height:1.5}
 .sectitle{font-size:34px;line-height:1.5}
-.arch-text{padding:70px 46px 64px;gap:8px;color:var(--ink);box-sizing:border-box}
+.arch-text{padding:64px 44px 84px;gap:8px;color:var(--ink);box-sizing:border-box}
+.portrait .inner{aspect-ratio:3/4.5!important}
 .arch-text p{margin:0;font-family:var(--display);font-size:15.5px;line-height:1.8;color:#5a4526;text-wrap:balance}
 .arch-text p.an{font-family:var(--script);font-weight:700;font-size:36px;line-height:1.4;color:#b8913f;padding:18px 0}
-/* champs du formulaire : écriture et indications à droite */
+/* champs du formulaire : écriture, indications et titres à droite */
+.field > label,.leg{text-align:right;width:100%;display:block}
 .fld{direction:rtl!important;text-align:right!important}
 .fld::placeholder{text-align:right!important;direction:rtl}
 .fld::-webkit-input-placeholder{text-align:right!important}
@@ -245,7 +247,7 @@ header.top{position:relative;padding-block:70px 48px;overflow:hidden;background:
 
 /* ---------- rsvp ---------- */
 .form{display:flex;flex-direction:column;gap:15px;margin-top:18px}
-.field{display:flex;flex-direction:column;gap:7px;text-align:left}
+.field{display:flex;flex-direction:column;gap:7px;text-align:right}
 .field label,.leg{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--sage)}
 .fld{width:100%;border:1px solid #e6d6b4;background:#fffdf8;border-radius:13px;padding:13px 15px;
   font:inherit;font-size:15px;color:var(--ink);transition:border-color .2s,box-shadow .2s}
