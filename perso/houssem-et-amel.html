@@ -19,7 +19,15 @@
 body{font-weight:400}
 .names{font-size:46px;line-height:1.5}
 .sectitle{font-size:34px;line-height:1.5}
-.ph .ini{font-family:var(--script);font-size:64px;color:var(--gold);line-height:1.2}
+.arch-text{padding:70px 46px 64px;gap:8px;color:var(--ink);box-sizing:border-box}
+.arch-text p{margin:0;font-family:var(--display);font-size:15.5px;line-height:1.8;color:#5a4526;text-wrap:balance}
+.arch-text p.an{font-family:var(--script);font-weight:700;font-size:36px;line-height:1.4;color:#b8913f}
+/* titres plus dorés */
+.sectitle,.names,.closing .n2,.cal .d,.kicker{color:#b8913f!important}
+/* programme : la ligne à droite (lecture de droite à gauche) */
+.timeline{padding-left:0!important;padding-right:46px}
+.timeline:before{left:auto!important;right:21px}
+.step .badge{left:auto!important;right:-46px}
 .swatches{display:flex;justify-content:center;gap:12px;margin-top:16px;direction:ltr}
 .swatches span{width:38px;height:38px;border-radius:50%;box-shadow:0 0 0 3px #fff,0 0 0 4px rgba(184,145,63,.45),0 4px 10px rgba(90,70,30,.18)}
 .kids{font-family:var(--display);font-size:21px;line-height:1.9;color:var(--ink);text-align:center}
@@ -325,9 +333,6 @@ nav.bar a:hover,nav.bar button:hover{color:var(--sage)}
     <img class="corner tr" src="" data-img="img0" alt="" aria-hidden="true">
     <p class="kicker">دعوة زفاف</p>
     <div class="rule" style="margin-top:12px"><i></i><b></b><i></i></div>
-    <p class="when"><span data-c="whenLong">الثلاثاء 29 ديسمبر 2026</span>
-      <span class="hour num" data-c="time">19:00</span>
-    </p>
 
     <div class="portrait">
       <div class="inner">
@@ -337,7 +342,11 @@ nav.bar a:hover,nav.bar button:hover{color:var(--sage)}
             <path d="M42 400V172c0-60 48-108 108-108s108 48 108 108v228" opacity=".6"/>
           </g>
         </svg>
-        <div class="ph"><span class="ini">ح &amp; أ</span></div>
+        <div class="ph arch-text">
+          <p>بكلّ فخرٍ واعتزاز، تتشرّف عائلتا عبد الجواد و بن سالم بدعوتكم لمشاركتهما فرحة زفاف ابنيهما</p>
+          <p class="an">حسّام &amp; أمل</p>
+          <p>حضوركم يُكمل فرحتنا ويزيد مناسبتنا بهجةً وسرورًا.</p>
+        </div>
       </div>
       <img class="garland" src="" data-img="img1" alt="" aria-hidden="true">
     </div>
@@ -350,8 +359,6 @@ nav.bar a:hover,nav.bar button:hover{color:var(--sage)}
     <div class="card" style="margin-top:52px;padding-top:40px">
       <img class="garland top" src="" data-img="img1" alt="" aria-hidden="true">
       <p class="quote" data-c="message">بكلّ حبّ وفرحة، يتشرّف أهلنا بدعوتكم لحضور حفل زفافنا ومشاركتنا أجمل يوم في حياتنا.</p>
-      <div class="rule" style="margin:16px 0"><i></i><b></b><i></i></div>
-      <p class="names" style="font-size:30px"><span data-c="bride">حسام</span> <span class="amp">&amp;</span> <span data-c="groom">أمل</span></p>
     </div>
   </section>
 
@@ -433,7 +440,7 @@ nav.bar a:hover,nav.bar button:hover{color:var(--sage)}
   <!-- les enfants -->
   <section class="band" style="padding-block:20px 10px">
     <div class="card center">
-      <p class="kids">الصغار خليوهم عند جدّاتهم ،<span class="em">الليلة ليناا 😂❤️</span></p>
+      <p class="kids">الصغار خليوهم عند جدّاتهم ،<span class="em">الليلة ليلتنا</span></p>
     </div>
   </section>
 
@@ -747,16 +754,24 @@ const CONFIG = {
 </script>
 <button type="button" id="musicBtn" aria-label="الموسيقى" hidden>♫</button>
 <script>
-/* musique (valse, commence à 0:12) : démarre quand l'invité ouvre les portes ; bouton pour couper / relancer */
+/* musique (valse, à partir de 0:12) : démarre dès l'ouverture de la page avec un fondu ;
+   si le navigateur bloque le son sans geste de l'invité, elle démarre (en fondu) au premier toucher */
 (function () {
-  var a = new Audio('/media/x/houssem-amel-valse.m4a'), btn = document.getElementById('musicBtn');
-  a.loop = true; a.preload = 'auto'; a.volume = .85;
+  var a = new Audio('/media/x/houssem-amel-valse.m4a'), btn = document.getElementById('musicBtn'), MAX = .85, fadeT = 0, userOff = false;
+  a.loop = true; a.preload = 'auto';
   function ui() { btn.textContent = a.paused ? '🔇' : '♫'; btn.style.opacity = a.paused ? '.75' : '1'; }
   a.onplay = a.onpause = ui;
-  function start() { btn.hidden = false; var pr = a.play(); if (pr && pr.catch) pr.catch(function () { ui(); }); }
-  var st = document.getElementById('stage');
-  if (st) st.addEventListener('click', start, { once: true }); else start();
-  btn.addEventListener('click', function () { if (a.paused) a.play(); else a.pause(); });
+  function fadeIn() { clearInterval(fadeT); var v = 0; a.volume = 0; fadeT = setInterval(function () { v = Math.min(MAX, v + MAX / 40); a.volume = v; if (v >= MAX) clearInterval(fadeT); }, 100); }
+  function start() { if (userOff || !a.paused) return Promise.resolve(); btn.hidden = false; a.volume = 0; var pr = a.play(); if (pr && pr.then) return pr.then(fadeIn); fadeIn(); return Promise.resolve(); }
+  btn.hidden = false;
+  // 1) tout de suite, si le navigateur l'autorise
+  start().catch(function () {
+    // 2) sinon au premier toucher, n'importe où (le bouton des portes compris)
+    var go = function (e) { if (btn.contains(e.target)) return; ['click','touchend','keydown'].forEach(function (t) { removeEventListener(t, go, true); }); start().catch(ui); };
+    ['click','touchend','keydown'].forEach(function (t) { addEventListener(t, go, true); });
+    ui();
+  });
+  btn.addEventListener('click', function () { if (a.paused) { userOff = false; start(); } else { userOff = true; a.pause(); } });
 })();
 </script>
 </body>
