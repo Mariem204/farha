@@ -50,6 +50,10 @@
   ],
   "rewrites": [
     {
+      "source": "/invitation/houssem-et-amel",
+      "destination": "/perso/houssem-et-amel.html"
+    },
+    {
       "source": "/invitation/nesrine-mariage",
       "destination": "/perso/oussema-et-nesrine.html"
     },
