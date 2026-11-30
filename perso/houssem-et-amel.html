@@ -747,22 +747,16 @@ const CONFIG = {
 </script>
 <button type="button" id="musicBtn" aria-label="الموسيقى" hidden>♫</button>
 <script>
-/* musique (YouTube, lecteur caché) : démarre quand l'invité ouvre les portes ; bouton pour couper / relancer */
+/* musique (valse, commence à 0:12) : démarre quand l'invité ouvre les portes ; bouton pour couper / relancer */
 (function () {
-  var ID = 'fd16sNr9T2Q', ready = false, want = false, playing = false, btn = document.getElementById('musicBtn');
-  var f = document.createElement('iframe');
-  f.src = 'https://www.youtube.com/embed/' + ID + '?enablejsapi=1&playsinline=1&loop=1&playlist=' + ID + '&rel=0&controls=0&origin=' + encodeURIComponent(location.origin);
-  f.allow = 'autoplay; encrypted-media'; f.title = 'musique'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
-  f.style.cssText = 'position:fixed;left:-10000px;top:0;width:200px;height:120px;border:0';
-  document.body.appendChild(f);
-  function cmd(fn) { try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: fn, args: [] }), '*'); } catch (e) {} }
-  function ui() { btn.textContent = playing ? '♫' : '🔇'; btn.style.opacity = playing ? '1' : '.75'; }
-  f.addEventListener('load', function () { ready = true; try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*'); } catch (e) {} if (want) cmd('playVideo'); });
-  addEventListener('message', function (e) { if (!/youtube/.test(e.origin)) return; try { var d = JSON.parse(e.data); if (d.info && typeof d.info.playerState === 'number') { playing = d.info.playerState === 1 || d.info.playerState === 3; ui(); } } catch (x) {} });
-  function start() { want = true; btn.hidden = false; if (ready) cmd('playVideo'); playing = true; ui(); }
+  var a = new Audio('/media/x/houssem-amel-valse.m4a'), btn = document.getElementById('musicBtn');
+  a.loop = true; a.preload = 'auto'; a.volume = .85;
+  function ui() { btn.textContent = a.paused ? '🔇' : '♫'; btn.style.opacity = a.paused ? '.75' : '1'; }
+  a.onplay = a.onpause = ui;
+  function start() { btn.hidden = false; var pr = a.play(); if (pr && pr.catch) pr.catch(function () { ui(); }); }
   var st = document.getElementById('stage');
   if (st) st.addEventListener('click', start, { once: true }); else start();
-  btn.addEventListener('click', function () { if (playing) { cmd('pauseVideo'); playing = false; want = false; } else { want = true; cmd('playVideo'); playing = true; } ui(); });
+  btn.addEventListener('click', function () { if (a.paused) a.play(); else a.pause(); });
 })();
 </script>
 </body>
