@@ -5,7 +5,9 @@
 // invitation → destinataire et titre
 const PAGES = {
   'oussema-et-nesrine': { to: 'Nesrinetahari5@gmail.com', title: 'Mariage de Oussema & Nesrine' },
-  'wtiya-nesrine': { to: 'Nesrinetahari5@gmail.com', title: 'Wtiya de Nesrine', rsvp: true }
+  'wtiya-nesrine': { to: 'Nesrinetahari5@gmail.com', title: 'Wtiya de Nesrine', rsvp: true },
+  // destinataire provisoire : à remplacer par l'e-mail des mariés
+  'houssem-et-amel': { to: 'farhacontact0@gmail.com', title: 'Mariage de Houssem & Amel', rsvp: true }
 };
 const MAX_PER_IP_10_MIN = 6;
 const recent = new Map();
