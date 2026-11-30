@@ -2462,7 +2462,13 @@ sendBespoke=function(e){
  function newest(){
   if(typeof templates==='undefined')return[];
   var order=new Map(templates.map(function(t,i){return[t,i]}));
-  return templates.slice().sort(function(a,b){return(b.createdAt||'').localeCompare(a.createdAt||'')||order.get(b)-order.get(a)}).slice(0,MAX);
+  // date d'arrivée réelle des modèles en fichier : 1re mise en ligne (historique des versions) ; pas encore datée = le plus récent
+  var H=window.FARHA_TPL_HISTORY||{};
+  function born(t){var h=H[t.id];if(h&&h.length)return h[0][0]||'9999';return t.createdAt||''}
+  var sorted=templates.slice().sort(function(a,b){return born(b).localeCompare(born(a))||order.get(b)-order.get(a)});
+  // le modèle le plus récent de chaque catégorie (toutes les collections, pas seulement le mariage), du plus récent au plus ancien
+  var seen={},out=[];sorted.forEach(function(t){var c=t.category||'';if(!seen[c]){seen[c]=1;out.push(t)}});
+  return out.slice(0,MAX+4);
  }
  function markup(t){return(typeof previewMarkup!=='undefined'&&(previewMarkup[t.id]||previewMarkup.royal))||''}
  function dims(){var cs=getComputedStyle(box);return{iw:parseFloat(cs.getPropertyValue('--iw')),ih:parseFloat(cs.getPropertyValue('--ih'))}}
