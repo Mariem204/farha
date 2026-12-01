@@ -271,3 +271,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
 .badge.fin-t-fixed{background:#f6ede2;color:var(--wine)}
 .badge.fin-t-variable{background:#fff1dc;color:var(--warn)}
 .fin-tabs{overflow-x:auto;scrollbar-width:none}.fin-tabs::-webkit-scrollbar{display:none}.fin-tabs .tab{white-space:nowrap;flex:0 0 auto}
+.fin-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.fin-head h3{margin:0}
+.fin-hist th.num{text-align:right}
+.fin-hist tfoot th,.fin-hist tfoot td{font-weight:700;border-top:2px solid var(--line);background:var(--sand)}
