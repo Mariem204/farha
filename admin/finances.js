@@ -11,6 +11,10 @@
 
   const SVG = 'http://www.w3.org/2000/svg';
   const TYPES = { revenue: 'Revenu', refund: 'Remboursement', fixed: 'Charge fixe', variable: 'Charge variable' };
+  // Don à SOS Gammarth : 4 DT déduits de chaque commande comptée dans les revenus (pas pour une commande remboursée).
+  // Créé automatiquement, une seule fois par commande (référence unique « don:<commande> »).
+  const DON = { amount: 4, currency: 'TND', name: 'SOS Gammarth' };
+  const isDon = t => t.source === 'recurring' && /^don:/.test(t.source_ref || '');
   const CATS = { vente: 'Vente', remboursement: 'Remboursement', marketing: 'Marketing', hebergement: 'Hébergement', outils: 'Outils', publicite: 'Publicité', autres: 'Autres' };
   const EXPENSE_CATS = ['marketing', 'hebergement', 'outils', 'publicite', 'autres'];
   const FREQ = { monthly: 'Mensuelle', quarterly: 'Trimestrielle', yearly: 'Annuelle' };
@@ -73,6 +77,23 @@
     }
     if (err) return { fatal: err };
     if (!settings.data) return { fatal: { message: 'finance_settings vide' } };
+    if (sync && !err) {
+      const S = settings.data, rate = DON.currency === S.base_currency ? 1 : Number((S.rates || {})[DON.currency]) || null;
+      const refunded = new Set(tx.data.filter(t => t.source === 'order_refund').map(t => t.source_ref));
+      const orders = tx.data.filter(t => t.source === 'order' && !refunded.has(t.source_ref));
+      const wanted = new Set(orders.map(o => 'don:' + o.source_ref));
+      const dons = tx.data.filter(isDon), have = new Set(dons.map(t => t.source_ref));
+      const add = rate ? orders.filter(o => !have.has('don:' + o.source_ref)).map(o => ({
+        tx_date: o.tx_date, description: ('Don ' + DON.name + ' · ' + o.description).slice(0, 200), category: 'autres', tx_type: 'variable',
+        amount: DON.amount, currency: DON.currency, base_currency: S.base_currency, fx_rate: rate, status: 'confirmed', source: 'recurring', source_ref: 'don:' + o.source_ref })) : [];
+      const drop = dons.filter(t => !wanted.has(t.source_ref));
+      if (add.length) { const r = await db.from('finance_transactions').insert(add); if (r.error) syncError = 'dons ' + DON.name + ' : ' + r.error.message; }
+      for (const t of drop) await db.from('finance_transactions').delete().eq('id', t.id);
+      if (add.length || drop.length) {
+        const again = await db.from('finance_transactions').select('*').order('tx_date', { ascending: false }).order('created_at', { ascending: false }).limit(10000);
+        if (!again.error) tx.data = again.data;
+      }
+    }
     return { settings: settings.data, recurring: recurring.data, tx: tx.data, syncError };
   }
 
@@ -100,10 +121,10 @@
   const counted = t => t.amount_base != null && t.base_currency === data.settings.base_currency;
 
   function totals(list) {
-    const s = { revenue: 0, refund: 0, fixed: 0, variable: 0 };
-    list.filter(counted).forEach(t => { s[t.tx_type] += num(t.amount_base); });
-    const revenue = s.revenue - s.refund, expenses = s.fixed + s.variable, profit = revenue - expenses;
-    return { revenue, fixed: s.fixed, variable: s.variable, expenses, profit, margin: revenue > 0 ? profit / revenue * 100 : null, refunds: s.refund };
+    const s = { revenue: 0, refund: 0, fixed: 0, variable: 0, don: 0 };
+    list.filter(counted).forEach(t => { s[isDon(t) ? 'don' : t.tx_type] += num(t.amount_base); });
+    const revenue = s.revenue - s.refund, expenses = s.fixed + s.variable + s.don, profit = revenue - expenses;
+    return { revenue, fixed: s.fixed, variable: s.variable, don: s.don, expenses, profit, margin: revenue > 0 ? profit / revenue * 100 : null, refunds: s.refund };
   }
 
   // ---------- Affichage ----------
@@ -174,7 +195,7 @@
       tile('Revenus', money(t.revenue, base), t.refunds ? 'remboursements déduits : ' + money(t.refunds, base) : 'commandes payées', 'fin-credit'),
       tile('Charges fixes', money(t.fixed, base), pending.length ? 'dont ' + pending.length + ' échéance(s) à payer' : 'échéances de la période', 'fin-debit'),
       tile('Charges variables', money(t.variable, base), 'dépenses ponctuelles', 'fin-debit'),
-      tile('Dépenses totales', money(t.expenses, base), 'fixes + variables', 'fin-debit'),
+      tile('Dépenses totales', money(t.expenses, base), t.don ? 'dont ' + money(t.don, base) + ' de dons ' + DON.name : 'fixes + variables', 'fin-debit'),
       tile('Bénéfice net', money(t.profit, base), 'revenus − dépenses', t.profit >= 0 ? 'fin-credit' : 'fin-debit'),
       tile('Marge bénéficiaire', t.margin == null ? '—' : t.margin.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %', t.margin == null ? 'pas de revenu sur la période' : 'bénéfice / revenus', t.margin != null && t.margin < 0 ? 'fin-debit' : ''));
     return [tiles, monthlyChart(list)];
@@ -202,9 +223,9 @@
     const box = el('section', { class: 'card' }, el('div', { class: 'fin-head' }, el('h3', {}, 'Historique'), seg));
     const by = {};
     list.filter(counted).forEach(t => {
-      const k = byDay ? t.tx_date : t.tx_date.slice(0, 7), r = by[k] || (by[k] = { fixed: 0, variable: 0, gain: 0 });
+      const k = byDay ? t.tx_date : t.tx_date.slice(0, 7), r = by[k] || (by[k] = { fixed: 0, variable: 0, don: 0, gain: 0 });
       const v = num(t.amount_base);
-      if (t.tx_type === 'fixed') r.fixed += v; else if (t.tx_type === 'variable') r.variable += v;
+      if (isDon(t)) r.don += v; else if (t.tx_type === 'fixed') r.fixed += v; else if (t.tx_type === 'variable') r.variable += v;
       else if (t.tx_type === 'revenue') r.gain += v; else if (t.tx_type === 'refund') r.gain -= v;
     });
     // échéances de charges fixes pas encore payées (comptées si leur taux est connu)
@@ -212,25 +233,25 @@
     list.filter(t => t.status === 'pending' && t.tx_type === 'fixed').forEach(t => {
       const k = byDay ? t.tx_date : t.tx_date.slice(0, 7), d = due[k] || (due[k] = { n: 0, base: 0, unknown: 0 });
       d.n++; if (t.amount_base != null && t.base_currency === base) d.base += num(t.amount_base); else d.unknown++;
-      by[k] = by[k] || { fixed: 0, variable: 0, gain: 0 };
+      by[k] = by[k] || { fixed: 0, variable: 0, don: 0, gain: 0 };
     });
     const dueText = d => !d ? '' : el('div', { class: 'sub' }, [d.base ? 'dont ' + money(d.base, base) + ' à payer' : '', d.unknown ? d.unknown + ' échéance(s) sans taux (non comptée)' : ''].filter(Boolean).join(' · '));
     const keys = Object.keys(by).sort().reverse();
     if (!keys.length) { box.append(el('p', { class: 'sub' }, 'Aucune transaction sur cette période.')); return box; }
-    const tot = { fixed: 0, variable: 0, gain: 0 };
+    const tot = { fixed: 0, variable: 0, don: 0, gain: 0 };
     const rows = keys.map(k => {
-      const r = by[k], res = r.gain - r.fixed - r.variable;
-      tot.fixed += r.fixed; tot.variable += r.variable; tot.gain += r.gain;
+      const r = by[k], res = r.gain - r.fixed - r.variable - r.don;
+      tot.fixed += r.fixed; tot.variable += r.variable; tot.don += r.don; tot.gain += r.gain;
       return el('tr', {}, el('td', {}, byDay ? fmtDay(k) : monthLabel(k)),
-        el('td', { class: 'fin-debit num' }, money(r.fixed, base), dueText(due[k])), el('td', { class: 'fin-debit num' }, money(r.variable, base)),
+        el('td', { class: 'fin-debit num' }, money(r.fixed, base), dueText(due[k])), el('td', { class: 'fin-debit num' }, money(r.variable, base)), el('td', { class: 'fin-debit num' }, money(r.don, base)),
         el('td', { class: 'fin-credit num' }, money(r.gain, base)), el('td', { class: 'num ' + (res >= 0 ? 'fin-credit' : 'fin-debit') }, money(res, base)));
     });
-    const tres = tot.gain - tot.fixed - tot.variable;
+    const tres = tot.gain - tot.fixed - tot.variable - tot.don;
     box.append(el('div', { class: 'table-wrap' }, el('table', { class: 'fin-hist' },
-      el('thead', {}, el('tr', {}, [byDay ? 'Date' : 'Mois', 'Dépenses fixes', 'Dépenses variables', 'Gains', 'Résultat'].map((h, i) => el('th', { scope: 'col', class: i ? 'num' : '' }, h)))),
+      el('thead', {}, el('tr', {}, [byDay ? 'Date' : 'Mois', 'Dépenses fixes', 'Dépenses variables', 'Dons ' + DON.name, 'Gains', 'Résultat'].map((h, i) => el('th', { scope: 'col', class: i ? 'num' : '' }, h)))),
       el('tbody', {}, rows),
       el('tfoot', {}, el('tr', {}, el('th', { scope: 'row' }, 'Total'),
-        el('td', { class: 'fin-debit num' }, money(tot.fixed, base)), el('td', { class: 'fin-debit num' }, money(tot.variable, base)),
+        el('td', { class: 'fin-debit num' }, money(tot.fixed, base)), el('td', { class: 'fin-debit num' }, money(tot.variable, base)), el('td', { class: 'fin-debit num' }, money(tot.don, base)),
         el('td', { class: 'fin-credit num' }, money(tot.gain, base)), el('td', { class: 'num ' + (tres >= 0 ? 'fin-credit' : 'fin-debit') }, money(tres, base)))))));
     return box;
   }
@@ -304,6 +325,8 @@
         const e = el('button', { type: 'button', class: 'btn ghost sm' }, 'Modifier'); e.onclick = () => expenseForm(host, t);
         const d = el('button', { type: 'button', class: 'btn ghost sm warn' }, 'Supprimer'); d.onclick = () => removeTx(host, t);
         actions.append(e, d);
+      } else if (isDon(t)) {
+        actions.append(el('a', { class: 'link', href: '#/commandes' }, 'Commande'));
       } else if (t.source === 'recurring') {
         if (t.status === 'pending') { const c = el('button', { type: 'button', class: 'btn primary sm' }, 'Confirmer le paiement'); c.onclick = () => confirmPayment(host, t); actions.append(c); }
         const d = el('button', { type: 'button', class: 'btn ghost sm warn' }, 'Supprimer'); d.onclick = () => removeTx(host, t); actions.append(d);
@@ -315,8 +338,8 @@
       return el('tr', {},
         el('td', {}, fmtDay(t.tx_date)),
         el('td', {}, t.description, t.comment ? el('div', { class: 'sub' }, t.comment) : ''),
-        el('td', {}, CATS[t.category] || t.category),
-        el('td', {}, el('span', { class: 'badge fin-t-' + t.tx_type }, TYPES[t.tx_type])),
+        el('td', {}, isDon(t) ? DON.name : (CATS[t.category] || t.category)),
+        el('td', {}, el('span', { class: 'badge fin-t-' + (isDon(t) ? 'don' : t.tx_type) }, isDon(t) ? 'Don' : TYPES[t.tx_type])),
         el('td', { class: 'fin-credit num' }, credit ? fmtNum(t.amount) : ''),
         el('td', { class: 'fin-debit num' }, credit ? '' : fmtNum(t.amount), conv && !credit ? el('div', { class: 'sub' }, conv) : ''),
         el('td', {}, t.currency, conv && credit ? el('div', { class: 'sub' }, conv) : ''),
@@ -542,8 +565,8 @@
   function exportRows(list, kind) {
     const head = ['Date', 'Description', 'Catégorie', 'Type', 'Crédit', 'Débit', 'Devise', 'Taux', 'Devise de référence', 'Montant (référence)', 'Statut', 'Origine', 'Commentaire'];
     const ORIG = { order: 'Commande', order_refund: 'Remboursement de commande', recurring: 'Charge fixe', manual: 'Saisie manuelle' };
-    const rows = list.map(t => [t.tx_date, t.description, CATS[t.category] || t.category, TYPES[t.tx_type], CREDIT(t) ? num(t.amount) : '', CREDIT(t) ? '' : num(t.amount),
-      t.currency, t.fx_rate == null ? '' : num(t.fx_rate), t.base_currency, t.amount_base == null ? '' : (CREDIT(t) ? 1 : -1) * num(t.amount_base), STATUS[t.status], ORIG[t.source], t.comment || '']);
+    const rows = list.map(t => [t.tx_date, t.description, isDon(t) ? DON.name : (CATS[t.category] || t.category), isDon(t) ? 'Don' : TYPES[t.tx_type], CREDIT(t) ? num(t.amount) : '', CREDIT(t) ? '' : num(t.amount),
+      t.currency, t.fx_rate == null ? '' : num(t.fx_rate), t.base_currency, t.amount_base == null ? '' : (CREDIT(t) ? 1 : -1) * num(t.amount_base), STATUS[t.status], isDon(t) ? 'Don automatique (commande)' : ORIG[t.source], t.comment || '']);
     const name = 'farha-finances-' + (state.period === 'month' ? state.month : state.period === 'year' ? state.year : todayISO());
     let blob;
     if (kind === 'csv') {

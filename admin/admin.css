@@ -275,3 +275,4 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
 .fin-head h3{margin:0}
 .fin-hist th.num{text-align:right}
 .fin-hist tfoot th,.fin-hist tfoot td{font-weight:700;border-top:2px solid var(--line);background:var(--sand)}
+.badge.fin-t-don{background:#eaf1fb;color:#2f5f9e}
