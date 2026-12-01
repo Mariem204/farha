@@ -80,11 +80,13 @@
     if (sync && !err) {
       const S = settings.data, rate = DON.currency === S.base_currency ? 1 : Number((S.rates || {})[DON.currency]) || null;
       const refunded = new Set(tx.data.filter(t => t.source === 'order_refund').map(t => t.source_ref));
-      const orders = tx.data.filter(t => t.source === 'order' && !refunded.has(t.source_ref));
+      // commandes payées (non remboursées) et revenus saisis à la main : 4 DT de don chacun
+      const orders = tx.data.filter(t => t.source === 'order' && !refunded.has(t.source_ref))
+        .concat(tx.data.filter(t => t.source === 'manual' && t.tx_type === 'revenue').map(t => Object.assign({}, t, { source_ref: 'm:' + t.id })));
       const wanted = new Set(orders.map(o => 'don:' + o.source_ref));
       const dons = tx.data.filter(isDon), have = new Set(dons.map(t => t.source_ref));
       const add = rate ? orders.filter(o => !have.has('don:' + o.source_ref)).map(o => ({
-        tx_date: o.tx_date, description: ('Don ' + DON.name + ' · ' + o.description).slice(0, 200), category: 'autres', tx_type: 'variable',
+        tx_date: o.tx_date, description: ('Don ' + DON.name + ' · ' + (o.source === 'manual' ? 'Commande ' : '') + o.description).slice(0, 200), category: 'autres', tx_type: 'variable',
         amount: DON.amount, currency: DON.currency, base_currency: S.base_currency, fx_rate: rate, status: 'confirmed', source: 'recurring', source_ref: 'don:' + o.source_ref })) : [];
       const drop = dons.filter(t => !wanted.has(t.source_ref));
       if (add.length) { const r = await db.from('finance_transactions').insert(add); if (r.error) syncError = 'dons ' + DON.name + ' : ' + r.error.message; }
@@ -207,8 +209,81 @@
     fixed.onclick = () => recurringForm(host, null);
     const variable = el('button', { type: 'button', class: 'btn primary sm' }, '+ Charge variable');
     variable.onclick = () => expenseForm(host, null);
-    return el('div', { class: 'toolbar' }, fixed, variable,
-      el('span', { class: 'sub' }, 'Une charge fixe crée ses échéances automatiquement ; elles comptent ici une fois leur paiement confirmé dans Transactions.'));
+    const revenue = el('button', { type: 'button', class: 'btn ghost sm' }, '+ Revenu hors commande');
+    revenue.onclick = () => revenueForm(host, null);
+    return el('div', { class: 'toolbar' }, fixed, variable, revenue,
+      el('span', { class: 'sub' }, 'Les gains viennent des commandes payées : « Corriger » change le montant de la commande, « Ne pas compter » la repasse en non payée.'));
+  }
+
+  // Petites actions sous une ligne de l'historique
+  function lineActions(host, t) {
+    const box = el('div', { class: 'fin-line-actions' });
+    const link = (label, fn) => { const b = el('button', { type: 'button', class: 'link' }, label); b.onclick = fn; box.append(b); };
+    if (t.source === 'order') {
+      link('Corriger le montant', () => orderAmountForm(host, t));
+      link('Ne pas compter', () => orderUnpaid(host, t));
+    } else if (t.source === 'manual') {
+      link('Modifier', () => (t.tx_type === 'revenue' ? revenueForm : expenseForm)(host, t));
+      link('Supprimer', () => removeTx(host, t));
+    } else if (t.source === 'recurring' && !isDon(t) && t.status === 'pending') link('Confirmer le paiement', () => confirmPayment(host, t));
+    return box.childNodes.length ? box : '';
+  }
+
+  // Appel d'une fonction serveur réservée aux administrateurs (jeton de la session du back-office)
+  async function adminApi(path, payload) {
+    const { data: ss } = await db.auth.getSession();
+    const cfg = window.FARHA_CONFIG || {};
+    const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (ss && ss.session && ss.session.access_token || ''), 'X-Farha-Anon': cfg.SUPABASE_ANON_KEY || '' }, body: JSON.stringify(payload) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
+    return j;
+  }
+
+  // Montant réel d'une commande : corrigé dans la commande elle-même (même fonction que « Modifier le prix » des Commandes)
+  function orderAmountForm(host, t) {
+    const amount = el('input', { type: 'text', inputmode: 'decimal', value: String(num(t.amount)) });
+    sheet('Corriger le montant de la commande', el('div', {},
+      el('p', {}, t.description),
+      el('label', {}, 'Montant réellement encaissé (TND)', amount),
+      el('p', { class: 'sub' }, 'Le montant est aussi corrigé dans la commande (module Commandes) ; le don ' + DON.name + ' reste de ' + DON.amount + ' DT.')), async () => {
+      const v = parseAmount(amount.value);
+      if (!(v > 0) || v >= 1e8) throw new Error('Montant invalide : saisissez un nombre positif.');
+      await adminApi('/api/order-custom', { action: 'price', id: t.source_ref, price: v });
+      toast('Montant de la commande corrigé.', 'ok'); await reload(host, true); return true;
+    }, 'Corriger');
+  }
+  async function orderUnpaid(host, t) {
+    if (!(await confirm('Ne pas compter cette commande ?', t.description + ' repassera en « Non payée » dans les Commandes et sortira des gains (avec son don). Vous pourrez la remarquer payée plus tard.', 'Ne pas compter'))) return;
+    const { error } = await db.from('orders').update({ payment_status: 'unpaid', payment_method: null, payment_reference: null }).eq('id', t.source_ref);
+    if (error) { toast(errText(error), 'error'); return; }
+    toast('Commande retirée des gains.', 'ok'); reload(host, true);
+  }
+
+  // Revenu hors commande (saisie manuelle)
+  function revenueForm(host, tx) {
+    const base = data.settings.base_currency;
+    const f = {
+      description: el('input', { required: '', maxlength: '200', value: tx ? tx.description : '', placeholder: 'ex. Invitation personnalisée Nesrine' }),
+      amount: el('input', { type: 'text', inputmode: 'decimal', value: tx ? String(num(tx.amount)) : '', placeholder: 'ex. 100' }),
+      date: el('input', { type: 'date', value: tx ? tx.tx_date : todayISO() }),
+      comment: el('textarea', { rows: '2', maxlength: '1000' }, tx && tx.comment || '')
+    };
+    sheet(tx ? 'Modifier le revenu' : 'Revenu hors commande', el('div', {},
+      el('label', {}, 'Description', f.description),
+      el('div', { class: 'grid2' }, el('label', {}, 'Montant (' + base + ')', f.amount), el('label', {}, 'Date', f.date)),
+      el('label', {}, 'Commentaire (facultatif)', f.comment),
+      el('p', { class: 'sub' }, 'À utiliser pour un encaissement qui n’a pas de commande dans le back-office. Sinon, marquez la commande comme payée.')), async () => {
+      const description = f.description.value.trim(), amount = parseAmount(f.amount.value);
+      if (description.length < 2) throw new Error('Indiquez une description.');
+      if (!(amount > 0) || amount >= 1e8) throw new Error('Montant invalide : saisissez un nombre positif.');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(f.date.value)) throw new Error('Date invalide.');
+      const dup = data.tx.find(x => x.source === 'manual' && x.tx_type === 'revenue' && (!tx || x.id !== tx.id) && x.tx_date === f.date.value && num(x.amount) === amount && x.description.trim().toLowerCase() === description.toLowerCase());
+      if (dup && !(await confirm('Revenu déjà enregistré ?', 'Un revenu identique existe déjà ce jour-là. L’enregistrer quand même ?', 'Enregistrer quand même'))) return false;
+      const row = { tx_date: f.date.value, description, category: 'vente', tx_type: 'revenue', amount, currency: base, base_currency: base, fx_rate: 1, status: 'confirmed', source: 'manual', comment: f.comment.value.trim() || null };
+      const res = tx ? await db.from('finance_transactions').update(row).eq('id', tx.id) : await db.from('finance_transactions').insert(row);
+      if (res.error) throw res.error;
+      toast(tx ? 'Revenu modifié.' : 'Revenu enregistré.', 'ok'); await reload(host, false); return true;
+    }, tx ? 'Enregistrer' : 'Ajouter le revenu');
   }
 
   // Historique détaillé : chaque opération sur sa ligne (référence de commande, dépense…) dans sa colonne,
@@ -247,7 +322,7 @@
           t.currency !== base && t.amount_base != null ? money(t.amount, t.currency) + ' × ' + fmtNum(t.fx_rate) : ''].filter(Boolean).join(' · ');
         body.push(el('tr', {},
           el('td', {}, fmtDay(t.tx_date)),
-          el('td', {}, el('span', { class: 'fin-what' }, what), ' ', ref, tags ? el('div', { class: 'sub' }, tags) : ''),
+          el('td', {}, el('span', { class: 'fin-what' }, what), ' ', ref, tags ? el('div', { class: 'sub' }, tags) : '', lineActions(host, t)),
           ...COLS.map(x => x === c ? cell(ok ? v : 0, x === 'gain' ? (v < 0 ? 'fin-debit' : 'fin-credit') : 'fin-debit') : el('td', {}, '')),
           el('td', {}, '')));
       });
@@ -333,7 +408,7 @@
     const rows = list.map(t => {
       const credit = CREDIT(t), actions = el('div', { class: 'row-actions' });
       if (t.source === 'manual') {
-        const e = el('button', { type: 'button', class: 'btn ghost sm' }, 'Modifier'); e.onclick = () => expenseForm(host, t);
+        const e = el('button', { type: 'button', class: 'btn ghost sm' }, 'Modifier'); e.onclick = () => (t.tx_type === 'revenue' ? revenueForm : expenseForm)(host, t);
         const d = el('button', { type: 'button', class: 'btn ghost sm warn' }, 'Supprimer'); d.onclick = () => removeTx(host, t);
         actions.append(e, d);
       } else if (isDon(t)) {
