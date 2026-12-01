@@ -155,7 +155,7 @@
       parts.push(el('p', { class: 'note' }, noRate.length + ' échéance(s) en ' + curs + ' ne peuvent pas être comptées : le taux de conversion ' + curs + ' → ' + base + ' n’est pas renseigné.', go));
     }
 
-    if (state.tab === 'overview' || state.tab === 'tx' || state.tab === 'history' || state.tab === 'variable') parts.push(filters(host));
+    if (state.tab === 'overview' || state.tab === 'tx' || state.tab === 'history') parts.push(filters(host));
     if (state.tab === 'overview') parts.push(...overview(host));
     if (state.tab === 'history') parts.push(kpiTiles(filtered()), historyCard(host, filtered()));
     if (state.tab === 'variable') parts.push(variableView(host));
@@ -187,9 +187,11 @@
     [period, month, year, from, to, type].forEach(c => { c.onchange = apply; });
     const sync = el('button', { type: 'button', class: 'btn ghost sm' }, '↻ Synchroniser');
     sync.onclick = async () => { sync.disabled = true; sync.textContent = 'Synchronisation…'; await reload(host, true); toast('Commandes et échéances synchronisées.', 'ok'); };
-    const rev = el('button', { type: 'button', class: 'btn ghost sm' }, '+ Revenu hors commande');
+    const rev = el('button', { type: 'button', class: 'btn primary sm' }, '+ Revenu hors commande');
     rev.onclick = () => revenueForm(host, null);
-    return el('div', { class: 'toolbar' }, period, month, year, from, to, type, rev, sync);
+    // Synchroniser et Revenu hors commande : seulement dans l'onglet Historique
+    const extra = state.tab === 'history' ? [el('span', { class: 'fin-spacer' }), rev, sync] : [];
+    return el('div', { class: 'toolbar' }, period, month, year, from, to, type, ...extra);
   }
 
   function overview(host) {
@@ -486,7 +488,7 @@
     const base = data.settings.base_currency;
     const add = el('button', { type: 'button', class: 'btn primary sm' }, '+ Nouvelle charge variable');
     add.onclick = () => expenseForm(host, null);
-    const list = filtered().filter(t => t.tx_type === 'variable' && !isDon(t));
+    const list = data.tx.filter(t => t.tx_type === 'variable' && !isDon(t)); // toutes les charges variables, sans filtre
     const total = list.filter(counted).reduce((a, t) => a + num(t.amount_base), 0);
     const head = el('div', { class: 'toolbar' }, add, el('span', { class: 'sub' }, list.length + ' dépense' + (list.length > 1 ? 's' : '') + ' · total ' + money(total, base)));
     if (!list.length) return el('div', {}, head, el('div', { class: 'empty' }, el('strong', {}, 'Aucune charge variable'), 'Ajoutez vos dépenses ponctuelles : marketing, hébergement, outils, publicité…'));
