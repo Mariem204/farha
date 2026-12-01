@@ -6,7 +6,7 @@
 const PAGES = {
   'oussema-et-nesrine': { to: 'Nesrinetahari5@gmail.com', title: 'Mariage de Oussema & Nesrine' },
   'wtiya-nesrine': { to: 'Nesrinetahari5@gmail.com', title: 'Wtiya de Nesrine', rsvp: true },
-  'houssem-et-amel': { to: 'maryemayadi05@gmail.com', title: 'Mariage de Houssem & Amel', rsvp: true }
+  'houssem-et-amel': { to: 'amalbensalem058@gmail.com', title: 'Mariage de Houssem & Amel', rsvp: true }
 };
 const MAX_PER_IP_10_MIN = 6;
 const recent = new Map();
