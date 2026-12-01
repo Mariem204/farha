@@ -204,7 +204,7 @@
       else r.expenses += num(t.amount_base);
     });
     const months = Object.keys(by).sort();
-    const box = el('section', { class: 'card' }, el('h3', {}, 'Chiffres par mois'));
+    const box = el('section', { class: 'card fin-month' }, el('h3', {}, 'Chiffres par mois'));
     if (!months.length) { box.append(el('p', { class: 'sub' }, 'Aucune transaction sur cette période.')); return box; }
     const tot = { revenue: 0, expenses: 0 };
     const rows = months.map(m => { const r = by[m], p = r.revenue - r.expenses; tot.revenue += r.revenue; tot.expenses += r.expenses;
