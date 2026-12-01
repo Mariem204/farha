@@ -276,3 +276,6 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
 .fin-hist th.num{text-align:right}
 .fin-hist tfoot th,.fin-hist tfoot td{font-weight:700;border-top:2px solid var(--line);background:var(--sand)}
 .badge.fin-t-don{background:#eaf1fb;color:#2f5f9e}
+.fin-hist .fin-group th{background:#fff;color:var(--wine);font-family:Georgia,serif;font-weight:400;font-size:16px;text-transform:none;letter-spacing:0;padding-top:16px}
+.fin-hist .fin-subtotal th,.fin-hist .fin-subtotal td{font-weight:600;background:#fffaf4;border-top:1px solid var(--line)}
+.fin-hist .fin-what{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-right:2px}
