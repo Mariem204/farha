@@ -18,7 +18,7 @@
   const CATS = { vente: 'Vente', remboursement: 'Remboursement', marketing: 'Marketing', hebergement: 'Hébergement', outils: 'Outils', publicite: 'Publicité', autres: 'Autres' };
   const EXPENSE_CATS = ['marketing', 'hebergement', 'outils', 'publicite', 'autres'];
   const FREQ = { monthly: 'Mensuelle', quarterly: 'Trimestrielle', yearly: 'Annuelle' };
-  const STATUS = { confirmed: 'Confirmée', pending: 'À payer' };
+  const STATUS = { confirmed: 'Confirmée', pending: 'Non payée' };
   const CURRENCIES = ['TND', 'USD', 'EUR', 'GBP', 'CAD', 'CHF', 'SAR', 'AED'];
   const CREDIT = t => t.tx_type === 'revenue';
   const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
@@ -138,7 +138,7 @@
     }
     const base = data.settings.base_currency;
     const tabs = el('div', { class: 'tabs fin-tabs', role: 'tablist' });
-    [['overview', 'Vue d’ensemble'], ['history', 'Historique'], ['tx', 'Transactions'], ['recurring', 'Charges fixes'], ['settings', 'Réglages']].forEach(([k, label]) => {
+    [['overview', 'Vue d’ensemble'], ['history', 'Historique'], ['tx', 'Transactions'], ['recurring', 'Charges fixes'], ['variable', 'Charges variables'], ['settings', 'Réglages']].forEach(([k, label]) => {
       const b = el('button', { type: 'button', role: 'tab', class: 'tab', 'aria-selected': String(state.tab === k) }, label);
       b.onclick = () => { state.tab = k; draw(host); };
       tabs.append(b);
@@ -155,9 +155,10 @@
       parts.push(el('p', { class: 'note' }, noRate.length + ' échéance(s) en ' + curs + ' ne peuvent pas être comptées : le taux de conversion ' + curs + ' → ' + base + ' n’est pas renseigné.', go));
     }
 
-    if (state.tab === 'overview' || state.tab === 'tx' || state.tab === 'history') parts.push(filters(host));
+    if (state.tab === 'overview' || state.tab === 'tx' || state.tab === 'history' || state.tab === 'variable') parts.push(filters(host));
     if (state.tab === 'overview') parts.push(...overview(host));
-    if (state.tab === 'history') parts.push(kpiTiles(filtered()), historyActions(host), historyCard(host, filtered()));
+    if (state.tab === 'history') parts.push(kpiTiles(filtered()), historyCard(host, filtered()));
+    if (state.tab === 'variable') parts.push(variableView(host));
     if (state.tab === 'tx') parts.push(transactions(host));
     if (state.tab === 'recurring') parts.push(recurringView(host));
     if (state.tab === 'settings') parts.push(settingsView(host));
@@ -186,7 +187,9 @@
     [period, month, year, from, to, type].forEach(c => { c.onchange = apply; });
     const sync = el('button', { type: 'button', class: 'btn ghost sm' }, '↻ Synchroniser');
     sync.onclick = async () => { sync.disabled = true; sync.textContent = 'Synchronisation…'; await reload(host, true); toast('Commandes et échéances synchronisées.', 'ok'); };
-    return el('div', { class: 'toolbar' }, period, month, year, from, to, type, sync);
+    const rev = el('button', { type: 'button', class: 'btn ghost sm' }, '+ Revenu hors commande');
+    rev.onclick = () => revenueForm(host, null);
+    return el('div', { class: 'toolbar' }, period, month, year, from, to, type, rev, sync);
   }
 
   function overview(host) {
@@ -227,24 +230,12 @@
       el('span', { class: 'tile-value ' + (cls || '') }, value), el('span', { class: 'sub' }, sub || ''));
     const tiles = el('div', { class: 'tiles fin-mini' },
       tile('Revenus', money(t.revenue, base), t.refunds ? 'remboursements déduits : ' + money(t.refunds, base) : 'commandes payées', 'fin-credit'),
-      tile('Charges fixes', money(t.fixed, base), pending.length ? 'dont ' + pending.length + ' échéance(s) à payer' : 'échéances de la période', 'fin-debit'),
+      tile('Charges fixes', money(t.fixed, base), pending.length ? 'dont ' + pending.length + ' non payée(s)' : 'échéances de la période', 'fin-debit'),
       tile('Charges variables', money(t.variable, base), t.don ? 'dont ' + money(t.don, base) + ' de dons ' + DON.name : 'dépenses ponctuelles', 'fin-debit'),
       tile('Dépenses totales', money(t.expenses, base), 'fixes + variables', 'fin-debit'),
       tile('Bénéfice net', money(t.profit, base), 'revenus − dépenses', t.profit >= 0 ? 'fin-credit' : 'fin-debit'),
       tile('Marge bénéficiaire', t.margin == null ? '—' : t.margin.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %', t.margin == null ? 'pas de revenu sur la période' : 'bénéfice / revenus', t.margin != null && t.margin < 0 ? 'fin-debit' : ''));
     return tiles;
-  }
-
-  // Boutons d'ajout de l'onglet Historique
-  function historyActions(host) {
-    const fixed = el('button', { type: 'button', class: 'btn primary sm' }, '+ Charge fixe');
-    fixed.onclick = () => recurringForm(host, null);
-    const variable = el('button', { type: 'button', class: 'btn primary sm' }, '+ Charge variable');
-    variable.onclick = () => expenseForm(host, null);
-    const revenue = el('button', { type: 'button', class: 'btn ghost sm' }, '+ Revenu hors commande');
-    revenue.onclick = () => revenueForm(host, null);
-    return el('div', { class: 'toolbar' }, fixed, variable, revenue,
-      el('span', { class: 'sub' }, 'Les gains viennent des commandes payées : leur montant se modifie dans Commandes.'));
   }
 
   // Petites actions sous une ligne de l'historique
@@ -343,7 +334,7 @@
         if (ok) { sub[c] += v; grand[c] += v; }
         const ref = t.source === 'order' || t.source === 'order_refund' ? t.description.replace(/^(Commande|Remboursement) /, '') : isDon(t) ? t.description.replace(/^Don SOS Gammarth · Commande /, '') : t.description;
         const what = t.tx_type === 'revenue' ? 'Commande' : t.tx_type === 'refund' ? 'Remboursement' : isDon(t) ? 'Don ' + DON.name : CATS[t.category] || '';
-        const tags = [t.status === 'pending' ? 'à payer' : '', !ok ? (t.amount_base == null ? 'sans taux, non comptée' : 'autre devise de référence') : '',
+        const tags = [t.status === 'pending' ? 'non payée' : '', !ok ? (t.amount_base == null ? 'sans taux, non comptée' : 'autre devise de référence') : '',
           t.currency !== base && t.amount_base != null ? money(t.amount, t.currency) + ' × ' + fmtNum(t.fx_rate) : ''].filter(Boolean).join(' · ');
         body.push(el('tr', {},
           el('td', {}, fmtDay(t.tx_date)),
@@ -459,11 +450,58 @@
         el('td', { class: 'fin-credit num' }, credit ? fmtNum(t.amount) : ''),
         el('td', { class: (isDon(t) ? 'fin-don' : 'fin-debit') + ' num' }, credit ? '' : fmtNum(t.amount), conv && !credit ? el('div', { class: 'sub' }, conv) : ''),
         el('td', {}, t.currency, conv && credit ? el('div', { class: 'sub' }, conv) : ''),
-        el('td', {}, el('span', { class: 'badge ' + (t.status === 'pending' ? 'pay-pending' : 'pay-paid') }, STATUS[t.status])),
+        el('td', {}, statusBadge(host, t)),
         el('td', {}, actions));
     });
     return el('div', {}, head, el('div', { class: 'table-wrap' }, el('table', { class: 'fin-table' },
       el('thead', {}, el('tr', {}, ['Date', 'Description', 'Catégorie', 'Type', 'Crédit', 'Débit', 'Devise', 'Statut', 'Actions'].map(h => el('th', { scope: 'col' }, h)))),
+      el('tbody', {}, rows))));
+  }
+
+  // Statut cliquable : Confirmée ⇄ Non payée
+  function statusBadge(host, t) {
+    const b = el('button', { type: 'button', class: 'badge fin-status ' + (t.status === 'pending' ? 'pay-pending' : 'pay-paid'),
+      title: t.status === 'pending' ? 'Cliquer pour confirmer le paiement' : 'Cliquer pour passer en « Non payée »' }, STATUS[t.status] + ' ▾');
+    b.onclick = () => toggleStatus(host, t);
+    return b;
+  }
+  async function toggleStatus(host, t) {
+    if (t.source === 'order') return orderUnpaid(host, t); // une commande « non payée » se retire des gains (statut de la commande)
+    if (t.source === 'order_refund') return cancelRefund(host, t);
+    if (t.status === 'pending') {
+      if (t.fx_rate == null) return confirmPayment(host, t); // le taux est demandé
+      const { error } = await db.from('finance_transactions').update({ status: 'confirmed' }).eq('id', t.id);
+      if (error) return toast(errText(error), 'error');
+      toast('Paiement confirmé.', 'ok');
+    } else {
+      const { error } = await db.from('finance_transactions').update({ status: 'pending' }).eq('id', t.id);
+      if (error) return toast(errText(error), 'error');
+      toast('Transaction passée en « Non payée ».', 'ok');
+    }
+    reload(host, false);
+  }
+
+  // Onglet Charges variables : dépenses ponctuelles saisies (les dons SOS sont listés dans Transactions)
+  function variableView(host) {
+    const base = data.settings.base_currency;
+    const add = el('button', { type: 'button', class: 'btn primary sm' }, '+ Nouvelle charge variable');
+    add.onclick = () => expenseForm(host, null);
+    const list = filtered().filter(t => t.tx_type === 'variable' && !isDon(t));
+    const total = list.filter(counted).reduce((a, t) => a + num(t.amount_base), 0);
+    const head = el('div', { class: 'toolbar' }, add, el('span', { class: 'sub' }, list.length + ' dépense' + (list.length > 1 ? 's' : '') + ' · total ' + money(total, base)));
+    if (!list.length) return el('div', {}, head, el('div', { class: 'empty' }, el('strong', {}, 'Aucune charge variable'), 'Ajoutez vos dépenses ponctuelles : marketing, hébergement, outils, publicité…'));
+    const rows = list.map(t => {
+      const e = el('button', { type: 'button', class: 'btn ghost sm' }, 'Modifier'); e.onclick = () => expenseForm(host, t);
+      const d = el('button', { type: 'button', class: 'btn ghost sm warn' }, 'Supprimer'); d.onclick = () => removeTx(host, t);
+      const actions = el('div', { class: 'row-actions' }, e, d);
+      if (t.receipt_path) { const r = el('button', { type: 'button', class: 'btn ghost sm' }, 'Justificatif'); r.onclick = () => openReceipt(t.receipt_path); actions.append(r); }
+      return el('tr', {}, el('td', {}, fmtDay(t.tx_date)), el('td', {}, t.description, t.comment ? el('div', { class: 'sub' }, t.comment) : ''),
+        el('td', {}, CATS[t.category] || t.category), el('td', { class: 'fin-debit num' }, money(t.amount, t.currency),
+          t.currency !== t.base_currency && t.amount_base != null ? el('div', { class: 'sub' }, '≈ ' + money(t.amount_base, t.base_currency)) : ''),
+        el('td', {}, statusBadge(host, t)), el('td', {}, actions));
+    });
+    return el('div', {}, head, el('div', { class: 'table-wrap' }, el('table', { class: 'fin-table' },
+      el('thead', {}, el('tr', {}, ['Date', 'Description', 'Catégorie', 'Montant', 'Statut', 'Actions'].map(h => el('th', { scope: 'col' }, h)))),
       el('tbody', {}, rows))));
   }
 
@@ -538,7 +576,7 @@
         receipt = path;
       }
       const row = { tx_date: f.date.value, description, category: f.category.value, tx_type: 'variable', amount, currency: cur, base_currency: base, fx_rate: rate,
-        status: 'confirmed', source: 'manual', comment: f.comment.value.trim() || null, receipt_path: receipt };
+        status: tx ? tx.status : 'confirmed', source: 'manual', comment: f.comment.value.trim() || null, receipt_path: receipt };
       const res = tx ? await db.from('finance_transactions').update(row).eq('id', tx.id) : await db.from('finance_transactions').insert(row);
       if (res.error) throw res.error;
       toast(tx ? 'Dépense modifiée.' : 'Dépense enregistrée.', 'ok');
@@ -582,7 +620,7 @@
   function recurringView(host) {
     const add = el('button', { type: 'button', class: 'btn primary sm' }, '+ Nouvelle charge fixe');
     add.onclick = () => recurringForm(host, null);
-    const head = el('div', { class: 'toolbar' }, add, el('span', { class: 'sub' }, 'Les échéances arrivées à date sont créées automatiquement « à payer » ; confirmez-les dans Transactions.'));
+    const head = el('div', { class: 'toolbar' }, add, el('span', { class: 'sub' }, 'Les échéances arrivées à date sont créées automatiquement « non payées » ; confirmez-les dans Transactions.'));
     if (!data.recurring.length) return el('div', {}, head, el('div', { class: 'empty' }, el('strong', {}, 'Aucune charge fixe'), 'Ajoutez vos abonnements et dépenses récurrentes.'));
     const rows = data.recurring.map(r => {
       const e = el('button', { type: 'button', class: 'btn ghost sm' }, 'Modifier'); e.onclick = () => recurringForm(host, r);
