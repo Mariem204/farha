@@ -19,7 +19,7 @@
 body{font-weight:400}
 .names{font-size:46px;line-height:1.5}
 .sectitle{font-size:34px;line-height:1.5}
-.arch-text{padding:24% 17% 22%;gap:4px;color:var(--ink);box-sizing:border-box}
+.arch-text{padding:31% 17% 15%;gap:4px;color:var(--ink);box-sizing:border-box}
 .portrait .inner{aspect-ratio:3/4.5!important}
 .arch-text p{margin:0;font-family:var(--display);font-size:clamp(12.5px,3.7vw,15.5px);line-height:1.75;color:#5a4526;text-wrap:balance}
 .arch-text p.an{font-family:var(--script);font-weight:700;font-size:clamp(26px,8.4vw,36px);line-height:1.4;color:#b8913f;padding:clamp(8px,3vw,16px) 0}
@@ -780,8 +780,11 @@ const CONFIG = {
   // 1) tout de suite, si le navigateur l'autorise
   start().catch(function () {
     // 2) sinon au premier toucher, n'importe où (le bouton des portes compris)
-    var go = function (e) { if (btn.contains(e.target)) return; ['click','touchend','keydown'].forEach(function (t) { removeEventListener(t, go, true); }); start().catch(ui); };
-    ['click','touchend','keydown'].forEach(function (t) { addEventListener(t, go, true); });
+    // le premier contact avec l'écran (toucher, glisser, clic) lance la musique ; on réessaie tant que le navigateur refuse
+    var EV = ['touchstart','touchend','pointerdown','pointerup','click','keydown','scroll'];
+    var go = function (e) { if (e && e.target && btn.contains(e.target)) return;
+      start().then(function () { if (!a.paused) EV.forEach(function (t) { removeEventListener(t, go, true); }); }).catch(ui); };
+    EV.forEach(function (t) { addEventListener(t, go, { capture: true, passive: true }); });
     ui();
   });
   btn.addEventListener('click', function () { if (a.paused) { userOff = false; start(); } else { userOff = true; a.pause(); } });
