@@ -350,9 +350,9 @@
         const v = dons.reduce((a, t) => a + num(t.amount_base), 0);
         sub.variable += v; grand.variable += v;
         const unit = dons.every(t => num(t.amount) === num(dons[0].amount)) ? fmtNum(dons[0].amount).replace(/,00$/, '') + ' ' + dons[0].currency.replace('TND', 'DT') : 'montants divers';
-        body.push(el('tr', {}, el('td', {}, ''),
+        body.push(el('tr', { class: 'fin-don-row' }, el('td', {}, ''),
           el('td', {}, el('span', { class: 'fin-what' }, 'Don'), ' ' + DON.name + ' (' + dons.length + ' × ' + unit + ')', el('div', { class: 'sub' }, '4 DT par commande · détail dans Transactions')),
-          el('td', {}, ''), cell(v, 'fin-debit'), el('td', {}, ''), el('td', {}, '')));
+          el('td', {}, ''), cell(v, 'fin-don'), el('td', {}, ''), el('td', {}, '')));
       }
       const r = result(sub);
       body.push(el('tr', { class: 'fin-subtotal' }, el('th', { scope: 'row', colspan: '2' }, 'Total ' + (byDay ? fmtDay(k) : monthLabel(k))),
@@ -457,7 +457,7 @@
         el('td', {}, isDon(t) ? DON.name : (CATS[t.category] || t.category)),
         el('td', {}, el('span', { class: 'badge fin-t-' + (isDon(t) ? 'don' : t.tx_type) }, isDon(t) ? 'Don' : TYPES[t.tx_type])),
         el('td', { class: 'fin-credit num' }, credit ? fmtNum(t.amount) : ''),
-        el('td', { class: 'fin-debit num' }, credit ? '' : fmtNum(t.amount), conv && !credit ? el('div', { class: 'sub' }, conv) : ''),
+        el('td', { class: (isDon(t) ? 'fin-don' : 'fin-debit') + ' num' }, credit ? '' : fmtNum(t.amount), conv && !credit ? el('div', { class: 'sub' }, conv) : ''),
         el('td', {}, t.currency, conv && credit ? el('div', { class: 'sub' }, conv) : ''),
         el('td', {}, el('span', { class: 'badge ' + (t.status === 'pending' ? 'pay-pending' : 'pay-paid') }, STATUS[t.status])),
         el('td', {}, actions));
