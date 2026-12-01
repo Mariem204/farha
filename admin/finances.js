@@ -244,48 +244,22 @@
     const revenue = el('button', { type: 'button', class: 'btn ghost sm' }, '+ Revenu hors commande');
     revenue.onclick = () => revenueForm(host, null);
     return el('div', { class: 'toolbar' }, fixed, variable, revenue,
-      el('span', { class: 'sub' }, 'Les gains viennent des commandes payées : « Corriger » change le montant de la commande, « Ne pas compter » la repasse en non payée.'));
+      el('span', { class: 'sub' }, 'Les gains viennent des commandes payées : leur montant se modifie dans Commandes.'));
   }
 
   // Petites actions sous une ligne de l'historique
   function lineActions(host, t) {
     const box = el('div', { class: 'fin-line-actions' });
     const link = (label, fn) => { const b = el('button', { type: 'button', class: 'link' }, label); b.onclick = fn; box.append(b); };
-    if (t.source === 'order') {
-      link('Corriger le montant', () => orderAmountForm(host, t));
-      link('Ne pas compter', () => orderUnpaid(host, t));
-    } else if (t.source === 'manual') {
+    if (t.source === 'manual') {
       link('Modifier', () => (t.tx_type === 'revenue' ? revenueForm : expenseForm)(host, t));
       link('Supprimer', () => removeTx(host, t));
     } else if (t.source === 'recurring' && !isDon(t) && t.status === 'pending') link('Confirmer le paiement', () => confirmPayment(host, t));
     return box.childNodes.length ? box : '';
   }
 
-  // Appel d'une fonction serveur réservée aux administrateurs (jeton de la session du back-office)
-  async function adminApi(path, payload) {
-    const { data: ss } = await db.auth.getSession();
-    const cfg = window.FARHA_CONFIG || {};
-    const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (ss && ss.session && ss.session.access_token || ''), 'X-Farha-Anon': cfg.SUPABASE_ANON_KEY || '' }, body: JSON.stringify(payload) });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
-    return j;
-  }
-
-  // Montant réel d'une commande : corrigé dans la commande elle-même (même fonction que « Modifier le prix » des Commandes)
-  function orderAmountForm(host, t) {
-    const amount = el('input', { type: 'text', inputmode: 'decimal', value: String(num(t.amount)) });
-    sheet('Corriger le montant de la commande', el('div', {},
-      el('p', {}, t.description),
-      el('label', {}, 'Montant réellement encaissé (TND)', amount),
-      el('p', { class: 'sub' }, 'Le montant est aussi corrigé dans la commande (module Commandes) ; le don ' + DON.name + ' reste de ' + DON.amount + ' DT.')), async () => {
-      const v = parseAmount(amount.value);
-      if (!(v > 0) || v >= 1e8) throw new Error('Montant invalide : saisissez un nombre positif.');
-      await adminApi('/api/order-custom', { action: 'price', id: t.source_ref, price: v });
-      toast('Montant de la commande corrigé.', 'ok'); await reload(host, true); return true;
-    }, 'Corriger');
-  }
   async function orderUnpaid(host, t) {
-    if (!(await confirm('Ne pas compter cette commande ?', t.description + ' repassera en « Non payée » dans les Commandes et sortira des gains (avec son don). Vous pourrez la remarquer payée plus tard.', 'Ne pas compter'))) return;
+    if (!(await confirm('Retirer cette commande des gains ?', t.description + ' repassera en « Non payée » dans les Commandes et sortira des gains (avec son don). Vous pourrez la remarquer payée plus tard.', 'Retirer'))) return;
     const { error } = await db.from('orders').update({ payment_status: 'unpaid', payment_method: null, payment_reference: null }).eq('id', t.source_ref);
     if (error) { toast(errText(error), 'error'); return; }
     toast('Commande retirée des gains.', 'ok'); reload(host, true);
