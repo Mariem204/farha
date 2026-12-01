@@ -149,7 +149,44 @@
       tile('Dépenses totales', money(t.expenses, base), 'fixes + variables', 'fin-debit'),
       tile('Bénéfice net', money(t.profit, base), 'revenus − dépenses', t.profit >= 0 ? 'fin-credit' : 'fin-debit'),
       tile('Marge bénéficiaire', t.margin == null ? '—' : t.margin.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %', t.margin == null ? 'pas de revenu sur la période' : 'bénéfice / revenus', t.margin != null && t.margin < 0 ? 'fin-debit' : ''));
-    return [tiles, monthlyChart(list), categoryCard(list)];
+    return [tiles, historyCard(host, list), monthlyChart(list), categoryCard(list)];
+  }
+
+  // Historique : une ligne par jour ou par mois, dépenses fixes, dépenses variables, gains et résultat, avec la ligne de total.
+  function historyCard(host, list) {
+    const base = data.settings.base_currency, byDay = state.hist === 'day';
+    const seg = el('div', { class: 'seg', role: 'group', 'aria-label': 'Regrouper par' });
+    [['month', 'Par mois'], ['day', 'Par jour']].forEach(([k, v]) => {
+      const b = el('button', { type: 'button', 'aria-pressed': String((state.hist || 'month') === k) }, v);
+      b.onclick = () => { state.hist = k; draw(host); };
+      seg.append(b);
+    });
+    const box = el('section', { class: 'card' }, el('div', { class: 'fin-head' }, el('h3', {}, 'Historique'), seg));
+    const by = {};
+    list.filter(counted).forEach(t => {
+      const k = byDay ? t.tx_date : t.tx_date.slice(0, 7), r = by[k] || (by[k] = { fixed: 0, variable: 0, gain: 0 });
+      const v = num(t.amount_base);
+      if (t.tx_type === 'fixed') r.fixed += v; else if (t.tx_type === 'variable') r.variable += v;
+      else if (t.tx_type === 'revenue') r.gain += v; else if (t.tx_type === 'refund') r.gain -= v;
+    });
+    const keys = Object.keys(by).sort().reverse();
+    if (!keys.length) { box.append(el('p', { class: 'sub' }, 'Aucune transaction confirmée sur cette période.')); return box; }
+    const tot = { fixed: 0, variable: 0, gain: 0 };
+    const rows = keys.map(k => {
+      const r = by[k], res = r.gain - r.fixed - r.variable;
+      tot.fixed += r.fixed; tot.variable += r.variable; tot.gain += r.gain;
+      return el('tr', {}, el('td', {}, byDay ? fmtDay(k) : monthLabel(k)),
+        el('td', { class: 'fin-debit num' }, money(r.fixed, base)), el('td', { class: 'fin-debit num' }, money(r.variable, base)),
+        el('td', { class: 'fin-credit num' }, money(r.gain, base)), el('td', { class: 'num ' + (res >= 0 ? 'fin-credit' : 'fin-debit') }, money(res, base)));
+    });
+    const tres = tot.gain - tot.fixed - tot.variable;
+    box.append(el('div', { class: 'table-wrap' }, el('table', { class: 'fin-hist' },
+      el('thead', {}, el('tr', {}, [byDay ? 'Date' : 'Mois', 'Dépenses fixes', 'Dépenses variables', 'Gains', 'Résultat'].map((h, i) => el('th', { scope: 'col', class: i ? 'num' : '' }, h)))),
+      el('tbody', {}, rows),
+      el('tfoot', {}, el('tr', {}, el('th', { scope: 'row' }, 'Total'),
+        el('td', { class: 'fin-debit num' }, money(tot.fixed, base)), el('td', { class: 'fin-debit num' }, money(tot.variable, base)),
+        el('td', { class: 'fin-credit num' }, money(tot.gain, base)), el('td', { class: 'num ' + (tres >= 0 ? 'fin-credit' : 'fin-debit') }, money(tres, base)))))));
+    return box;
   }
 
   // Revenus, dépenses et bénéfice par mois (barres groupées), avec le tableau des chiffres.
