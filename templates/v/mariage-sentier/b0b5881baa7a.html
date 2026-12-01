@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sentier des amoureux · Mariage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Caveat:wght@500;600&family=Karla:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+
+<style>
+[hidden]{display:none!important}
+:root{
+  --forest:#2f4132; --moss:#5a7247; --sage:#9fb08c; --pale:#dde3d2;
+  --cream:#f6f1e4; --paper:#fbf8f0; --kraft:#b2793f; --ink:#2a2b26; --rock:#8d8f85;
+  --sky:#aab9c4;
+  --fs:clamp(15px,3.9vw,17px);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--cream);color:var(--ink);
+  font-family:'Karla',system-ui,sans-serif;font-size:var(--fs);line-height:1.65;
+  overflow-x:hidden;
+  background-image:radial-gradient(circle at 20% 10%,rgba(159,176,140,.18),transparent 55%),
+                   radial-gradient(circle at 85% 70%,rgba(178,121,63,.12),transparent 50%);
+}
+img{max-width:100%;height:auto;display:block}
+.wrap{max-width:620px;margin:0 auto;padding:0 20px}
+h1,h2,h3{margin:0;font-weight:400}
+.amatic{font-family:'Amatic SC',cursive;letter-spacing:.02em}
+.hand{font-family:'Caveat',cursive}
+.caps{font-size:.72rem;letter-spacing:.34em;text-transform:uppercase;color:var(--moss);font-weight:600}
+
+/* ---------- decor ---------- */
+#leaves{position:fixed;inset:0;pointer-events:none;z-index:2}
+.leaf{position:absolute;top:-6vh;opacity:0;animation:fall linear infinite}
+@keyframes fall{
+  0%{opacity:0;transform:translate3d(0,-10vh,0) rotate(0deg)}
+  8%{opacity:.85}
+  90%{opacity:.7}
+  100%{opacity:0;transform:translate3d(var(--dx,30px),108vh,0) rotate(var(--rot,520deg))}
+}
+
+/* ---------- reveal ---------- */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.2,.7,.3,1),transform .9s cubic-bezier(.2,.7,.3,1)}
+.rv.in{opacity:1;transform:none}
+.rv.d1{transition-delay:.12s}.rv.d2{transition-delay:.24s}.rv.d3{transition-delay:.36s}
+
+/* ---------- hero ---------- */
+.hero{position:relative;padding:30px 0 10px;text-align:center;overflow:hidden}
+.ridge{position:absolute;left:-10%;right:-10%;bottom:0;height:160px;opacity:.5}
+.frame{
+  position:relative;margin:0 auto;max-width:330px;
+  border:1px solid rgba(47,65,50,.35);padding:10px;background:var(--paper);
+  box-shadow:0 18px 40px -26px rgba(42,43,38,.6);
+  transform:rotate(-1deg);
+}
+.frame:before{content:"";position:absolute;inset:4px;border:1px dashed rgba(47,65,50,.25);pointer-events:none}
+.frame img{filter:saturate(1.05)}
+.tape{position:absolute;width:86px;height:26px;background:rgba(214,198,160,.65);top:-12px;left:50%;margin-left:-43px;transform:rotate(-2deg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.hero h1{font-family:'Amatic SC',cursive;font-size:clamp(3.4rem,15vw,5.2rem);line-height:.9;color:var(--forest);margin:22px 0 2px;font-weight:700}
+.hero .amp{display:block;font-family:'Caveat',cursive;font-size:.42em;color:var(--kraft);margin:2px 0}
+.kicker{margin:0 0 14px}
+.datebar{display:flex;align-items:center;justify-content:center;gap:14px;margin:18px 0 6px}
+.datebar span{font-family:'Amatic SC',cursive;font-size:1.9rem;color:var(--forest);font-weight:700;letter-spacing:.04em}
+.datebar i{display:block;width:44px;height:1px;background:rgba(47,65,50,.35)}
+.scroll{margin:26px auto 0;width:22px;height:38px;border:1.5px solid rgba(47,65,50,.4);border-radius:14px;position:relative}
+.scroll:after{content:"";position:absolute;left:50%;top:7px;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:var(--moss);animation:dot 1.8s infinite}
+@keyframes dot{0%{transform:translateY(0);opacity:1}70%{transform:translateY(13px);opacity:0}100%{opacity:0}}
+
+/* ---------- sections ---------- */
+section{position:relative;padding:54px 0}
+.band{background:var(--paper);border-top:1px solid rgba(47,65,50,.12);border-bottom:1px solid rgba(47,65,50,.12)}
+.center{text-align:center}
+.lead{margin:14px auto 0;max-width:30em;color:#4b4d45}
+h2.t{font-family:'Amatic SC',cursive;font-weight:700;font-size:clamp(2.4rem,9vw,3.2rem);color:var(--forest);line-height:1}
+.sep{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0 6px}
+.sep i{width:46px;height:1px;background:rgba(47,65,50,.3)}
+.sep svg{width:18px;height:18px;color:var(--moss)}
+
+/* countdown */
+.cd{display:flex;justify-content:center;gap:10px;margin-top:22px;flex-wrap:wrap}
+.cd div{min-width:68px;background:var(--cream);border:1px solid rgba(47,65,50,.18);border-radius:10px;padding:10px 6px}
+.cd b{display:block;font-family:'Amatic SC',cursive;font-size:2.1rem;font-weight:700;color:var(--forest);line-height:1}
+.cd small{font-size:.63rem;letter-spacing:.18em;text-transform:uppercase;color:var(--rock)}
+.compass{width:86px;margin:0 auto 6px;animation:sway 7s ease-in-out infinite;transform-origin:50% 8%}
+@keyframes sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+
+/* trail / programme */
+.trail{position:relative;margin-top:28px;padding-left:46px}
+.trail:before{content:"";position:absolute;left:19px;top:8px;bottom:34px;border-left:2px dashed var(--sage)}
+.step{position:relative;margin-bottom:26px}
+.step .pin{position:absolute;left:-46px;top:2px;width:26px;height:26px;border-radius:50%;background:var(--paper);border:1.5px solid var(--moss);display:grid;place-items:center;color:var(--moss);font-size:12px}
+.step .h{font-family:'Amatic SC',cursive;font-size:1.8rem;font-weight:700;color:var(--kraft);line-height:1}
+.step .n{font-size:1.02rem;color:var(--forest);font-weight:600}
+.step p{margin:2px 0 0;color:#595b52;font-size:.93rem}
+
+/* kit */
+.kit{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px}
+.kit figure{margin:0;text-align:center}
+.kit img{height:78px;width:auto;margin:0 auto;filter:drop-shadow(0 6px 10px rgba(42,43,38,.18));transition:transform .4s}
+.kit figure:hover img{transform:translateY(-5px) rotate(-3deg)}
+.kit figcaption{margin-top:8px;font-size:.78rem;color:var(--moss);letter-spacing:.06em}
+
+
+/* dress code */
+.swatches{display:flex;justify-content:center;gap:14px;margin:26px 0 4px;flex-wrap:wrap}
+.swatches span{width:52px;height:52px;border-radius:50%;display:block;box-shadow:0 8px 18px -10px rgba(42,43,38,.65),inset 0 0 0 1px rgba(255,255,255,.35);transition:transform .35s}
+.swatches span:hover{transform:translateY(-4px) scale(1.06)}
+.couple{width:min(360px,86%);margin:30px auto 0;filter:drop-shadow(0 18px 26px rgba(42,43,38,.16))}
+
+/* venue */
+.card{background:var(--paper);border:1px solid rgba(47,65,50,.18);border-radius:14px;padding:22px;text-align:center;box-shadow:0 20px 40px -34px rgba(42,43,38,.7)}
+.card .where{margin:8px 0 0;font-size:1.05rem}
+.btn{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:11px 20px;border-radius:999px;background:var(--forest);color:var(--cream);text-decoration:none;font-size:.82rem;letter-spacing:.16em;text-transform:uppercase;transition:transform .25s,background .25s}
+.btn:hover{transform:translateY(-2px);background:var(--moss)}
+.mapart{width:150px;margin:0 auto 2px;animation:float 6s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+
+/* photo */
+.cam{position:relative;max-width:430px;margin:24px auto 0}
+.cam .hole{position:absolute;left:25.9%;top:23.7%;width:45%;height:66.4%;border-radius:50%;overflow:hidden;background:var(--pale);display:grid;place-items:center}
+.cam .hole img{width:100%;height:100%;object-fit:cover}
+.cam .ph{position:relative;z-index:2;pointer-events:none}
+.cam .hint{font-size:.75rem;color:var(--moss);text-align:center;padding:0 14px}
+.upl{display:inline-block;margin-top:14px;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--moss);border-bottom:1px solid var(--sage);cursor:pointer}
+.upl input{display:none}
+
+/* rsvp */
+form{margin-top:22px;text-align:left}
+label{display:block;font-size:.74rem;letter-spacing:.18em;text-transform:uppercase;color:var(--moss);margin:16px 0 6px}
+input[type=text],textarea{width:100%;padding:12px 14px;border:1px solid rgba(47,65,50,.25);border-radius:10px;background:var(--paper);font:inherit;font-size:.95rem;color:var(--ink)}
+input[type=text]:focus,textarea:focus{outline:none;border-color:var(--moss);box-shadow:0 0 0 3px rgba(90,114,71,.12)}
+textarea{min-height:90px;resize:vertical}
+.choices{display:flex;gap:10px;margin-top:6px}
+.choices label{flex:1;margin:0;border:1px solid rgba(47,65,50,.25);border-radius:10px;padding:12px;text-align:center;cursor:pointer;background:var(--paper);letter-spacing:.1em;transition:.2s}
+.choices input{position:absolute;opacity:0}
+.choices label.on{background:var(--forest);color:var(--cream);border-color:var(--forest)}
+button.send{width:100%;margin-top:22px;padding:14px;border:0;border-radius:999px;background:var(--kraft);color:#fff;font:inherit;font-size:.82rem;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;transition:transform .25s,filter .25s}
+button.send:hover{transform:translateY(-2px);filter:brightness(1.07)}
+.done{display:none;text-align:center;padding:26px 10px}
+.done.on{display:block}
+.done .big{font-family:'Amatic SC',cursive;font-size:2.6rem;color:var(--forest);font-weight:700}
+.again{margin-top:8px;background:none;border:0;color:var(--moss);font:inherit;font-size:.8rem;text-decoration:underline;cursor:pointer}
+
+/* footer */
+footer{padding:50px 0 62px;text-align:center;background:var(--forest);color:var(--pale)}
+footer .sig{font-family:'Amatic SC',cursive;font-size:2.8rem;font-weight:700;color:var(--cream);line-height:1}
+footer small{display:block;font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:var(--sage);margin-bottom:6px}
+footer .logs{width:130px;margin:0 auto 16px;opacity:.95}
+footer .d{margin-top:14px;font-size:.78rem;letter-spacing:.3em;color:var(--sage)}
+.fire{display:inline-block;animation:flick 2.4s ease-in-out infinite}
+@keyframes flick{0%,100%{transform:scale(1) rotate(-2deg);opacity:.9}50%{transform:scale(1.08) rotate(2deg);opacity:1}}
+.boots{width:190px;margin:22px auto 0}
+</style>
+</head>
+<body>
+
+
+<div id="leaves"></div>
+
+<header class="hero">
+  <svg class="ridge" viewBox="0 0 800 160" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 160 L120 70 L190 110 L300 30 L400 100 L500 50 L620 120 L720 60 L800 160 Z" fill="#9fb08c" opacity=".35"/>
+    <path d="M0 160 L90 110 L200 140 L320 80 L430 130 L560 90 L690 140 L800 110 L800 160 Z" fill="#5a7247" opacity=".3"/>
+  </svg>
+  <div class="wrap">
+    <div class="frame rv in"><span class="tape"></span><img src="/media/x/2d141a64706122.webp" alt="Panneau d'aventure" width="760" height="979"></div>
+    <p class="caps rv d1" style="margin-top:26px">Nous nous marions</p>
+    <h1 class="rv d1"><span data-c="bride">Amira</span><span class="amp">&amp;</span><span data-c="groom">Youssef</span></h1>
+    <p class="kicker hand rv d2" style="font-size:1.35rem;color:var(--kraft);margin-top:10px">« une vie d'amour et d'aventure »</p>
+    <div class="datebar rv d2"><i></i><span data-date-long>Samedi 12 juin 2027</span><i></i></div>
+    <div class="scroll" aria-hidden="true"></div>
+  </div>
+</header>
+
+<section class="band center">
+  <div class="wrap">
+    <img class="compass" src="/media/x/b2e76baf4247fb.webp" alt="" width="386" height="425">
+    <h2 class="t rv">Le départ est dans</h2>
+    <div class="cd rv d1" id="cd">
+      <div><b data-j>00</b><small>jours</small></div>
+      <div><b data-h>00</b><small>heures</small></div>
+      <div><b data-m>00</b><small>minutes</small></div>
+      <div><b data-s>00</b><small>secondes</small></div>
+    </div>
+    <p class="lead rv d2" data-c="invitText">Après des années de sentiers partagés, de valises faites à la hâte et de cartes dépliées sur le capot, nous prenons la plus belle des directions : celle d'une vie à deux.</p>
+    <img class="boots rv d3" src="/media/x/78e5c268d05fe6.webp" alt="Chaussures de randonnée fleuries" width="520" height="359">
+  </div>
+</section>
+
+<section>
+  <div class="wrap center">
+    <p class="caps rv">Carnet de route</p>
+    <h2 class="t rv">Notre photo préférée</h2>
+    <div class="cam rv d1">
+      <div class="hole" data-farha-photo="Photo de voyage des mariés"><span class="hint">votre photo de voyage préférée</span></div>
+      <img class="ph" src="/media/x/dfa0b1a752df93.webp" alt="" width="1000" height="663">
+    </div>
+  </div>
+</section>
+
+<section id="programme" data-prog-sec>
+  <div class="wrap">
+    <div class="center">
+      <p class="caps rv">L'itinéraire</p>
+      <h2 class="t rv">Le programme du jour</h2>
+      <div class="sep rv"><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z"/><circle cx="12" cy="10" r="2.4"/></svg><i></i></div>
+    </div>
+    <div class="trail">
+      <div class="step rv" data-prog-item>
+        <span class="pin">1</span>
+        <div class="h" data-c="prog1Time">15 : 30</div>
+        <div class="n" data-c="prog1Title">Arrivée des invités</div>
+        <p>On vous accueille à l'ombre des pins, un verre frais à la main.</p>
+      </div>
+      <div class="step rv" data-prog-item>
+        <span class="pin">2</span>
+        <div class="h" data-c="prog2Time">16 : 30</div>
+        <div class="n" data-c="prog2Title">La cérémonie</div>
+        <p>Face aux montagnes, nous nous disons oui.</p>
+      </div>
+      <div class="step rv" data-prog-item>
+        <span class="pin">3</span>
+        <div class="h" data-c="prog3Time">18 : 00</div>
+        <div class="n" data-c="prog3Title">Cocktail &amp; photos</div>
+        <p>Jeux en plein air, grandes tablées et appareils photo de sortie.</p>
+      </div>
+      <div class="step rv" data-prog-item>
+        <span class="pin">4</span>
+        <div class="h" data-c="prog4Time">20 : 00</div>
+        <div class="n" data-c="prog4Title">Dîner sous les étoiles</div>
+        <p>Guirlandes, grandes nappes et cuisine du feu de bois.</p>
+      </div>
+      <div class="step rv" data-prog-item>
+        <span class="pin">5</span>
+        <div class="h" data-c="prog5Time">23 : 00</div>
+        <div class="n" data-c="prog5Title">Feu de camp &amp; danse</div>
+        <p>On fait tourner les marshmallows jusqu'au bout de la nuit. <span class="fire">🔥</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap center">
+    <p class="caps rv">Le point de rendez-vous</p>
+    <h2 class="t rv">Le lieu</h2>
+    <img class="mapart rv d1" src="/media/x/914a9bb4be4f60.webp" alt="" width="440" height="421">
+    <div class="card rv d1">
+      <p class="caps" data-date-long>Samedi 12 juin 2027</p>
+      <p class="where">Rendez-vous au <strong data-c="venue">Domaine des Pins</strong><br><span data-c="address">Aïn Draham, Jendouba</span></p>
+      <p class="hand" style="font-size:1.2rem;color:var(--kraft);margin:10px 0 0" data-hour>à partir de 15h30</p>
+      <a class="btn" data-map href="#" target="_blank" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>
+        Ouvrir l'itinéraire
+      </a>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap center">
+    <p class="caps rv">Pour la photo de groupe</p>
+    <h2 class="t rv">Dress code</h2>
+    <p class="lead rv" data-farha-dresstext>La fête se passe en plein air : chaussures confortables, une petite laine pour le soir, et si le cœur vous en dit, une touche de ces couleurs.</p>
+    <div class="swatches rv d1" id="swatches"><span style="background:#3e4a33"></span><span style="background:#7d8f6a"></span><span style="background:#c3b795"></span><span style="background:#b2793f"></span><span style="background:#ead9c3"></span></div>
+    <img class="couple rv d2" src="/media/x/sentier-couple-v2.webp" alt="Les mariés en tenue de randonnée" width="620" height="699">
+  </div>
+</section>
+
+
+<section id="rsvp">
+  <div class="wrap">
+    <div class="center">
+      <p class="caps rv">Embarquement</p>
+      <h2 class="t rv">Serez-vous du voyage ?</h2>
+    </div>
+
+    <form id="rsvpForm" class="rv d1" novalidate>
+      <label for="gname">Votre nom</label>
+      <input type="text" id="gname" name="gname" placeholder="Prénom et nom" required>
+
+      <label>Vous venez ?</label>
+      <div class="choices">
+        <label class="on"><input type="radio" name="rep" value="oui" checked>Avec joie</label>
+        <label><input type="radio" name="rep" value="non">Hélas non</label>
+      </div>
+
+      <label for="gmsg">Un mot pour les mariés</label>
+      <textarea id="gmsg" name="gmsg" placeholder="Votre plus beau souvenir d'aventure avec nous…"></textarea>
+
+      <button type="submit" class="send" id="rsvpBtn">Envoyer ma réponse</button>
+      <p id="formErr" style="color:#9c3b2a;text-align:center;margin:8px 0 0" hidden></p>
+    </form>
+
+    <div class="done" id="rsvpDone">
+      <div class="big">Merci !</div>
+      <p class="lead">Votre réponse est bien notée. On se retrouve sur le sentier.</p>
+      <button class="again" id="againBtn">modifier ma réponse</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <img class="logs" src="/media/x/791bcb157992dc.webp" alt="" width="460" height="343">
+  <small>Avec amour,</small>
+  <div class="sig"><span data-c="bride">Amira</span> &amp; <span data-c="groom">Youssef</span></div>
+  <div class="d" data-date-short>12 · 06 · 2027</div>
+</footer>
+
+<script>
+const CONFIG = {
+  bride: "Amira",
+  groom: "Youssef",
+  date: "2027-06-12T15:30:00",
+  venue: "Domaine des Pins",
+  address: "Aïn Draham, Jendouba",
+  invitText: "Après des années de sentiers partagés, de valises faites à la hâte et de cartes dépliées sur le capot, nous prenons la plus belle des directions : celle d'une vie à deux.",
+  prog1Title: "Arrivée des invités",
+  prog1Time: "15:30",
+  prog2Title: "La cérémonie",
+  prog2Time: "16:30",
+  prog3Title: "Cocktail & photos",
+  prog3Time: "18:00",
+  prog4Title: "Dîner sous les étoiles",
+  prog4Time: "20:00",
+  prog5Title: "Feu de camp & danse",
+  prog5Time: "23:00",
+  mapQuery: "",
+  mapLink: ""
+};
+
+(function(){
+  var C = CONFIG;
+  var MONTHS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+  var DAYS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+  var DESC = ["On vous accueille à l'ombre des pins, un verre frais à la main.", "Face aux montagnes, nous nous disons oui.", "Jeux en plein air, grandes tablées et appareils photo de sortie.", "Guirlandes, grandes nappes et cuisine du feu de bois.", "On fait tourner les marshmallows jusqu'au bout de la nuit."];
+  var DEF = ["Arrivée des invités", "La cérémonie", "Cocktail & photos", "Dîner sous les étoiles", "Feu de camp & danse"];
+  var pad = function(n){ return String(n).padStart(2,"0"); };
+  var all = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var one = function(s){ return document.querySelector(s); };
+
+  /* ----- date ----- */
+  var when = new Date(C.date), ok = !isNaN(when.getTime());
+  if (!ok) when = new Date();
+  var V = { bride: C.bride || "", groom: C.groom || "", venue: C.venue || "", address: C.address || "", invitText: C.invitText || "" };
+  for (var k = 1; k <= 5; k++) { V["prog" + k + "Title"] = C["prog" + k + "Title"] || ""; V["prog" + k + "Time"] = String(C["prog" + k + "Time"] || "").replace(":", " : "); }
+  all("[data-c]").forEach(function(e){ var v = V[e.getAttribute("data-c")]; if (v != null) e.textContent = v; });
+  if (ok) {
+    var long = DAYS[when.getDay()].replace(/^./,function(c){return c.toUpperCase();}) + " " + (when.getDate() === 1 ? "1er" : when.getDate()) + " " + MONTHS[when.getMonth()] + " " + when.getFullYear();
+    all("[data-date-long]").forEach(function(e){ e.textContent = long; });
+    all("[data-date-short]").forEach(function(e){ e.textContent = pad(when.getDate()) + " · " + pad(when.getMonth()+1) + " · " + when.getFullYear(); });
+    var hr = one("[data-hour]"); if (hr) hr.textContent = "à partir de " + when.getHours() + "h" + pad(when.getMinutes());
+  }
+
+  /* ----- programme : 1 à 5 étapes ; la section disparaît s'il n'y en a aucune ----- */
+  var shown = 0, items = all("[data-prog-item]");
+  items.forEach(function(st, i){
+    var t = C["prog" + (i+1) + "Title"];
+    if (!t) { st.hidden = true; return; }
+    shown++;
+    st.querySelector(".pin").textContent = shown;
+    var p = st.querySelector("p");
+    if (p) { if (t === DEF[i]) p.textContent = DESC[i]; else p.remove(); }
+  });
+  var lastVisible = items.filter(function(s){ return !s.hidden; }).pop();
+  if (lastVisible && lastVisible.querySelector("p")) { var f = document.createElement("span"); f.className = "fire"; f.textContent = " 🔥"; lastVisible.querySelector("p").appendChild(f); }
+  if (!shown) one("[data-prog-sec]").hidden = true;
+
+  /* ----- lieu ----- */
+  var place = [C.venue, C.address].filter(Boolean).join(", ");
+  var mp = one("[data-map]");
+  if (mp) mp.href = /^https:\/\//.test(C.mapLink || "") ? C.mapLink : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(C.mapQuery || place || "mariage");
+
+  /* ----- compte à rebours ----- */
+  var cd = one("#cd");
+  function tick(){
+    var d = when - new Date();
+    if (d < 0) d = 0;
+    var s = Math.floor(d/1000);
+    cd.querySelector("[data-j]").textContent = pad(Math.floor(s/86400));
+    cd.querySelector("[data-h]").textContent = pad(Math.floor(s%86400/3600));
+    cd.querySelector("[data-m]").textContent = pad(Math.floor(s%3600/60));
+    cd.querySelector("[data-s]").textContent = pad(s%60);
+  }
+  tick(); setInterval(tick,1000);
+
+  /* ----- reveal ----- */
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } });
+  },{rootMargin:"0px 0px -8% 0px",threshold:.08});
+  all(".rv").forEach(function(e){ io.observe(e); });
+
+  /* ----- feuilles qui tombent ----- */
+  var box = one("#leaves");
+  var tints = ["#5a7247","#9fb08c","#b2793f","#8d9c74","#c9a46a"];
+  function leaf(){
+    var s = document.createElementNS("http://www.w3.org/2000/svg","svg");
+    var sz = 10 + Math.random()*14;
+    s.setAttribute("viewBox","0 0 24 24"); s.setAttribute("width",sz); s.setAttribute("height",sz);
+    s.innerHTML = '<path d="M21 3C10 3 3 9 3 17c0 2 1 4 1 4s2-7 9-10c-4 4-6 7-6 10 8 0 14-7 14-18Z" fill="'+tints[Math.floor(Math.random()*tints.length)]+'" opacity=".8"/>';
+    s.setAttribute("class","leaf");
+    s.style.left = (Math.random()*100) + "vw";
+    s.style.setProperty("--dx",(Math.random()*160-80)+"px");
+    s.style.setProperty("--rot",(Math.random()*900-300)+"deg");
+    var dur = 11 + Math.random()*12;
+    s.style.animationDuration = dur + "s";
+    s.style.animationDelay = (-Math.random()*dur) + "s";
+    box.appendChild(s);
+  }
+  for (var i=0;i<16;i++) leaf();
+
+  /* ----- réponse de l'invité : transmise par Farha aux mariés (dans l'aperçu, rien n'est envoyé) ----- */
+  all(".choices label").forEach(function(l){
+    l.addEventListener("click", function(){
+      all(".choices label").forEach(function(x){ x.classList.remove("on"); });
+      l.classList.add("on");
+    });
+  });
+  var form = one("#rsvpForm"), done = one("#rsvpDone"), err = one("#formErr"), btn = one("#rsvpBtn");
+  function showDone(on){ form.style.display = on ? "none" : ""; done.classList.toggle("on", on); }
+  form.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var name = (one("#gname").value || "").trim();
+    if (!name) { err.textContent = "Indiquez votre nom."; err.hidden = false; one("#gname").focus(); return; }
+    err.hidden = true;
+    var yes = (one('input[name=rep]:checked') || {}).value !== "non", msg = (one("#gmsg").value || "").trim();
+    if (form.dataset.sending) return; form.dataset.sending = "1"; btn.textContent = "Envoi…";
+    var id = Math.random().toString(36).slice(2), fin = false;
+    function finish(okk, e2){
+      if (fin) return; fin = true; removeEventListener("message", on); delete form.dataset.sending; btn.textContent = "Envoyer ma réponse";
+      if (!okk) { err.textContent = e2 || "Votre réponse n’a pas pu être envoyée. Vérifiez votre connexion et réessayez."; err.hidden = false; return; }
+      done.querySelector(".lead").textContent = yes ? "Votre réponse est bien notée. On se retrouve sur le sentier." : "Vous nous manquerez — merci de votre réponse.";
+      showDone(true);
+    }
+    function on(e){ var x = e.data; if (x && x.type === "farha:rsvp-result" && x.id === id) finish(x.ok, x.error); }
+    addEventListener("message", on);
+    if (window.parent === window) finish(true);
+    else { try { parent.postMessage({ type: "farha:rsvp", id: id, name: name, attending: yes, message: msg.slice(0, 560) }, "*"); } catch(e3){} setTimeout(function(){ finish(true); }, 15000); }
+  });
+  one("#againBtn").addEventListener("click", function(){ showDone(false); });
+})();
+</script>
+
+</body>
+</html>
