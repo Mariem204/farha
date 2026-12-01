@@ -92,7 +92,7 @@
     }
     const base = data.settings.base_currency;
     const tabs = el('div', { class: 'tabs fin-tabs', role: 'tablist' });
-    [['overview', 'Vue d’ensemble'], ['tx', 'Transactions'], ['recurring', 'Charges fixes'], ['settings', 'Réglages']].forEach(([k, label]) => {
+    [['overview', 'Vue d’ensemble'], ['history', 'Historique'], ['tx', 'Transactions'], ['recurring', 'Charges fixes'], ['settings', 'Réglages']].forEach(([k, label]) => {
       const b = el('button', { type: 'button', role: 'tab', class: 'tab', 'aria-selected': String(state.tab === k) }, label);
       b.onclick = () => { state.tab = k; draw(host); };
       tabs.append(b);
@@ -104,8 +104,9 @@
     const noRate = data.tx.filter(t => t.status === 'confirmed' && t.fx_rate == null).length;
     if (noRate) parts.push(el('p', { class: 'note' }, noRate + ' transaction(s) sans taux de conversion.'));
 
-    if (state.tab === 'overview' || state.tab === 'tx') parts.push(filters(host));
+    if (state.tab === 'overview' || state.tab === 'tx' || state.tab === 'history') parts.push(filters(host));
     if (state.tab === 'overview') parts.push(...overview(host));
+    if (state.tab === 'history') parts.push(historyActions(host), historyCard(host, filtered()));
     if (state.tab === 'tx') parts.push(transactions(host));
     if (state.tab === 'recurring') parts.push(recurringView(host));
     if (state.tab === 'settings') parts.push(settingsView(host));
@@ -149,7 +150,17 @@
       tile('Dépenses totales', money(t.expenses, base), 'fixes + variables', 'fin-debit'),
       tile('Bénéfice net', money(t.profit, base), 'revenus − dépenses', t.profit >= 0 ? 'fin-credit' : 'fin-debit'),
       tile('Marge bénéficiaire', t.margin == null ? '—' : t.margin.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %', t.margin == null ? 'pas de revenu sur la période' : 'bénéfice / revenus', t.margin != null && t.margin < 0 ? 'fin-debit' : ''));
-    return [tiles, historyCard(host, list), monthlyChart(list), categoryCard(list)];
+    return [tiles, monthlyChart(list), categoryCard(list)];
+  }
+
+  // Boutons d'ajout de l'onglet Historique
+  function historyActions(host) {
+    const fixed = el('button', { type: 'button', class: 'btn primary sm' }, '+ Charge fixe');
+    fixed.onclick = () => recurringForm(host, null);
+    const variable = el('button', { type: 'button', class: 'btn primary sm' }, '+ Charge variable');
+    variable.onclick = () => expenseForm(host, null);
+    return el('div', { class: 'toolbar' }, fixed, variable,
+      el('span', { class: 'sub' }, 'Une charge fixe crée ses échéances automatiquement ; elles comptent ici une fois leur paiement confirmé dans Transactions.'));
   }
 
   // Historique : une ligne par jour ou par mois, dépenses fixes, dépenses variables, gains et résultat, avec la ligne de total.
@@ -169,14 +180,22 @@
       if (t.tx_type === 'fixed') r.fixed += v; else if (t.tx_type === 'variable') r.variable += v;
       else if (t.tx_type === 'revenue') r.gain += v; else if (t.tx_type === 'refund') r.gain -= v;
     });
+    // échéances de charges fixes pas encore payées : affichées à part (non comptées)
+    const due = {};
+    list.filter(t => t.status === 'pending' && t.tx_type === 'fixed').forEach(t => {
+      const k = byDay ? t.tx_date : t.tx_date.slice(0, 7), d = due[k] || (due[k] = { n: 0, base: 0, unknown: 0 });
+      d.n++; if (t.amount_base != null && t.base_currency === base) d.base += num(t.amount_base); else d.unknown++;
+      by[k] = by[k] || { fixed: 0, variable: 0, gain: 0 };
+    });
+    const dueText = d => !d ? '' : el('div', { class: 'sub' }, '+ ' + (d.base ? money(d.base, base) : '') + (d.unknown ? (d.base ? ' et ' : '') + d.unknown + ' échéance(s) sans taux' : '') + ' à payer');
     const keys = Object.keys(by).sort().reverse();
-    if (!keys.length) { box.append(el('p', { class: 'sub' }, 'Aucune transaction confirmée sur cette période.')); return box; }
+    if (!keys.length) { box.append(el('p', { class: 'sub' }, 'Aucune transaction sur cette période.')); return box; }
     const tot = { fixed: 0, variable: 0, gain: 0 };
     const rows = keys.map(k => {
       const r = by[k], res = r.gain - r.fixed - r.variable;
       tot.fixed += r.fixed; tot.variable += r.variable; tot.gain += r.gain;
       return el('tr', {}, el('td', {}, byDay ? fmtDay(k) : monthLabel(k)),
-        el('td', { class: 'fin-debit num' }, money(r.fixed, base)), el('td', { class: 'fin-debit num' }, money(r.variable, base)),
+        el('td', { class: 'fin-debit num' }, money(r.fixed, base), dueText(due[k])), el('td', { class: 'fin-debit num' }, money(r.variable, base)),
         el('td', { class: 'fin-credit num' }, money(r.gain, base)), el('td', { class: 'num ' + (res >= 0 ? 'fin-credit' : 'fin-debit') }, money(res, base)));
     });
     const tres = tot.gain - tot.fixed - tot.variable;
