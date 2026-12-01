@@ -84,8 +84,9 @@
       const orders = tx.data.filter(t => t.source === 'order' && !refunded.has(t.source_ref))
         .concat(tx.data.filter(t => t.source === 'manual' && t.tx_type === 'revenue').map(t => Object.assign({}, t, { source_ref: 'm:' + t.id })));
       const wanted = new Set(orders.map(o => 'don:' + o.source_ref));
+      const skip = new Set(((S.rates || {})._sans_don) || []);
       const dons = tx.data.filter(isDon), have = new Set(dons.map(t => t.source_ref));
-      const add = rate ? orders.filter(o => !have.has('don:' + o.source_ref)).map(o => ({
+      const add = rate ? orders.filter(o => !have.has('don:' + o.source_ref) && !skip.has('don:' + o.source_ref)).map(o => ({
         tx_date: o.tx_date, description: ('Don ' + DON.name + ' · ' + (o.source === 'manual' ? 'Commande ' : '') + o.description).slice(0, 200), category: 'autres', tx_type: 'variable',
         amount: DON.amount, currency: DON.currency, base_currency: S.base_currency, fx_rate: rate, status: 'confirmed', source: 'recurring', source_ref: 'don:' + o.source_ref })) : [];
       const drop = dons.filter(t => !wanted.has(t.source_ref));
@@ -126,7 +127,7 @@
     const s = { revenue: 0, refund: 0, fixed: 0, variable: 0, don: 0 };
     list.filter(counted).forEach(t => { s[isDon(t) ? 'don' : t.tx_type] += num(t.amount_base); });
     const revenue = s.revenue - s.refund, expenses = s.fixed + s.variable + s.don, profit = revenue - expenses;
-    return { revenue, fixed: s.fixed, variable: s.variable, don: s.don, expenses, profit, margin: revenue > 0 ? profit / revenue * 100 : null, refunds: s.refund };
+    return { revenue, fixed: s.fixed, variable: s.variable + s.don, don: s.don, expenses, profit, margin: revenue > 0 ? profit / revenue * 100 : null, refunds: s.refund };
   }
 
   // ---------- Affichage ----------
@@ -196,8 +197,8 @@
     const tiles = el('div', { class: 'tiles' },
       tile('Revenus', money(t.revenue, base), t.refunds ? 'remboursements déduits : ' + money(t.refunds, base) : 'commandes payées', 'fin-credit'),
       tile('Charges fixes', money(t.fixed, base), pending.length ? 'dont ' + pending.length + ' échéance(s) à payer' : 'échéances de la période', 'fin-debit'),
-      tile('Charges variables', money(t.variable, base), 'dépenses ponctuelles', 'fin-debit'),
-      tile('Dépenses totales', money(t.expenses, base), t.don ? 'dont ' + money(t.don, base) + ' de dons ' + DON.name : 'fixes + variables', 'fin-debit'),
+      tile('Charges variables', money(t.variable, base), t.don ? 'dont ' + money(t.don, base) + ' de dons ' + DON.name : 'dépenses ponctuelles', 'fin-debit'),
+      tile('Dépenses totales', money(t.expenses, base), 'fixes + variables', 'fin-debit'),
       tile('Bénéfice net', money(t.profit, base), 'revenus − dépenses', t.profit >= 0 ? 'fin-credit' : 'fin-debit'),
       tile('Marge bénéficiaire', t.margin == null ? '—' : t.margin.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %', t.margin == null ? 'pas de revenu sur la période' : 'bénéfice / revenus', t.margin != null && t.margin < 0 ? 'fin-debit' : ''));
     return [tiles, monthlyChart(list)];
@@ -259,6 +260,23 @@
     toast('Commande retirée des gains.', 'ok'); reload(host, true);
   }
 
+  async function removeDon(host, t) {
+    if (!(await confirm('Supprimer ce don ?', t.description + ' · ' + money(t.amount, t.currency) + '. Il ne sera plus recréé pour cette commande.', 'Supprimer'))) return;
+    const S = data.settings, rates = Object.assign({}, S.rates || {}), list = new Set(rates._sans_don || []);
+    list.add(t.source_ref); rates._sans_don = [...list];
+    const u = await db.from('finance_settings').update({ rates }).eq('id', 1);
+    if (u.error) { toast(errText(u.error), 'error'); return; }
+    const { error } = await db.from('finance_transactions').delete().eq('id', t.id);
+    if (error) { toast(errText(error), 'error'); return; }
+    toast('Don supprimé.', 'ok'); reload(host, false);
+  }
+  async function cancelRefund(host, t) {
+    if (!(await confirm('Supprimer ce remboursement ?', t.description + ' : la commande repassera en « Payée » et son montant comptera de nouveau dans les gains.', 'Supprimer'))) return;
+    const { error } = await db.from('orders').update({ payment_status: 'paid' }).eq('id', t.source_ref);
+    if (error) { toast(errText(error), 'error'); return; }
+    toast('Remboursement supprimé.', 'ok'); reload(host, true);
+  }
+
   // Revenu hors commande (saisie manuelle)
   function revenueForm(host, tx) {
     const base = data.settings.base_currency;
@@ -297,7 +315,7 @@
       seg.append(b);
     });
     const box = el('section', { class: 'card' }, el('div', { class: 'fin-head' }, el('h3', {}, 'Historique'), seg));
-    const col = t => isDon(t) ? 'don' : t.tx_type === 'fixed' ? 'fixed' : t.tx_type === 'variable' ? 'variable' : 'gain';
+    const col = t => t.tx_type === 'fixed' ? 'fixed' : t.tx_type === 'variable' ? 'variable' : 'gain';
     const sign = t => t.tx_type === 'refund' ? -1 : 1;
     const groups = {};
     list.slice().sort((a, b) => b.tx_date.localeCompare(a.tx_date) || (a.created_at || '').localeCompare(b.created_at || '')).forEach(t => {
@@ -305,15 +323,17 @@
     });
     const keys = Object.keys(groups).sort().reverse();
     if (!keys.length) { box.append(el('p', { class: 'sub' }, 'Aucune transaction sur cette période.')); return box; }
-    const COLS = ['fixed', 'variable', 'don', 'gain'];
+    const COLS = ['fixed', 'variable', 'gain'];
     const cell = (v, cls) => el('td', { class: 'num ' + cls }, v ? money(v, base) : '');
-    const zero = () => ({ fixed: 0, variable: 0, don: 0, gain: 0 });
-    const result = s => s.gain - s.fixed - s.variable - s.don;
+    const zero = () => ({ fixed: 0, variable: 0, gain: 0 });
+    const result = s => s.gain - s.fixed - s.variable;
     const grand = zero(), body = [];
     keys.forEach(k => {
       const sub = zero();
-      body.push(el('tr', { class: 'fin-group' }, el('th', { scope: 'rowgroup', colspan: '7' }, byDay ? fmtDay(k) : monthLabel(k))));
-      groups[k].forEach(t => {
+      body.push(el('tr', { class: 'fin-group' }, el('th', { scope: 'rowgroup', colspan: '6' }, byDay ? fmtDay(k) : monthLabel(k))));
+      // dons de la période : une seule ligne (le détail par commande reste dans Transactions)
+      const dons = groups[k].filter(t => isDon(t) && counted(t));
+      groups[k].filter(t => !isDon(t)).forEach(t => {
         const c = col(t), ok = counted(t), v = ok ? sign(t) * num(t.amount_base) : 0;
         if (ok) { sub[c] += v; grand[c] += v; }
         const ref = t.source === 'order' || t.source === 'order_refund' ? t.description.replace(/^(Commande|Remboursement) /, '') : isDon(t) ? t.description.replace(/^Don SOS Gammarth · Commande /, '') : t.description;
@@ -326,18 +346,26 @@
           ...COLS.map(x => x === c ? cell(ok ? v : 0, x === 'gain' ? (v < 0 ? 'fin-debit' : 'fin-credit') : 'fin-debit') : el('td', {}, '')),
           el('td', {}, '')));
       });
+      if (dons.length) {
+        const v = dons.reduce((a, t) => a + num(t.amount_base), 0);
+        sub.variable += v; grand.variable += v;
+        const unit = dons.every(t => num(t.amount) === num(dons[0].amount)) ? fmtNum(dons[0].amount).replace(/,00$/, '') + ' ' + dons[0].currency.replace('TND', 'DT') : 'montants divers';
+        body.push(el('tr', {}, el('td', {}, ''),
+          el('td', {}, el('span', { class: 'fin-what' }, 'Don'), ' ' + DON.name + ' (' + dons.length + ' × ' + unit + ')', el('div', { class: 'sub' }, '4 DT par commande · détail dans Transactions')),
+          el('td', {}, ''), cell(v, 'fin-debit'), el('td', {}, ''), el('td', {}, '')));
+      }
       const r = result(sub);
       body.push(el('tr', { class: 'fin-subtotal' }, el('th', { scope: 'row', colspan: '2' }, 'Total ' + (byDay ? fmtDay(k) : monthLabel(k))),
-        cell(sub.fixed, 'fin-debit'), cell(sub.variable, 'fin-debit'), cell(sub.don, 'fin-debit'), cell(sub.gain, 'fin-credit'),
+        cell(sub.fixed, 'fin-debit'), cell(sub.variable, 'fin-debit'), cell(sub.gain, 'fin-credit'),
         el('td', { class: 'num ' + (r >= 0 ? 'fin-credit' : 'fin-debit') }, money(r, base))));
     });
     const gr = result(grand);
     box.append(el('div', { class: 'table-wrap' }, el('table', { class: 'fin-hist' },
-      el('thead', {}, el('tr', {}, [byDay ? 'Date' : 'Date', 'Détail', 'Dépenses fixes', 'Dépenses variables', 'Dons ' + DON.name, 'Gains', 'Résultat'].map((h, i) => el('th', { scope: 'col', class: i > 1 ? 'num' : '' }, h)))),
+      el('thead', {}, el('tr', {}, ['Date', 'Détail', 'Dépenses fixes', 'Dépenses variables', 'Gains', 'Résultat'].map((h, i) => el('th', { scope: 'col', class: i > 1 ? 'num' : '' }, h)))),
       el('tbody', {}, body),
       el('tfoot', {}, el('tr', {}, el('th', { scope: 'row', colspan: '2' }, 'Total général'),
         el('td', { class: 'fin-debit num' }, money(grand.fixed, base)), el('td', { class: 'fin-debit num' }, money(grand.variable, base)),
-        el('td', { class: 'fin-debit num' }, money(grand.don, base)), el('td', { class: 'fin-credit num' }, money(grand.gain, base)),
+        el('td', { class: 'fin-credit num' }, money(grand.gain, base)),
         el('td', { class: 'num ' + (gr >= 0 ? 'fin-credit' : 'fin-debit') }, money(gr, base)))))));
     return box;
   }
@@ -412,12 +440,14 @@
         const d = el('button', { type: 'button', class: 'btn ghost sm warn' }, 'Supprimer'); d.onclick = () => removeTx(host, t);
         actions.append(e, d);
       } else if (isDon(t)) {
-        actions.append(el('a', { class: 'link', href: '#/commandes' }, 'Commande'));
+        const d = el('button', { type: 'button', class: 'btn ghost sm warn' }, 'Supprimer'); d.onclick = () => removeDon(host, t); actions.append(d);
       } else if (t.source === 'recurring') {
         if (t.status === 'pending') { const c = el('button', { type: 'button', class: 'btn primary sm' }, 'Confirmer le paiement'); c.onclick = () => confirmPayment(host, t); actions.append(c); }
         const d = el('button', { type: 'button', class: 'btn ghost sm warn' }, 'Supprimer'); d.onclick = () => removeTx(host, t); actions.append(d);
-      } else {
-        actions.append(el('a', { class: 'link', href: '#/commandes' }, 'Commande'));
+      } else if (t.source === 'order') {
+        const d = el('button', { type: 'button', class: 'btn ghost sm warn' }, 'Supprimer'); d.onclick = () => orderUnpaid(host, t); actions.append(d);
+      } else if (t.source === 'order_refund') {
+        const d = el('button', { type: 'button', class: 'btn ghost sm warn' }, 'Supprimer'); d.onclick = () => cancelRefund(host, t); actions.append(d);
       }
       if (t.receipt_path) { const r = el('button', { type: 'button', class: 'btn ghost sm' }, 'Justificatif'); r.onclick = () => openReceipt(t.receipt_path); actions.append(r); }
       const conv = t.currency !== t.base_currency ? (t.amount_base != null ? '≈ ' + money(t.amount_base, t.base_currency) + ' (taux ' + fmtNum(t.fx_rate) + ')' : 'taux à renseigner') : '';
@@ -439,7 +469,7 @@
 
   // ---------- Saisie ----------
   function currencySelect(value) {
-    const list = [...new Set([data.settings.base_currency].concat(CURRENCIES, Object.keys(data.settings.rates || {})))];
+    const list = [...new Set([data.settings.base_currency].concat(CURRENCIES, Object.keys(data.settings.rates || {}).filter(c => /^[A-Z]{3}$/.test(c))))];
     const s = el('select', { 'aria-label': 'Devise' }, list.map(c => el('option', { value: c }, c)));
     s.value = value || data.settings.base_currency;
     return s;
@@ -614,7 +644,7 @@
   function settingsView(host) {
     const s = data.settings, base = el('select', { 'aria-label': 'Devise de référence' }, [...new Set([s.base_currency].concat(CURRENCIES))].map(c => el('option', { value: c }, c)));
     base.value = s.base_currency;
-    const used = [...new Set(CURRENCIES.concat(Object.keys(s.rates || {}), data.tx.map(t => t.currency), data.recurring.map(r => r.currency)))];
+    const used = [...new Set(CURRENCIES.concat(Object.keys(s.rates || {}).filter(c => /^[A-Z]{3}$/.test(c)), data.tx.map(t => t.currency), data.recurring.map(r => r.currency)))];
     const inputs = {};
     const list = el('div', { class: 'grid2' });
     const paint = () => {
@@ -628,7 +658,7 @@
     const save = el('button', { type: 'button', class: 'btn primary' }, 'Enregistrer les réglages');
     save.onclick = async () => {
       st.textContent = ''; st.className = 'status';
-      const rates = {};
+      const rates = (s.rates || {})._sans_don ? { _sans_don: s.rates._sans_don } : {}; // dons supprimés : conservés
       for (const c of used) {
         if (c === base.value || !inputs[c] || !inputs[c].value.trim()) continue;
         const v = parseAmount(inputs[c].value);
