@@ -157,7 +157,7 @@
 
     if (state.tab === 'overview' || state.tab === 'tx' || state.tab === 'history') parts.push(filters(host));
     if (state.tab === 'overview') parts.push(...overview(host));
-    if (state.tab === 'history') parts.push(historyActions(host), historyCard(host, filtered()));
+    if (state.tab === 'history') parts.push(kpiTiles(filtered()), historyActions(host), historyCard(host, filtered()));
     if (state.tab === 'tx') parts.push(transactions(host));
     if (state.tab === 'recurring') parts.push(recurringView(host));
     if (state.tab === 'settings') parts.push(settingsView(host));
@@ -190,18 +190,49 @@
   }
 
   function overview(host) {
-    const base = data.settings.base_currency, list = filtered(), t = totals(list);
+    const list = filtered();
+    return [monthlyTable(list), monthlyChart(list)];
+  }
+
+  // Chiffres par mois (revenus, dépenses, bénéfice) avec la ligne de total
+  function monthlyTable(list) {
+    const base = data.settings.base_currency, by = {};
+    list.filter(counted).forEach(t => {
+      const m = t.tx_date.slice(0, 7), r = by[m] || (by[m] = { revenue: 0, expenses: 0 });
+      if (t.tx_type === 'revenue') r.revenue += num(t.amount_base);
+      else if (t.tx_type === 'refund') r.revenue -= num(t.amount_base);
+      else r.expenses += num(t.amount_base);
+    });
+    const months = Object.keys(by).sort();
+    const box = el('section', { class: 'card' }, el('h3', {}, 'Chiffres par mois'));
+    if (!months.length) { box.append(el('p', { class: 'sub' }, 'Aucune transaction sur cette période.')); return box; }
+    const tot = { revenue: 0, expenses: 0 };
+    const rows = months.map(m => { const r = by[m], p = r.revenue - r.expenses; tot.revenue += r.revenue; tot.expenses += r.expenses;
+      return el('tr', {}, el('td', {}, monthLabel(m)), el('td', { class: 'num fin-credit' }, money(r.revenue, base)), el('td', { class: 'num fin-debit' }, money(r.expenses, base)),
+        el('td', { class: 'num ' + (p >= 0 ? 'fin-credit' : 'fin-debit') }, money(p, base))); });
+    const tp = tot.revenue - tot.expenses;
+    box.append(el('div', { class: 'table-wrap' }, el('table', { class: 'fin-hist' },
+      el('thead', {}, el('tr', {}, ['Mois', 'Revenus', 'Dépenses', 'Bénéfice'].map((h, i) => el('th', { scope: 'col', class: i ? 'num' : '' }, h)))),
+      el('tbody', {}, rows),
+      el('tfoot', {}, el('tr', {}, el('th', { scope: 'row' }, 'Total'), el('td', { class: 'num fin-credit' }, money(tot.revenue, base)),
+        el('td', { class: 'num fin-debit' }, money(tot.expenses, base)), el('td', { class: 'num ' + (tp >= 0 ? 'fin-credit' : 'fin-debit') }, money(tp, base)))))));
+    return box;
+  }
+
+  // Indicateurs (cartes compactes de l'onglet Historique)
+  function kpiTiles(list) {
+    const base = data.settings.base_currency, t = totals(list);
     const pending = list.filter(x => x.status === 'pending');
     const tile = (label, value, sub, cls) => el('div', { class: 'tile' }, el('span', { class: 'tile-label' }, label),
       el('span', { class: 'tile-value ' + (cls || '') }, value), el('span', { class: 'sub' }, sub || ''));
-    const tiles = el('div', { class: 'tiles' },
+    const tiles = el('div', { class: 'tiles fin-mini' },
       tile('Revenus', money(t.revenue, base), t.refunds ? 'remboursements déduits : ' + money(t.refunds, base) : 'commandes payées', 'fin-credit'),
       tile('Charges fixes', money(t.fixed, base), pending.length ? 'dont ' + pending.length + ' échéance(s) à payer' : 'échéances de la période', 'fin-debit'),
       tile('Charges variables', money(t.variable, base), t.don ? 'dont ' + money(t.don, base) + ' de dons ' + DON.name : 'dépenses ponctuelles', 'fin-debit'),
       tile('Dépenses totales', money(t.expenses, base), 'fixes + variables', 'fin-debit'),
       tile('Bénéfice net', money(t.profit, base), 'revenus − dépenses', t.profit >= 0 ? 'fin-credit' : 'fin-debit'),
       tile('Marge bénéficiaire', t.margin == null ? '—' : t.margin.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %', t.margin == null ? 'pas de revenu sur la période' : 'bénéfice / revenus', t.margin != null && t.margin < 0 ? 'fin-debit' : ''));
-    return [tiles, monthlyChart(list)];
+    return tiles;
   }
 
   // Boutons d'ajout de l'onglet Historique
@@ -414,12 +445,7 @@
       hit.addEventListener('mouseleave', () => { tip.hidden = true; hit.classList.remove('on'); });
     });
     const legend = el('p', { class: 'fin-legend' }, el('span', { class: 'k fin-rev' }), 'Revenus', el('span', { class: 'k fin-exp' }), 'Dépenses', el('span', { class: 'k fin-pro' }), 'Bénéfice');
-    const table = el('details', { class: 'chart-table' }, el('summary', {}, 'Voir les chiffres'),
-      el('div', { class: 'table-wrap' }, el('table', {},
-        el('thead', {}, el('tr', {}, ['Mois', 'Revenus', 'Dépenses', 'Bénéfice'].map(h => el('th', { scope: 'col' }, h)))),
-        el('tbody', {}, rows.map(r => el('tr', {}, el('td', {}, monthLabel(r.m)), el('td', { class: 'fin-credit' }, money(r.revenue, base)),
-          el('td', { class: 'fin-debit' }, money(r.expenses, base)), el('td', {}, money(r.profit, base))))))));
-    box.append(legend, el('div', { class: 'chart-wrap' }, svg, tip), table);
+    box.append(legend, el('div', { class: 'chart-wrap' }, svg, tip));
     return box;
   }
 
