@@ -289,3 +289,4 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
 .fin-mini .sub{font-size:11px;line-height:1.3}
 @media (max-width:1000px){.tiles.fin-mini{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:560px){.tiles.fin-mini{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fin-month{margin-bottom:22px}
