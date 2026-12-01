@@ -19,7 +19,7 @@
   const CREDIT = t => t.tx_type === 'revenue';
   const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 
-  const state = { tab: 'overview', period: 'month', month: ymNow(), year: String(new Date().getFullYear()), from: '', to: '', type: '' };
+  const state = { tab: 'overview', period: 'all', month: ymNow(), year: String(new Date().getFullYear()), from: '', to: '', type: '' };
   let data = null; // { settings, recurring, tx, syncError }
 
   function ymNow() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
@@ -38,6 +38,17 @@
   async function loadAll(sync) {
     let syncError = null;
     if (sync) {
+      // une charge dont la date de début a été avancée : ses échéances sont recréées depuis cette date (sans doublon, côté base)
+      const [rec, refs] = await Promise.all([
+        db.from('finance_recurring').select('id,start_date,next_due,is_active'),
+        db.from('finance_transactions').select('source_ref').eq('source', 'recurring')
+      ]);
+      if (rec.error && missingSetup(rec.error)) return { fatal: rec.error };
+      const have = new Set(((refs.data) || []).map(x => x.source_ref));
+      for (const r of (rec.data || [])) {
+        if (r.is_active && r.start_date <= todayISO() && r.next_due > r.start_date && !have.has(r.id + ':' + r.start_date))
+          await db.from('finance_recurring').update({ next_due: r.start_date }).eq('id', r.id);
+      }
       // échéances récurrentes puis revenus des commandes (sans doublon, côté base)
       const g = await db.rpc('finance_generate_recurring');
       if (g.error) { if (missingSetup(g.error)) return { fatal: g.error }; syncError = g.error.message; }
@@ -50,6 +61,16 @@
       db.from('finance_transactions').select('*').order('tx_date', { ascending: false }).order('created_at', { ascending: false }).limit(10000)
     ]);
     const err = settings.error || recurring.error || tx.error;
+    // échéances créées sans taux : le taux des réglages leur est appliqué dès qu'il existe
+    if (!err && settings.data) {
+      const S = settings.data, fixes = tx.data.filter(t => t.source === 'recurring' && t.status === 'pending' && t.fx_rate == null
+        && (t.currency === S.base_currency || (S.rates || {})[t.currency] > 0));
+      for (const t of fixes) {
+        const rate = t.currency === S.base_currency ? 1 : Number(S.rates[t.currency]);
+        const u = await db.from('finance_transactions').update({ fx_rate: rate, base_currency: S.base_currency }).eq('id', t.id);
+        if (!u.error) Object.assign(t, { fx_rate: rate, base_currency: S.base_currency, amount_base: Math.round(num(t.amount) * rate * 1000) / 1000 });
+      }
+    }
     if (err) return { fatal: err };
     if (!settings.data) return { fatal: { message: 'finance_settings vide' } };
     return { settings: settings.data, recurring: recurring.data, tx: tx.data, syncError };
@@ -75,7 +96,8 @@
     return true;
   }
   function filtered() { return data.tx.filter(t => inPeriod(t.tx_date) && (!state.type || t.tx_type === state.type)); }
-  const counted = t => t.status === 'confirmed' && t.amount_base != null && t.base_currency === data.settings.base_currency;
+  // comptée : convertie dans la devise de référence actuelle (les échéances dues comptent dès leur date, payées ou non)
+  const counted = t => t.amount_base != null && t.base_currency === data.settings.base_currency;
 
   function totals(list) {
     const s = { revenue: 0, refund: 0, fixed: 0, variable: 0 };
@@ -101,8 +123,13 @@
     if (data.syncError) parts.push(el('p', { class: 'note' }, 'Synchronisation incomplète : ' + data.syncError));
     const other = data.tx.filter(t => t.base_currency !== base).length;
     if (other) parts.push(el('p', { class: 'note' }, other + ' transaction(s) enregistrée(s) avec une autre devise de référence ne sont pas comptées dans les totaux en ' + base + '.'));
-    const noRate = data.tx.filter(t => t.status === 'confirmed' && t.fx_rate == null).length;
-    if (noRate) parts.push(el('p', { class: 'note' }, noRate + ' transaction(s) sans taux de conversion.'));
+    const noRate = data.tx.filter(t => t.fx_rate == null);
+    if (noRate.length) {
+      const curs = [...new Set(noRate.map(t => t.currency))].join(', ');
+      const go = el('button', { type: 'button', class: 'btn primary sm', style: 'margin-left:8px' }, 'Renseigner le taux');
+      go.onclick = () => { state.tab = 'settings'; draw(host); };
+      parts.push(el('p', { class: 'note' }, noRate.length + ' échéance(s) en ' + curs + ' ne peuvent pas être comptées : le taux de conversion ' + curs + ' → ' + base + ' n’est pas renseigné.', go));
+    }
 
     if (state.tab === 'overview' || state.tab === 'tx' || state.tab === 'history') parts.push(filters(host));
     if (state.tab === 'overview') parts.push(...overview(host));
@@ -145,12 +172,12 @@
       el('span', { class: 'tile-value ' + (cls || '') }, value), el('span', { class: 'sub' }, sub || ''));
     const tiles = el('div', { class: 'tiles' },
       tile('Revenus', money(t.revenue, base), t.refunds ? 'remboursements déduits : ' + money(t.refunds, base) : 'commandes payées', 'fin-credit'),
-      tile('Charges fixes', money(t.fixed, base), pending.length ? pending.length + ' échéance(s) à payer non comptée(s)' : 'échéances payées', 'fin-debit'),
+      tile('Charges fixes', money(t.fixed, base), pending.length ? 'dont ' + pending.length + ' échéance(s) à payer' : 'échéances de la période', 'fin-debit'),
       tile('Charges variables', money(t.variable, base), 'dépenses ponctuelles', 'fin-debit'),
       tile('Dépenses totales', money(t.expenses, base), 'fixes + variables', 'fin-debit'),
       tile('Bénéfice net', money(t.profit, base), 'revenus − dépenses', t.profit >= 0 ? 'fin-credit' : 'fin-debit'),
       tile('Marge bénéficiaire', t.margin == null ? '—' : t.margin.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %', t.margin == null ? 'pas de revenu sur la période' : 'bénéfice / revenus', t.margin != null && t.margin < 0 ? 'fin-debit' : ''));
-    return [tiles, monthlyChart(list), categoryCard(list)];
+    return [tiles, monthlyChart(list)];
   }
 
   // Boutons d'ajout de l'onglet Historique
@@ -180,14 +207,14 @@
       if (t.tx_type === 'fixed') r.fixed += v; else if (t.tx_type === 'variable') r.variable += v;
       else if (t.tx_type === 'revenue') r.gain += v; else if (t.tx_type === 'refund') r.gain -= v;
     });
-    // échéances de charges fixes pas encore payées : affichées à part (non comptées)
+    // échéances de charges fixes pas encore payées (comptées si leur taux est connu)
     const due = {};
     list.filter(t => t.status === 'pending' && t.tx_type === 'fixed').forEach(t => {
       const k = byDay ? t.tx_date : t.tx_date.slice(0, 7), d = due[k] || (due[k] = { n: 0, base: 0, unknown: 0 });
       d.n++; if (t.amount_base != null && t.base_currency === base) d.base += num(t.amount_base); else d.unknown++;
       by[k] = by[k] || { fixed: 0, variable: 0, gain: 0 };
     });
-    const dueText = d => !d ? '' : el('div', { class: 'sub' }, '+ ' + (d.base ? money(d.base, base) : '') + (d.unknown ? (d.base ? ' et ' : '') + d.unknown + ' échéance(s) sans taux' : '') + ' à payer');
+    const dueText = d => !d ? '' : el('div', { class: 'sub' }, [d.base ? 'dont ' + money(d.base, base) + ' à payer' : '', d.unknown ? d.unknown + ' échéance(s) sans taux (non comptée)' : ''].filter(Boolean).join(' · '));
     const keys = Object.keys(by).sort().reverse();
     if (!keys.length) { box.append(el('p', { class: 'sub' }, 'Aucune transaction sur cette période.')); return box; }
     const tot = { fixed: 0, variable: 0, gain: 0 };
@@ -258,18 +285,6 @@
         el('tbody', {}, rows.map(r => el('tr', {}, el('td', {}, monthLabel(r.m)), el('td', { class: 'fin-credit' }, money(r.revenue, base)),
           el('td', { class: 'fin-debit' }, money(r.expenses, base)), el('td', {}, money(r.profit, base))))))));
     box.append(legend, el('div', { class: 'chart-wrap' }, svg, tip), table);
-    return box;
-  }
-
-  function categoryCard(list) {
-    const base = data.settings.base_currency, by = {};
-    list.filter(t => counted(t) && (t.tx_type === 'fixed' || t.tx_type === 'variable')).forEach(t => { by[t.category] = (by[t.category] || 0) + num(t.amount_base); });
-    const entries = Object.entries(by).sort((a, b) => b[1] - a[1]), total = entries.reduce((a, e) => a + e[1], 0);
-    const box = el('section', { class: 'card' }, el('h3', {}, 'Répartition des dépenses par catégorie'));
-    if (!entries.length) { box.append(el('p', { class: 'sub' }, 'Aucune dépense confirmée sur cette période.')); return box; }
-    box.append(el('ul', { class: 'fin-cats' }, entries.map(([k, v]) => el('li', {},
-      el('div', { class: 'fin-cat-head' }, el('span', {}, CATS[k] || k), el('strong', {}, money(v, base) + ' · ' + Math.round(v / total * 100) + ' %')),
-      el('div', { class: 'fin-meter' }, el('i', { style: 'width:' + Math.max(2, v / total * 100).toFixed(1) + '%' }))))));
     return box;
   }
 
@@ -477,6 +492,7 @@
       if (!r && data.recurring.some(x => x.name.trim().toLowerCase() === name.toLowerCase())
           && !(await confirm('Charge déjà existante ?', 'Une charge fixe « ' + name + ' » existe déjà. La créer quand même ?', 'Créer quand même'))) return false;
       const row = { name, amount, currency: f.currency.value, category: f.category.value, frequency: f.frequency.value, start_date: f.start.value, next_due: f.next.value, is_active: f.active.checked };
+      if (r && f.start.value < r.start_date && row.next_due > f.start.value) row.next_due = f.start.value;
       const res = r ? await db.from('finance_recurring').update(row).eq('id', r.id) : await db.from('finance_recurring').insert(row);
       if (res.error) throw res.error;
       toast(r ? 'Charge fixe modifiée.' : 'Charge fixe ajoutée.', 'ok');
