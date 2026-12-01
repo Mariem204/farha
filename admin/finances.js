@@ -305,14 +305,8 @@
   // Historique détaillé : chaque opération sur sa ligne (référence de commande, dépense…) dans sa colonne,
   // regroupées par mois (ou par jour) avec le sous-total et le résultat de la période, puis le total général.
   function historyCard(host, list) {
-    const base = data.settings.base_currency, byDay = state.hist === 'day';
-    const seg = el('div', { class: 'seg', role: 'group', 'aria-label': 'Regrouper par' });
-    [['month', 'Par mois'], ['day', 'Par jour']].forEach(([k, v]) => {
-      const b = el('button', { type: 'button', 'aria-pressed': String((state.hist || 'month') === k) }, v);
-      b.onclick = () => { state.hist = k; draw(host); };
-      seg.append(b);
-    });
-    const box = el('section', { class: 'card' }, el('div', { class: 'fin-head' }, el('h3', {}, 'Historique'), seg));
+    const base = data.settings.base_currency, byDay = false;
+    const box = el('section', { class: 'card' }); // sans titre ni choix « Par mois / Par jour » : regroupement par mois
     const col = t => t.tx_type === 'fixed' ? 'fixed' : t.tx_type === 'variable' ? 'variable' : 'gain';
     const sign = t => t.tx_type === 'refund' ? -1 : 1;
     const groups = {};
