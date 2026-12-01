@@ -211,7 +211,8 @@
       el('span', { class: 'sub' }, 'Une charge fixe crée ses échéances automatiquement ; elles comptent ici une fois leur paiement confirmé dans Transactions.'));
   }
 
-  // Historique : une ligne par jour ou par mois, dépenses fixes, dépenses variables, gains et résultat, avec la ligne de total.
+  // Historique détaillé : chaque opération sur sa ligne (référence de commande, dépense…) dans sa colonne,
+  // regroupées par mois (ou par jour) avec le sous-total et le résultat de la période, puis le total général.
   function historyCard(host, list) {
     const base = data.settings.base_currency, byDay = state.hist === 'day';
     const seg = el('div', { class: 'seg', role: 'group', 'aria-label': 'Regrouper par' });
@@ -221,38 +222,48 @@
       seg.append(b);
     });
     const box = el('section', { class: 'card' }, el('div', { class: 'fin-head' }, el('h3', {}, 'Historique'), seg));
-    const by = {};
-    list.filter(counted).forEach(t => {
-      const k = byDay ? t.tx_date : t.tx_date.slice(0, 7), r = by[k] || (by[k] = { fixed: 0, variable: 0, don: 0, gain: 0 });
-      const v = num(t.amount_base);
-      if (isDon(t)) r.don += v; else if (t.tx_type === 'fixed') r.fixed += v; else if (t.tx_type === 'variable') r.variable += v;
-      else if (t.tx_type === 'revenue') r.gain += v; else if (t.tx_type === 'refund') r.gain -= v;
+    const col = t => isDon(t) ? 'don' : t.tx_type === 'fixed' ? 'fixed' : t.tx_type === 'variable' ? 'variable' : 'gain';
+    const sign = t => t.tx_type === 'refund' ? -1 : 1;
+    const groups = {};
+    list.slice().sort((a, b) => b.tx_date.localeCompare(a.tx_date) || (a.created_at || '').localeCompare(b.created_at || '')).forEach(t => {
+      const k = byDay ? t.tx_date : t.tx_date.slice(0, 7); (groups[k] = groups[k] || []).push(t);
     });
-    // échéances de charges fixes pas encore payées (comptées si leur taux est connu)
-    const due = {};
-    list.filter(t => t.status === 'pending' && t.tx_type === 'fixed').forEach(t => {
-      const k = byDay ? t.tx_date : t.tx_date.slice(0, 7), d = due[k] || (due[k] = { n: 0, base: 0, unknown: 0 });
-      d.n++; if (t.amount_base != null && t.base_currency === base) d.base += num(t.amount_base); else d.unknown++;
-      by[k] = by[k] || { fixed: 0, variable: 0, don: 0, gain: 0 };
-    });
-    const dueText = d => !d ? '' : el('div', { class: 'sub' }, [d.base ? 'dont ' + money(d.base, base) + ' à payer' : '', d.unknown ? d.unknown + ' échéance(s) sans taux (non comptée)' : ''].filter(Boolean).join(' · '));
-    const keys = Object.keys(by).sort().reverse();
+    const keys = Object.keys(groups).sort().reverse();
     if (!keys.length) { box.append(el('p', { class: 'sub' }, 'Aucune transaction sur cette période.')); return box; }
-    const tot = { fixed: 0, variable: 0, don: 0, gain: 0 };
-    const rows = keys.map(k => {
-      const r = by[k], res = r.gain - r.fixed - r.variable - r.don;
-      tot.fixed += r.fixed; tot.variable += r.variable; tot.don += r.don; tot.gain += r.gain;
-      return el('tr', {}, el('td', {}, byDay ? fmtDay(k) : monthLabel(k)),
-        el('td', { class: 'fin-debit num' }, money(r.fixed, base), dueText(due[k])), el('td', { class: 'fin-debit num' }, money(r.variable, base)), el('td', { class: 'fin-debit num' }, money(r.don, base)),
-        el('td', { class: 'fin-credit num' }, money(r.gain, base)), el('td', { class: 'num ' + (res >= 0 ? 'fin-credit' : 'fin-debit') }, money(res, base)));
+    const COLS = ['fixed', 'variable', 'don', 'gain'];
+    const cell = (v, cls) => el('td', { class: 'num ' + cls }, v ? money(v, base) : '');
+    const zero = () => ({ fixed: 0, variable: 0, don: 0, gain: 0 });
+    const result = s => s.gain - s.fixed - s.variable - s.don;
+    const grand = zero(), body = [];
+    keys.forEach(k => {
+      const sub = zero();
+      body.push(el('tr', { class: 'fin-group' }, el('th', { scope: 'rowgroup', colspan: '7' }, byDay ? fmtDay(k) : monthLabel(k))));
+      groups[k].forEach(t => {
+        const c = col(t), ok = counted(t), v = ok ? sign(t) * num(t.amount_base) : 0;
+        if (ok) { sub[c] += v; grand[c] += v; }
+        const ref = t.source === 'order' || t.source === 'order_refund' ? t.description.replace(/^(Commande|Remboursement) /, '') : isDon(t) ? t.description.replace(/^Don SOS Gammarth · Commande /, '') : t.description;
+        const what = t.tx_type === 'revenue' ? 'Commande' : t.tx_type === 'refund' ? 'Remboursement' : isDon(t) ? 'Don ' + DON.name : CATS[t.category] || '';
+        const tags = [t.status === 'pending' ? 'à payer' : '', !ok ? (t.amount_base == null ? 'sans taux, non comptée' : 'autre devise de référence') : '',
+          t.currency !== base && t.amount_base != null ? money(t.amount, t.currency) + ' × ' + fmtNum(t.fx_rate) : ''].filter(Boolean).join(' · ');
+        body.push(el('tr', {},
+          el('td', {}, fmtDay(t.tx_date)),
+          el('td', {}, el('span', { class: 'fin-what' }, what), ' ', ref, tags ? el('div', { class: 'sub' }, tags) : ''),
+          ...COLS.map(x => x === c ? cell(ok ? v : 0, x === 'gain' ? (v < 0 ? 'fin-debit' : 'fin-credit') : 'fin-debit') : el('td', {}, '')),
+          el('td', {}, '')));
+      });
+      const r = result(sub);
+      body.push(el('tr', { class: 'fin-subtotal' }, el('th', { scope: 'row', colspan: '2' }, 'Total ' + (byDay ? fmtDay(k) : monthLabel(k))),
+        cell(sub.fixed, 'fin-debit'), cell(sub.variable, 'fin-debit'), cell(sub.don, 'fin-debit'), cell(sub.gain, 'fin-credit'),
+        el('td', { class: 'num ' + (r >= 0 ? 'fin-credit' : 'fin-debit') }, money(r, base))));
     });
-    const tres = tot.gain - tot.fixed - tot.variable - tot.don;
+    const gr = result(grand);
     box.append(el('div', { class: 'table-wrap' }, el('table', { class: 'fin-hist' },
-      el('thead', {}, el('tr', {}, [byDay ? 'Date' : 'Mois', 'Dépenses fixes', 'Dépenses variables', 'Dons ' + DON.name, 'Gains', 'Résultat'].map((h, i) => el('th', { scope: 'col', class: i ? 'num' : '' }, h)))),
-      el('tbody', {}, rows),
-      el('tfoot', {}, el('tr', {}, el('th', { scope: 'row' }, 'Total'),
-        el('td', { class: 'fin-debit num' }, money(tot.fixed, base)), el('td', { class: 'fin-debit num' }, money(tot.variable, base)), el('td', { class: 'fin-debit num' }, money(tot.don, base)),
-        el('td', { class: 'fin-credit num' }, money(tot.gain, base)), el('td', { class: 'num ' + (tres >= 0 ? 'fin-credit' : 'fin-debit') }, money(tres, base)))))));
+      el('thead', {}, el('tr', {}, [byDay ? 'Date' : 'Date', 'Détail', 'Dépenses fixes', 'Dépenses variables', 'Dons ' + DON.name, 'Gains', 'Résultat'].map((h, i) => el('th', { scope: 'col', class: i > 1 ? 'num' : '' }, h)))),
+      el('tbody', {}, body),
+      el('tfoot', {}, el('tr', {}, el('th', { scope: 'row', colspan: '2' }, 'Total général'),
+        el('td', { class: 'fin-debit num' }, money(grand.fixed, base)), el('td', { class: 'fin-debit num' }, money(grand.variable, base)),
+        el('td', { class: 'fin-debit num' }, money(grand.don, base)), el('td', { class: 'fin-credit num' }, money(grand.gain, base)),
+        el('td', { class: 'num ' + (gr >= 0 ? 'fin-credit' : 'fin-debit') }, money(gr, base)))))));
     return box;
   }
 
