@@ -102,6 +102,8 @@ h2.t{font-family:'Parisienne',cursive;font-size:clamp(2.2rem,9vw,3rem);color:var
 .ring .val{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
 .ring .val b{display:block;font-size:clamp(1.25rem,5.4vw,1.6rem);font-weight:500;color:var(--rose-d);line-height:1}
 .ring .val small{font-family:'Jost',sans-serif;font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--soft)}
+.calbtn{display:inline-block;margin-top:24px;padding:13px 26px;background:var(--rose-d);color:#fff;border:1px solid var(--rose-d);text-decoration:none;font-family:'Jost',sans-serif;font-size:.68rem;letter-spacing:.26em;text-transform:uppercase;transition:filter .25s,transform .25s}
+.calbtn:hover{filter:brightness(1.08);transform:translateY(-2px)}
 .ring.sec .val b{animation:beat 1s ease-out infinite}
 @keyframes beat{0%{transform:scale(1.14);opacity:.75}40%{transform:scale(1);opacity:1}}
 
@@ -117,7 +119,7 @@ h2.t{font-family:'Parisienne',cursive;font-size:clamp(2.2rem,9vw,3rem);color:var
 .prog .s{display:block;font-size:.95rem;color:#5d4550;font-style:italic}
 .candlewrap{position:relative;width:min(190px,52%);margin:26px auto 0}
 .candle{position:relative;z-index:2}
-.glow{position:absolute;left:50%;top:4%;width:120px;height:120px;margin-left:-60px;border-radius:50%;
+.cglow{position:absolute;left:50%;top:4%;width:120px;height:120px;margin-left:-60px;border-radius:50%;
   background:radial-gradient(circle,rgba(255,214,150,.75),rgba(255,214,150,0) 70%);animation:flicker 2.6s ease-in-out infinite;z-index:1}
 @keyframes flicker{0%,100%{opacity:.55;transform:scale(1)}40%{opacity:.9;transform:scale(1.08)}70%{opacity:.65;transform:scale(.96)}}
 
@@ -239,7 +241,7 @@ body.sealed .hero .rv{opacity:0;transform:translateY(24px)}
 .fin .fn{font-family:'Parisienne',cursive;font-size:clamp(1.7rem,8vw,2.2rem);line-height:1.05;color:#6d3d50}
 .fin .famp{font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--gold);letter-spacing:.2em;margin:2px 0}
 .fin .fdate{font-family:'Jost',sans-serif;font-size:.56rem;letter-spacing:.3em;color:var(--rose-d);margin-top:10px}
-footer .urn-s{width:96px;margin:0 auto 10px;filter:drop-shadow(0 10px 14px rgba(120,70,90,.18))}
+footer .urn-s{width:110px;margin:0 auto 10px;filter:drop-shadow(0 10px 14px rgba(120,70,90,.18))}
 </style>
 </head>
 <body class="sealed">
@@ -294,6 +296,7 @@ footer .urn-s{width:96px;margin:0 auto 10px;filter:drop-shadow(0 10px 14px rgba(
         </linearGradient>
       </defs></svg>
     </div>
+    <a class="calbtn rv d3" id="calBtn" href="#" target="_blank" rel="noopener">Ajouter au calendrier</a>
   </div>
 </section>
 
@@ -303,7 +306,7 @@ footer .urn-s{width:96px;margin:0 auto 10px;filter:drop-shadow(0 10px 14px rgba(
     <h2 class="t rv">Programme</h2>
     <div class="tl" id="prog"></div>
     <div class="candlewrap rv d2">
-      <span class="glow"></span>
+      <span class="cglow"></span>
       <img class="candle" src="/media/x/b04a665a5b3851.webp" alt="" width="540" height="708">
     </div>
   </div>
@@ -371,7 +374,7 @@ footer .urn-s{width:96px;margin:0 auto 10px;filter:drop-shadow(0 10px 14px rgba(
 </section>
 
 <footer>
-  <img class="urn-s" src="/media/x/cce6b8eb85ce4a.webp" alt="" width="520" height="677">
+  <img class="urn-s" src="/media/x/fac28aa905a089.webp" alt="" width="300" height="392">
   <div class="sig" data-sig>[Prénom] &amp; [Prénom]</div>
   <div class="d" data-date-short>12 · 06 · 2027</div>
 </footer>
@@ -442,6 +445,13 @@ const CONFIG = {
   one("[data-addr]").textContent=C.address||"";
   var place=[C.venue,C.address].filter(Boolean).join(", ");
   one("[data-map]").href=/^https:\/\//.test(C.mapLink||"")?C.mapLink:("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(C.mapQuery||place||"mariage"));
+
+  /* ajouter au calendrier (Google Agenda), 4 h par défaut */
+  var cal=one("#calBtn");
+  if(ok){
+    var f=function(x){return x.getFullYear()+pad(x.getMonth()+1)+pad(x.getDate())+"T"+pad(x.getHours())+pad(x.getMinutes())+"00";};
+    cal.href="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("Mariage de "+bride+" & "+groom)+"&dates="+f(when)+"/"+f(new Date(when.getTime()+4*3600e3))+"&ctz=Africa/Tunis&location="+encodeURIComponent(place);
+  } else cal.hidden=true;
 
   /* programme : 1 à 5 moments, icône devinée d'après le titre */
   var ICONS={
