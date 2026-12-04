@@ -2969,7 +2969,7 @@ body .farha-header .farha-logo{line-height:1.1}
  ];
  var ready={},H=window.FARHA_TPL_HISTORY||{};
  // date d'arrivée de chaque modèle : 1re mise en ligne (historique des versions) ; pas encore datée = plus récent, dans l'ordre de la liste
- function born(n,i){var h=H[n.id];return h&&h.length&&h[0][0]?h[0][0]:'9999-'+String(1000-i).padStart(4,'0')}
+ function born(n,i){if(n.id==='mariage-pivoines')return '99999'; /* best-seller : toujours en premier */ var h=H[n.id];return h&&h.length&&h[0][0]?h[0][0]:'9999-'+String(1000-i).padStart(4,'0')}
  // Thèmes et nouveautés : le modèle le plus récent en haut
  function ensure(){LIST.forEach(function(n){var t=ready[n.id];if(t&&!templates.some(function(x){return x.id===n.id}))templates.unshift(t)});
   templates.sort(function(a,b){return (b.createdAt||'').localeCompare(a.createdAt||'')})}
@@ -3445,6 +3445,20 @@ addEventListener('message',function(e){
 })();
 </script>
 <!-- /FARHA-PRIX-CARTES -->
+<!-- FARHA-BEST-SELLER : badge « Best-seller » sur les cartes des modèles mis en avant (ils restent en tête des listes). -->
+<style id="farha-best">.farha-best{position:absolute;top:14px;left:14px;z-index:4;display:inline-flex;align-items:center;gap:6px;background:#7a2e3b;color:#fff;border-radius:30px;padding:7px 13px;font:700 11px/1 'DM Sans',sans-serif;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 6px 16px -6px rgba(60,20,30,.55);pointer-events:none}.farha-best:before{content:"★";color:#f3d48f;font-size:12px}</style>
+<script>
+(function(){
+ if(typeof farhaTemplateCard!=='function')return;
+ var BEST=['mariage-pivoines'],base=farhaTemplateCard;
+ farhaTemplateCard=function(t){var card=base.apply(this,arguments);
+  if(t&&BEST.indexOf(t.id)>=0){var art=card.querySelector('.template-artwork');if(art&&!art.querySelector('.farha-best')){var b=document.createElement('span');b.className='farha-best';b.textContent='Best-seller';art.prepend(b)}}
+  return card};
+ if(typeof renderCatalog==='function')renderCatalog();
+ if(document.getElementById('inspirations')&&document.getElementById('inspirations').classList.contains('active')&&typeof farhaRenderInspirations==='function')farhaRenderInspirations();
+})();
+</script>
+<!-- /FARHA-BEST-SELLER -->
 <!-- FARHA-FORMULES : 2 formules avec leur prix (Essentiel à partir de 24 DT, Sur mesure : tarif sur demande). -->
 <style id="farha-formules">
 #packages .pkg .farha-pkg-price{display:block!important;font:600 34px/1 'DM Sans',sans-serif;letter-spacing:-.01em}
