@@ -64,7 +64,7 @@ h2.t{font-family:'Pinyon Script',cursive;font-size:clamp(2.2rem,9vw,2.9rem);colo
 .orn i:last-child{background:linear-gradient(90deg,var(--gold),transparent)}
 .orn span{width:7px;height:7px;border:1px solid var(--gold);transform:rotate(45deg)}
 .flowers{width:min(240px,62%);margin:24px auto 0}
-.fig{width:min(260px,66%%);margin:28px auto 0}
+.fig{width:min(260px,66%);margin:0 auto 34px}
 .flowers.sm{width:min(150px,42%)}
 .mirror{transform:scaleX(-1)}
 
@@ -85,8 +85,8 @@ h2.t{font-family:'Pinyon Script',cursive;font-size:clamp(2.2rem,9vw,2.9rem);colo
 .ov .val{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:3px}
 .ov .val b{display:block;height:1.05em;overflow:hidden;font-size:clamp(1.3rem,5.6vw,2rem);font-weight:500;line-height:1.05;letter-spacing:.02em;
   background:linear-gradient(180deg,#8a6a36,#5e4520);-webkit-background-clip:text;background-clip:text;color:transparent}
-.ov .val b.flip{animation:flip .6s cubic-bezier(.3,.8,.3,1)}
-@keyframes flip{0%{transform:translateY(-55%);opacity:0;filter:blur(2px)}100%{transform:none;opacity:1;filter:none}}
+.ov .val b.tk{animation:tk .5s ease-out}
+@keyframes tk{0%{opacity:.25}100%{opacity:1}}
 .ov .val small{font-family:'Jost',sans-serif;font-size:.46rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-d)}
 .cd-sep{display:none}
 
@@ -201,9 +201,8 @@ footer .d{font-family:'Jost',sans-serif;font-size:.62rem;letter-spacing:.3em;tex
     <p class="caps rv">Nous vous invitons</p>
     <h2 class="t rv">à célébrer nos fiançailles</h2>
     <div class="orn rv"><i></i><span></span><i></i></div>
-    <img class="flowers rv d1" src="/media/x/f6fa4f6e04c6e2.webp" alt="" width="620" height="706">
+    <img class="flowers rv d1" src="/media/x/10856d464b03d2.webp" alt="" width="620" height="706">
     <p class="sub rv d2" data-message>C'est entourés de ceux que nous aimons que nous souhaitons dire « oui ». Votre présence sera notre plus beau cadeau.</p>
-    <img class="fig rv d3" src="/media/x/89ccd6c962265b.webp" alt="" width="520" height="776">
   </div>
 </section>
 
@@ -228,6 +227,7 @@ footer .d{font-family:'Jost',sans-serif;font-size:.62rem;letter-spacing:.3em;tex
 
 <section class="center" data-prog-sec>
   <div class="wrap">
+    <img class="fig rv" src="/media/x/9375c0ce805128.webp" alt="" width="520" height="776">
     <p class="caps rv">Le déroulé</p>
     <h2 class="t rv">Programme</h2>
     <div class="tl" id="prog"></div>
@@ -264,7 +264,7 @@ footer .d{font-family:'Jost',sans-serif;font-size:.62rem;letter-spacing:.3em;tex
     <h2 class="t rv">Dress code</h2>
     <p class="sub rv d1" data-dressnote data-farha-dresstext>Tenue de soirée dans les tons beige, ivoire, champagne et doré.</p>
     <div class="sw rv d2" id="swatches"><span style="background:#9b7c4a"></span><span style="background:#c3a26a"></span><span style="background:#e3d3b4"></span><span style="background:#f1e8d8"></span><span style="background:#faf5ec"></span></div>
-    <img class="flowers sm mirror rv d3" src="/media/x/f6fa4f6e04c6e2.webp" alt="" width="620" height="706">
+    <img class="flowers sm mirror rv d3" src="/media/x/10856d464b03d2.webp" alt="" width="620" height="706">
   </div>
 </section>
 
@@ -396,7 +396,7 @@ const CONFIG = {
   if(!n) q("[data-prog-sec]").hidden=true;
   /* la ligne fleurie, dessinée à la taille réelle du programme */
   var NS="http://www.w3.org/2000/svg", stem=document.createElementNS(NS,"svg"); stem.setAttribute("class","stem"); stem.setAttribute("aria-hidden","true");
-  stem.innerHTML='<defs><radialGradient id="pet" cx="50%" cy="85%" r="90%"><stop offset="0" stop-color="#c9605a"/><stop offset=".35" stop-color="#e9a99d"/><stop offset="1" stop-color="#fbe3dc"/></radialGradient></defs>';
+  stem.innerHTML='<defs><radialGradient id="pet" cx="50%" cy="85%" r="90%"><stop offset="0" stop-color="#b8955e"/><stop offset=".35" stop-color="#dcc6a0"/><stop offset="1" stop-color="#f7efe0"/></radialGradient></defs>';
   prog.insertBefore(stem,prog.firstChild);
   function drawStem(){
     var W=prog.clientWidth, Ht=prog.clientHeight; if(!W||!Ht) return;
@@ -414,8 +414,8 @@ const CONFIG = {
     evs.forEach(function(ev,i){
       var yy=ev.offsetTop+ev.offsetHeight*.3, side=i%2?-1:1, x=X(yy)+side*10, dl=(.4+yy/y1*2.6).toFixed(2);
       var g='<g class="fw" style="transition-delay:'+dl+'s" transform="translate('+x.toFixed(1)+' '+yy.toFixed(1)+') rotate('+(i*37)+')">';
-      for(var p=0;p<5;p++) g+='<path transform="rotate('+(p*72)+')" d="M0 0C-5 -3 -6 -10 -2 -13C0 -14 1 -14 2 -13C6 -10 5 -3 0 0Z" fill="url(#pet)" stroke="#d68f84" stroke-width=".4"/>';
-      g+='<circle r="2.3" fill="#a8453f"/><circle r="1" cx="-.5" cy="-.6" fill="#f6d7a8"/></g>';
+      for(var p=0;p<5;p++) g+='<path transform="rotate('+(p*72)+')" d="M0 0C-5 -3 -6 -10 -2 -13C0 -14 1 -14 2 -13C6 -10 5 -3 0 0Z" fill="url(#pet)" stroke="#c4a674" stroke-width=".4"/>';
+      g+='<circle r="2.3" fill="#9b7c4a"/><circle r="1" cx="-.5" cy="-.6" fill="#f6d7a8"/></g>';
       out+=g;
     });
     var defs=stem.querySelector("defs").outerHTML;
@@ -464,7 +464,7 @@ const CONFIG = {
     var v=[Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60];
     cells.forEach(function(c,i){
       var t=pad(v[i]);
-      if(t!==c.last){ c.b.textContent=t; if(c.last!==null){ c.b.classList.remove("flip"); void c.b.offsetWidth; c.b.classList.add("flip"); } c.last=t;
+      if(t!==c.last){ c.b.textContent=t; if(c.last!==null){ c.b.classList.remove("tk"); void c.b.offsetWidth; c.b.classList.add("tk"); } c.last=t;
         c.p.style.strokeDashoffset=(PER*(1-Math.min(1,v[i]/MAXS[i]))).toFixed(1); }
     });
   }
