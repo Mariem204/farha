@@ -337,7 +337,7 @@ const CONFIG = {
     $('#vDate').textContent=days[when.getDay()]+' '+when.getDate()+' '+months[when.getMonth()]+' '+when.getFullYear();
     const h=when.getHours(),m=when.getMinutes();
     const hw=['','وحدة','زوز','ثلاثة','أربعة','خمسة','ستّة','سبعة','ثمنية','تسعة','عشرة','حداش','ثناش'][h%12||12];
-    $('#vTime').textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+' (الساعة '+hw+(h<12?' متاع الصباح':h<19?' متاع العشيّة':' متاع الليل')+')';
+    $('#vTime').textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');
     $('#prog').replaceChildren(...C.program.map(([t,w,sub])=>{const li=document.createElement('li');const[hh,mm]=t.split(':').map(Number);
       li.innerHTML='<span class="t"></span><span class="dot" aria-hidden="true"></span><span class="what"></span>';li.querySelector('.t').textContent=(hh%12||12)+':'+String(mm).padStart(2,'0');
       const we=li.querySelector('.what');we.textContent=w;if(sub){const sm=document.createElement('small');sm.textContent=sub;we.append(sm)}return li}));
