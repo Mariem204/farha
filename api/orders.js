@@ -27,7 +27,7 @@ const FILE_TEMPLATES = {
   'perla': ['Perla', 'Mariage'], 'carthage': ['Carthage', 'Mariage'], 'lotus-wedding': ['Mariage · Lotus', 'Mariage'],
   'henna-rideau-rouge': ['Henna', '7enna'], 'henna-sultan': ['حنة السلطان', '7enna'],
   'anniversaire-dino': ['Dino Jungle', 'Anniversaire'], 'anniversaire-super-heros': ['Spiderman', 'Anniversaire'], 'huntrixConcert': ['Huntrix', 'Anniversaire'],
-  'baby-shower': ['Fille ou garçon ?', 'Baby shower'], 'outeya-gold': ['الوطية · Gold', 'Wteya'], 'wteya-roses': ['وطية الورد · Roses', 'Wteya'],
+  'baby-shower': ['Fille ou garçon ?', 'Baby shower'], 'outeya-gold': ['الوطية · Gold', 'Wteya'], 'wteya-roses': ['وطية الورد · Roses', 'Wteya'], 'tahara-khitan': ['ختان ولدنا · Bleu royal', 'Tahara'],
   'forest-wedding': ['Forêt', 'Mariage'], 'jacaranda': ['Jacaranda', 'Mariage'], 'orchid-wedding': ['Orchidée', 'Mariage'], 'neon-coast': ['Neon Coast', 'Anniversaire'], 'anniversaire-vahine': ['Petite Vahiné', 'Anniversaire'], 'anniversaire-blocs': ['Monde de Blocs', 'Anniversaire'], 'mariage-pivoines': ['Portes de Pivoines', 'Mariage'], 'mariage-olive-encre': ['Olive & encre', 'Mariage'], 'mariage-sentier': ['Sentier des amoureux', 'Mariage'], 'mariage-journal': ['The Wedding Times', 'Mariage'], 'mariage-rose-perles': ['Rose & Perles', 'Mariage'], 'fiancailles-vert': ['Vert & marron', 'Fiançailles'], 'fiancailles-voilee': ['Vert & marron · voilée', 'Fiançailles'], 'fiancailles-cle': ['La Clé d’or', 'Fiançailles'], 'single-bye-bye': ['Single bye bye', 'Bridal party']
 };
 const MAX_PER_EMAIL_10_MIN = 5;       // Limite anti-abus
