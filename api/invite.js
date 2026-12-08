@@ -5,7 +5,7 @@
 // Variables d'environnement (comme /api/link) : SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
 
 const BUCKET = 'invitation-links';
-const SLUG_RE = /^(mariage|henna|wteya|fiancailles|anniversaire|baby-shower|bridal-party|tahara|soutenance|naissance|fete)-[a-z0-9-]{1,80}$/;
+const SLUG_RE = /^(mariage|henna|wteya|hammam|fiancailles|anniversaire|baby-shower|bridal-party|tahara|soutenance|naissance|fete)-[a-z0-9-]{1,80}$/;
 const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 
 function headers(key) { const h = { apikey: key }; if (/^eyJ/.test(key)) h.Authorization = 'Bearer ' + key; return h; }
@@ -20,6 +20,7 @@ function title(kind, d) {
     case 'mariage': return 'Mariage de ' + two(g, b);
     case 'fiancailles': return 'Fiançailles de ' + two(g, b);
     case 'wteya': return 'Wtiya de ' + b;
+    case 'hammam': return 'Hammam de ' + b;
     case 'henna': return 'Henna de ' + b;
     case 'bridal-party': return 'Bridal party de ' + b;
     case 'baby-shower': return 'Baby shower de ' + b;

@@ -10,10 +10,10 @@ const SUR_MESURE_PRICE = 120;         // Création sur mesure, en DT (170 DT d'o
 const SUR_MESURE_ORIGINAL = 170;
 const MUSIC_PRICE = 5;               // musique d'ambiance choisie dans le formulaire (+5 DT)
 // Prix fixés par catégorie : ils passent avant ceux de l'admin.
-const FIXED_PRICES = { 'Mariage': 86, 'Anniversaire': 24, '7enna': 36, 'Wteya': 86, 'Baby shower': 36, 'Fiançailles': 30, 'Bridal party': 36 };
+const FIXED_PRICES = { 'Mariage': 86, 'Anniversaire': 24, '7enna': 36, 'Wteya': 86, '7amem': 37, 'Baby shower': 36, 'Fiançailles': 30, 'Bridal party': 36 };
 // Prix d'origine (barrés sur le site) et promo Happy Friday : -66 % sur le prix d'origine,
 // du 20 au 27 novembre 2026 inclus (heure de Tunis). Même calcul que le site (FARHA-PRIX-CARTES).
-const ORIGINAL_PRICES = { 'Mariage': 116, 'Anniversaire': 29, '7enna': 45, 'Wteya': 116, 'Baby shower': 41, 'Bridal party': 45, 'Fiançailles': 50, 'Diplôme': 28, 'Tahara': 28 };
+const ORIGINAL_PRICES = { 'Mariage': 116, 'Anniversaire': 29, '7enna': 45, 'Wteya': 116, '7amem': 57, 'Baby shower': 41, 'Bridal party': 45, 'Fiançailles': 50, 'Diplôme': 28, 'Tahara': 28 };
 const PROMO = { start: Date.UTC(2026, 10, 19, 23, 0, 0), end: Date.UTC(2026, 10, 27, 23, 0, 0), keep: 0.34 };
 function promoPrice(category, regular) {
   const now = Date.now();
@@ -27,7 +27,7 @@ const FILE_TEMPLATES = {
   'perla': ['Perla', 'Mariage'], 'carthage': ['Carthage', 'Mariage'], 'lotus-wedding': ['Mariage · Lotus', 'Mariage'],
   'henna-rideau-rouge': ['Henna', '7enna'], 'henna-sultan': ['حنة السلطان', '7enna'],
   'anniversaire-dino': ['Dino Jungle', 'Anniversaire'], 'anniversaire-super-heros': ['Spiderman', 'Anniversaire'], 'huntrixConcert': ['Huntrix', 'Anniversaire'],
-  'baby-shower': ['Fille ou garçon ?', 'Baby shower'], 'outeya-gold': ['الوطية · Gold', 'Wteya'], 'wteya-roses': ['وطية الورد · Roses', 'Wteya'], 'tahara-khitan': ['ختان ولدنا · Bleu royal', 'Tahara'],
+  'baby-shower': ['Fille ou garçon ?', 'Baby shower'], 'outeya-gold': ['الوطية · Gold', 'Wteya'], 'wteya-roses': ['وطية الورد · Roses', 'Wteya'], 'hammam-arousa': ['حمام العروسة · Rose', '7amem'], 'tahara-khitan': ['ختان ولدنا · Bleu royal', 'Tahara'],
   'forest-wedding': ['Forêt', 'Mariage'], 'jacaranda': ['Jacaranda', 'Mariage'], 'orchid-wedding': ['Orchidée', 'Mariage'], 'neon-coast': ['Neon Coast', 'Anniversaire'], 'anniversaire-vahine': ['Petite Vahiné', 'Anniversaire'], 'anniversaire-blocs': ['Monde de Blocs', 'Anniversaire'], 'mariage-pivoines': ['Portes de Pivoines', 'Mariage'], 'mariage-olive-encre': ['Olive & encre', 'Mariage'], 'mariage-sentier': ['Sentier des amoureux', 'Mariage'], 'mariage-journal': ['The Wedding Times', 'Mariage'], 'mariage-rose-perles': ['Rose & Perles', 'Mariage'], 'fiancailles-vert': ['Vert & marron', 'Fiançailles'], 'fiancailles-voilee': ['Vert & marron · voilée', 'Fiançailles'], 'fiancailles-cle': ['La Clé d’or', 'Fiançailles'], 'single-bye-bye': ['Single bye bye', 'Bridal party']
 };
 const MAX_PER_EMAIL_10_MIN = 5;       // Limite anti-abus

@@ -10,9 +10,9 @@ const SITE = 'https://www.invitation-digitale.tn/';
 const MAX_PER_IP_10_MIN = 20;
 const recent = new Map();
 // Préfixe du lien selon la collection (les mêmes préfixes sont reconnus par vercel.json et par le site).
-const KIND = { 'Mariage': 'mariage', '7enna': 'henna', 'Wteya': 'wteya', 'Fiançailles': 'fiancailles', 'Anniversaire': 'anniversaire',
+const KIND = { 'Mariage': 'mariage', '7enna': 'henna', 'Wteya': 'wteya', '7amem': 'hammam', 'Fiançailles': 'fiancailles', 'Anniversaire': 'anniversaire',
   'Baby shower': 'baby-shower', 'Bridal party': 'bridal-party', 'Tahara': 'tahara', 'Diplôme': 'soutenance', 'Naissance': 'naissance' };
-const SLUG_RE = /^(mariage|henna|wteya|fiancailles|anniversaire|baby-shower|bridal-party|tahara|soutenance|naissance|fete)-[a-z0-9-]{1,80}$/;
+const SLUG_RE = /^(mariage|henna|wteya|hammam|fiancailles|anniversaire|baby-shower|bridal-party|tahara|soutenance|naissance|fete)-[a-z0-9-]{1,80}$/;
 
 function headers(key, extra) {
   const h = Object.assign({ apikey: key }, extra || {});
