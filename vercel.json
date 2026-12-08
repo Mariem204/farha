@@ -86,7 +86,7 @@
       "destination": "/donner-mon-avis.html"
     },
     {
-      "source": "/:slug((?:mariage|henna|wteya|fiancailles|anniversaire|baby-shower|bridal-party|tahara|soutenance|naissance|fete)-[a-z0-9-]+)",
+      "source": "/:slug((?:mariage|henna|wteya|hammam|fiancailles|anniversaire|baby-shower|bridal-party|tahara|soutenance|naissance|fete)-[a-z0-9-]+)",
       "destination": "/api/invite?s=:slug"
     },
     {

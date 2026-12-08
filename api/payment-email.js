@@ -100,7 +100,7 @@ module.exports = async function handler(req, res) {
   let linkOk = false;
   // lien complet (#i=…) ou lien court www.invitation-digitale.tn/<collection>-<prénoms>
   try { const u = new URL(link); linkOk = u.protocol === 'https:' && (u.host === req.headers.host || u.host === 'farha-bay.vercel.app' || /^(www\.)?invitation-digitale\.tn$/.test(u.host)) &&
-    (/^#i=[A-Za-z0-9_-]+$/.test(u.hash) || (!u.hash && !u.search && /^\/(mariage|henna|wteya|fiancailles|anniversaire|baby-shower|bridal-party|tahara|soutenance|naissance|fete)-[a-z0-9-]{1,80}$/.test(u.pathname))); } catch (e) {}
+    (/^#i=[A-Za-z0-9_-]+$/.test(u.hash) || (!u.hash && !u.search && /^\/(mariage|henna|wteya|hammam|fiancailles|anniversaire|baby-shower|bridal-party|tahara|soutenance|naissance|fete)-[a-z0-9-]{1,80}$/.test(u.pathname))); } catch (e) {}
 
   // Limite comptée uniquement sur les demandes valides.
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'inconnu';
@@ -112,7 +112,7 @@ module.exports = async function handler(req, res) {
   const placedAt = new Date().toLocaleString('fr-FR', { timeZone: 'Africa/Tunis', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   const ref = order.reference || 'en attente';
   // Motif du virement : « Cadeau mariage », « Cadeau henna », « Cadeau fiançailles »…
-  const MOTIF = { 'Mariage': 'Mariage', '7enna': 'Henna', 'Wteya': 'Wtiya', 'Fiançailles': 'Fiançailles', 'Anniversaire': 'Anniversaire', 'Baby shower': 'Baby shower',
+  const MOTIF = { 'Mariage': 'Mariage', '7enna': 'Henna', 'Wteya': 'Wtiya', '7amem': 'Hammam', 'Fiançailles': 'Fiançailles', 'Anniversaire': 'Anniversaire', 'Baby shower': 'Baby shower',
     'Bridal party': 'Bridal party', 'Tahara': 'Tahara', 'Diplôme': 'Soutenance', 'Naissance': 'Naissance' };
   const kind = MOTIF[order.category];
   const motif = kind ? 'Cadeau ' + kind.toLowerCase() : 'Cadeau';
