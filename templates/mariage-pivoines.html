@@ -170,7 +170,7 @@ header.top{position:relative;padding-block:70px 48px;overflow:hidden;background:
 /* ---------- calendrier + compte à rebours ---------- */
 .cal{overflow:hidden;padding:0;text-align:center}
 .cal .head{background:linear-gradient(90deg,#b8913f,#dcc184 50%,#b8913f);color:#fffaf0;text-shadow:0 1px 1px rgba(90,60,20,.35);font-size:14px;letter-spacing:.1em;padding:11px 0}
-.cal .d{font-family:var(--body);font-weight:300;font-size:72px;line-height:1.05;color:var(--sage);padding-top:16px}
+.cal .d{font-family:var(--body);font-weight:300;font-size:clamp(30px,9vw,38px);line-height:1.05;color:var(--sage);padding-top:16px}
 .cal .dots{color:var(--ink-soft);letter-spacing:.3em;font-size:13px;line-height:1}
 .cal .dow{margin-top:6px;font-size:15px;color:var(--ink)}
 .cal .hr{padding:4px 0 20px;font-size:14px;letter-spacing:.4em;color:var(--gold)}
@@ -238,8 +238,8 @@ textarea.fld{resize:vertical;min-height:76px;line-height:1.6}
 
 /* ---------- pied ---------- */
 .closing{position:relative;text-align:center;padding-block:64px 56px;overflow:hidden;background:linear-gradient(0deg,rgba(251,246,236,.5),rgba(251,246,236,.9) 60%,#fbf6ec),var(--hall) center bottom/cover no-repeat}
-.closing .n2{font-family:var(--display);font-weight:500;font-size:30px;line-height:1.25;letter-spacing:.01em;color:var(--sage)}
-.closing .dt{margin-top:10px;font-size:14px;font-weight:600;letter-spacing:.3em;color:var(--ink)}
+.closing .n2{margin-top:26px;font-family:var(--display);font-weight:500;font-size:24px;line-height:1.25;letter-spacing:.01em;color:var(--sage)}
+.closing .dt{margin-top:10px;font-size:13px;font-weight:600;letter-spacing:.18em;color:var(--ink)}
 nav.bar{position:fixed;left:0;right:0;bottom:0;z-index:12;display:flex;justify-content:space-around;align-items:center;
   background:rgba(253,249,240,.95);backdrop-filter:blur(10px);border-top:1px solid rgba(201,162,74,.4);
   padding:8px max(10px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}
@@ -336,21 +336,21 @@ nav.bar a:hover,nav.bar button:hover{color:var(--sage)}
 
   <!-- noms + phrase -->
   <section class="band center" style="padding-block:40px 36px">
-    <h1 class="names"><span data-c="groom">Youssef</span> <span class="amp">&amp;</span> <span data-c="bride">Amira</span></h1>
+    <h1 class="names"><span data-c="bride">Amira</span> <span class="amp">&amp;</span> <span data-c="groom">Youssef</span></h1>
     <p class="families" hidden><span data-c="familyBride"></span><span class="fsep"> &nbsp;•&nbsp; </span><span data-c="familyGroom"></span></p>
     <div class="card" style="margin-top:52px;padding-top:40px">
       <img class="garland top" src="" data-img="img1" alt="" aria-hidden="true">
       <p class="quote" data-c="message">Avec tout notre amour et notre joie, nos deux familles ont l'honneur de vous convier à notre mariage.</p>
       <div class="rule" style="margin:16px 0"><i></i><b></b><i></i></div>
-      <p class="names" style="font-size:30px"><span data-c="groom">Youssef</span> <span class="amp">&amp;</span> <span data-c="bride">Amira</span></p>
+      <p class="names" style="font-size:30px"><span data-c="bride">Amira</span> <span class="amp">&amp;</span> <span data-c="groom">Youssef</span></p>
     </div>
   </section>
 
   <!-- date + compte à rebours -->
   <section class="band" id="date" style="padding-block:10px">
     <div class="card cal">
-      <div class="head" data-c="dayMonthYear">16 juillet 2027</div>
-      <div class="d num" data-c="day">16</div>
+      <div class="head">La date</div>
+      <div class="d num" data-c="dayMonthYear">16 juillet 2027</div>
       <div class="dots">• • •</div>
       <div class="dow" data-c="dow">Samedi</div>
       <div class="hr num" data-c="time">19:00</div>
@@ -474,7 +474,7 @@ nav.bar a:hover,nav.bar button:hover{color:var(--sage)}
     <img class="corner bl" src="" data-img="img0" alt="" aria-hidden="true">
     <img class="corner br" src="" data-img="img0" alt="" aria-hidden="true">
     <img class="garland" src="" data-img="img1" alt="" aria-hidden="true" style="margin-bottom:10px">
-    <p class="n2"><span data-c="groom">Youssef</span> <span class="amp" style="font-family:var(--display);font-style:italic;font-size:.62em;color:var(--gold)">&amp;</span> <span data-c="bride">Amira</span></p>
+    <p class="n2"><span data-c="bride">Amira</span> <span class="amp" style="font-family:var(--display);font-style:italic;font-size:.62em;color:var(--gold)">&amp;</span> <span data-c="groom">Youssef</span></p>
     <p class="families" hidden><span data-c="familyBride"></span><span class="fsep"> &nbsp;•&nbsp; </span><span data-c="familyGroom"></span></p>
     <p class="dt num" data-c="dateShort">16 / 07 / 2027</p>
     <svg width="18" height="18" viewBox="0 0 24 24" fill="#c9a24a" aria-hidden="true" style="margin-top:10px"><path d="M12 21s-7-4.6-7-9.6A4.4 4.4 0 0 1 12 8a4.4 4.4 0 0 1 7 3.4c0 5-7 9.6-7 9.6Z"/></svg>
