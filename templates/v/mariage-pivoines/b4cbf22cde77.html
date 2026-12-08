@@ -48,7 +48,8 @@ body{
 .band{padding-block:40px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
 h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
 p{margin:0}
-.num{font-variant-numeric:tabular-nums}
+.num{font-variant-numeric:lining-nums tabular-nums}
+body{font-variant-numeric:lining-nums}
 a{color:var(--sage-deep)}
 button{font:inherit}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
@@ -143,7 +144,7 @@ img[src=""]{visibility:hidden}
 header.top{position:relative;padding-block:70px 48px;overflow:hidden;background:linear-gradient(180deg,rgba(251,246,236,.55),rgba(251,246,236,.86) 55%,#fbf6ec 96%),var(--hall) center top/cover no-repeat}
 .kicker{font-family:var(--display);font-size:15px;color:var(--sage);letter-spacing:.42em;text-transform:uppercase}
 .when{margin-top:16px;font-size:17px;color:var(--ink)}
-.when .hour{display:block;margin-top:6px;font-size:16px;letter-spacing:.42em;color:var(--gold)}
+.when .hour{display:block;margin-top:6px;font-size:16px;font-weight:600;letter-spacing:.42em;color:var(--gold)}
 
 /* carte portrait */
 .portrait{position:relative;margin:30px auto 0;width:86%;border-radius:200px 200px 14px 14px;background:var(--card);
@@ -155,9 +156,10 @@ header.top{position:relative;padding-block:70px 48px;overflow:hidden;background:
 .portrait svg.arch{position:absolute;inset:0;width:100%;height:100%}
 
 /* ---------- noms ---------- */
-.names{font-family:var(--script);font-weight:400;font-size:50px;line-height:1.2;color:var(--sage);text-shadow:0 1px 0 #fff}
+.names{font-family:var(--display);font-weight:500;font-size:44px;line-height:1.25;letter-spacing:.01em;color:var(--sage);text-shadow:0 1px 0 #fff}
 .names .amp{font-family:var(--display);font-style:italic;font-size:.62em;color:var(--gold);padding:0 .15em}
 .families{margin-top:8px;font-size:12.5px;color:var(--ink-soft);letter-spacing:.04em}
+.closing .families span{display:block}.closing .families .fsep{display:none}
 
 /* ---------- cartes ---------- */
 .card{position:relative;background:var(--card);border-radius:18px;padding:28px 22px;
@@ -167,7 +169,7 @@ header.top{position:relative;padding-block:70px 48px;overflow:hidden;background:
 /* ---------- calendrier + compte à rebours ---------- */
 .cal{overflow:hidden;padding:0;text-align:center}
 .cal .head{background:linear-gradient(90deg,#b8913f,#dcc184 50%,#b8913f);color:#fffaf0;text-shadow:0 1px 1px rgba(90,60,20,.35);font-size:14px;letter-spacing:.1em;padding:11px 0}
-.cal .d{font-family:var(--display);font-size:72px;line-height:1.05;color:var(--sage);padding-top:16px}
+.cal .d{font-family:var(--body);font-weight:300;font-size:72px;line-height:1.05;color:var(--sage);padding-top:16px}
 .cal .dots{color:var(--ink-soft);letter-spacing:.3em;font-size:13px;line-height:1}
 .cal .dow{margin-top:6px;font-size:15px;color:var(--ink)}
 .cal .hr{padding:4px 0 20px;font-size:14px;letter-spacing:.4em;color:var(--gold)}
@@ -176,7 +178,7 @@ header.top{position:relative;padding-block:70px 48px;overflow:hidden;background:
 .cd{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:16px}
 .cd div{background:var(--card);border-radius:60px 60px 12px 12px;padding:16px 2px 10px;text-align:center;
   box-shadow:0 0 0 1px rgba(201,162,74,.45),0 8px 20px rgba(120,90,40,.08)}
-.cd b{display:block;font-family:var(--display);font-size:27px;font-weight:500;line-height:1;color:var(--sage)}
+.cd b{display:block;font-family:var(--body);font-size:27px;font-weight:500;line-height:1;color:var(--sage)}
 .cd span{display:block;margin-top:5px;font-size:10px;letter-spacing:.1em;color:var(--ink-soft)}
 
 /* ---------- programme ---------- */
@@ -235,8 +237,8 @@ textarea.fld{resize:vertical;min-height:76px;line-height:1.6}
 
 /* ---------- pied ---------- */
 .closing{position:relative;text-align:center;padding-block:64px 56px;overflow:hidden;background:linear-gradient(0deg,rgba(251,246,236,.5),rgba(251,246,236,.9) 60%,#fbf6ec),var(--hall) center bottom/cover no-repeat}
-.closing .n2{font-family:var(--script);font-size:46px;line-height:1.2;color:var(--sage)}
-.closing .dt{margin-top:10px;font-size:14px;letter-spacing:.3em;color:var(--ink-soft)}
+.closing .n2{font-family:var(--display);font-weight:500;font-size:40px;line-height:1.25;letter-spacing:.01em;color:var(--sage)}
+.closing .dt{margin-top:10px;font-size:14px;font-weight:600;letter-spacing:.3em;color:var(--ink)}
 nav.bar{position:fixed;left:0;right:0;bottom:0;z-index:12;display:flex;justify-content:space-around;align-items:center;
   background:rgba(253,249,240,.95);backdrop-filter:blur(10px);border-top:1px solid rgba(201,162,74,.4);
   padding:8px max(10px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}
@@ -334,7 +336,7 @@ nav.bar a:hover,nav.bar button:hover{color:var(--sage)}
   <!-- noms + phrase -->
   <section class="band center" style="padding-block:40px 36px">
     <h1 class="names"><span data-c="bride">Amira</span> <span class="amp">&amp;</span> <span data-c="groom">Youssef</span></h1>
-    <p class="families" data-c="families">Famille Ben Salah &nbsp;•&nbsp; Famille Trabelsi</p>
+    <p class="families"><span data-c="familyBride">Famille Ben Salah</span><span class="fsep"> &nbsp;•&nbsp; </span><span data-c="familyGroom">Famille Trabelsi</span></p>
     <div class="card" style="margin-top:52px;padding-top:40px">
       <img class="garland top" src="" data-img="img1" alt="" aria-hidden="true">
       <p class="quote" data-c="message">Avec tout notre amour et notre joie, nos deux familles ont l'honneur de vous convier à notre mariage.</p>
@@ -472,7 +474,7 @@ nav.bar a:hover,nav.bar button:hover{color:var(--sage)}
     <img class="corner br" src="" data-img="img0" alt="" aria-hidden="true">
     <img class="garland" src="" data-img="img1" alt="" aria-hidden="true" style="margin-bottom:10px">
     <p class="n2"><span data-c="bride">Amira</span> <span class="amp" style="font-family:var(--display);font-style:italic;font-size:.62em;color:var(--gold)">&amp;</span> <span data-c="groom">Youssef</span></p>
-    <p class="families" data-c="families">Famille Ben Salah &nbsp;•&nbsp; Famille Trabelsi</p>
+    <p class="families"><span data-c="familyBride">Famille Ben Salah</span><span class="fsep"> &nbsp;•&nbsp; </span><span data-c="familyGroom">Famille Trabelsi</span></p>
     <p class="dt num" data-c="dateShort">16 / 07 / 2027</p>
     <svg width="18" height="18" viewBox="0 0 24 24" fill="#c9a24a" aria-hidden="true" style="margin-top:10px"><path d="M12 21s-7-4.6-7-9.6A4.4 4.4 0 0 1 12 8a4.4 4.4 0 0 1 7 3.4c0 5-7 9.6-7 9.6Z"/></svg>
   </footer>
@@ -488,7 +490,8 @@ const CONFIG = {
   date: "2027-07-16T19:00:00",
   venue: "Salle Le Pacha",
   address: "Gammarth, Tunis",
-  families: "Famille Ben Salah  •  Famille Trabelsi",
+  familyBride: "Famille Ben Salah",
+  familyGroom: "Famille Trabelsi",
   invitText: "Avec tout notre amour et notre joie, nos deux familles ont l'honneur de vous convier à notre mariage.",
   prog1Title: "Accueil des invités",
   prog1Time: "18:30",
@@ -506,13 +509,21 @@ const CONFIG = {
   var DAYS = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
   var MONTHS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
   var p2 = function (n) { return (n < 10 ? '0' : '') + n; }, cap = function (x) { return x.charAt(0).toUpperCase() + x.slice(1); };
-  var V = { bride: C.bride || '', groom: C.groom || '', venue: C.venue || '', address: C.address || '', families: C.families || '', message: C.invitText || '',
+  var V = { bride: C.bride || '', groom: C.groom || '', venue: C.venue || '', address: C.address || '', message: C.invitText || '',
     whenLong: ok ? DAYS[d.getDay()] + ' ' + (d.getDate() === 1 ? '1er' : d.getDate()) + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear() : '',
     time: ok ? p2(d.getHours()) + ':' + p2(d.getMinutes()) : '', monthYear: ok ? cap(MONTHS[d.getMonth()]) + ' ' + d.getFullYear() : '',
     day: ok ? String(d.getDate()) : '', dow: ok ? DAYS[d.getDay()] : '', dateShort: ok ? p2(d.getDate()) + ' / ' + p2(d.getMonth() + 1) + ' / ' + d.getFullYear() : '' };
   for (var k = 1; k <= 4; k++) { V['prog' + k + 'Title'] = C['prog' + k + 'Title'] || ''; V['prog' + k + 'Time'] = C['prog' + k + 'Time'] || ''; }
   [].slice.call(document.querySelectorAll('[data-c]')).forEach(function (e) { var v = V[e.getAttribute('data-c')]; if (v != null) e.textContent = v; });
-  [].slice.call(document.querySelectorAll('.families')).forEach(function (e) { e.hidden = !C.families; });
+  // familles : un champ par famille (les anciens liens gardent « families », coupé au point « • »)
+  var fb = C.familyBride || '', fg = C.familyGroom || '';
+  if (C.families != null && C.families !== '') { var fp = String(C.families).split(/\s*[•·|]\s*/); fb = fp[0] || ''; fg = fp.slice(1).join(' • '); }
+  else if (C.families === '') { fb = fg = ''; }
+  [].slice.call(document.querySelectorAll('.families')).forEach(function (e) {
+    e.querySelector('[data-c="familyBride"]').textContent = fb; e.querySelector('[data-c="familyGroom"]').textContent = fg;
+    e.querySelector('[data-c="familyBride"]').hidden = !fb; e.querySelector('[data-c="familyGroom"]').hidden = !fg;
+    e.querySelector('.fsep').hidden = !(fb && fg); e.hidden = !(fb || fg);
+  });
   // programme : de 1 à 4 moments ; la section disparaît s'il n'y en a aucun
   var shown = 0;
   [].slice.call(document.querySelectorAll('[data-prog-item]')).forEach(function (it, i) { if (C['prog' + (i + 1) + 'Title']) shown++; else it.hidden = true; });
