@@ -512,7 +512,7 @@ const CONFIG = {
   window.__FL=FL;
   var box=q("#petals");
   var sizes=[[24,44],[20,36],[26,46],[18,30]];
-  for(var i=0;i<34;i++){
+  for(var i=0;i<14;i++){
     var kk=i%FL.length, e=document.createElement("span");
     e.className="pt";
     var sz=sizes[kk], w=sz[0]+Math.random()*(sz[1]-sz[0]);
@@ -568,7 +568,7 @@ const CONFIG = {
   function burst(){
     var spk=q("#spk"); if(!spk||!spk.animate) return;
     var W=gate.clientWidth,H=gate.clientHeight,cols=["#f7a8c4","#ef86ad","#fbc9da","#e8739b","#fde3ec"];
-    for(var i=0;i<46;i++){
+    for(var i=0;i<22;i++){
       var e=document.createElement("i"),w=10+Math.random()*16;
       w=w*1.7;e.style.width=w+"px";e.style.height=w+"px";e.style.borderRadius="0";e.style.background="url("+window.__FL[i%window.__FL.length]+") center/contain no-repeat";spk.appendChild(e);
       var a=Math.random()*Math.PI*2,d=(.25+Math.random()*.75)*Math.max(W,H)*.7,dx=Math.cos(a)*d,dy=Math.sin(a)*d*1.1+H*.12*Math.random();
