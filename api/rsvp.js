@@ -6,6 +6,8 @@
 // L'adresse du client n'est jamais envoyée au navigateur.
 
 const MAX_PER_IP_10_MIN = 8;
+// Adresse de réception choisie par les mariés pour une invitation précise (clé du lien → e-mail), à la place de celle de la commande.
+const RSVP_TO = { 'rania-hamza-ej2zzw': 'hamzabibani@yahoo.com' };
 const MAX_PER_INVITATION = 500;
 const recent = new Map();
 
@@ -125,7 +127,7 @@ module.exports = async function handler(req, res) {
     try {
       const brevo = (process.env.BREVO_API_KEY || '').trim();
       const [order] = inv.order_id ? await rest(base, key, 'orders?select=customer_email,customer_name&id=eq.' + encodeURIComponent(inv.order_id) + '&limit=1') : [];
-      const to = order && order.customer_email;
+      const to = RSVP_TO[slug] || (order && order.customer_email);
       if (brevo && to && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) {
         const rows = await rest(base, key, 'rsvps?select=guest_name,attending,message,created_at&invitation_slug=eq.' + encodeURIComponent(slug) + '&order=created_at.asc&limit=' + MAX_PER_INVITATION);
         const latest = rows[rows.length - 1] || { guest_name: name, attending: body.attending, message, created_at: new Date().toISOString() };

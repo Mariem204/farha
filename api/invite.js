@@ -38,6 +38,16 @@ function description(d) {
   return 'Vous êtes invités ✦ ' + (parts.length ? parts.join(' · ') : 'Ouvrez l’invitation');
 }
 
+// Corrections ponctuelles demandées pour une invitation déjà envoyée (même lien) : appliquées aux données du lien.
+const FIXES = {
+  // Hamza & Rania : 20:00 au lieu de 08:00, pas de programme
+  'mariage-hamza-et-rania': o => {
+    o.d.time = '20:00';
+    o.d.extra = Object.assign({}, o.d.extra);
+    for (let k = 1; k <= 5; k++) { o.d.extra['prog' + k + 'Title'] = ''; o.d.extra['prog' + k + 'Time'] = ''; }
+  }
+};
+
 module.exports = async function handler(req, res) {
   const s = String((req.query && req.query.s) || new URL(req.url, 'https://x').searchParams.get('s') || '');
   const host = String(req.headers.host || 'www.invitation-digitale.tn');
@@ -60,6 +70,10 @@ module.exports = async function handler(req, res) {
         if (j && /^[A-Za-z0-9_-]{10,12000}$/.test(j.i || '')) {
           code = j.i; created = /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(j.created || '') ? j.created : '';
           const o = JSON.parse(Buffer.from(code.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'));
+          if (FIXES[s] && o && o.d && typeof o.d === 'object') {
+            FIXES[s](o);
+            code = Buffer.from(JSON.stringify(o), 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+          }
           d = (o && o.d && typeof o.d === 'object') ? o.d : {};
         }
       }
