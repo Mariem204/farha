@@ -355,18 +355,20 @@ p.t{font-size:18px;font-weight:400;text-shadow:0 1px 8px rgba(255,250,240,.9)}
 @keyframes ptfall{0%{transform:translate3d(0,-5vh,0) rotate(0);opacity:0}8%{opacity:.95}90%{opacity:.9}100%{transform:translate3d(var(--dx),110vh,0) rotate(var(--rot));opacity:0}}
 @keyframes ptsway{from{transform:rotateX(0) rotateY(0) translateX(-8px)}to{transform:rotateX(55deg) rotateY(35deg) translateX(8px)}}
 @media (prefers-reduced-motion:reduce){.petals{display:none}}
-.hero{justify-content:center!important;padding-top:60px!important;padding-bottom:70px!important}
+.hero{justify-content:center!important;padding-top:19vh!important;padding-bottom:7vh!important}
+.cta.calbtn{padding:12px 24px;font-size:11.5px;letter-spacing:.2em;text-indent:.2em}
 .cdsec{text-align:center}.cdsec .calwrap{margin:30px 0 0}.cdsec .cdwrap{margin-top:0}
 .prog .h{display:inline-block;position:relative;padding:5px 12px 5px 14px;border-radius:999px;background:#efe0c8;color:#7d5a1f;font-weight:600;box-shadow:0 0 0 4px rgba(247,239,228,.75)}
 .prog .ttl{position:relative}
 .prog:before{display:none!important}
-.prog .it+.it:before{content:"";display:block;width:1px;height:46px;margin:0 auto 14px;background:linear-gradient(to bottom,rgba(178,134,60,.15),rgba(178,134,60,.6))}
-.prog .it{padding:16px 0!important}
+.prog .it+.it:before{content:"";display:block;width:1px;height:24px;margin:0 auto 10px;background:linear-gradient(to bottom,rgba(178,134,60,.15),rgba(178,134,60,.6))}
+.prog .it{padding:8px 0!important}
 .petals .pt i{background:radial-gradient(120% 120% at 30% 25%,#f6ead8 0%,#ead6b9 50%,#d6bb93 100%)!important;box-shadow:0 2px 6px rgba(140,110,70,.2)!important}
 footer .fnames{font-family:var(--scr);font-size:clamp(34px,10vw,46px);line-height:1.1;background:var(--goldtxt);-webkit-background-clip:text;background-clip:text;color:transparent;margin-top:10px}
 footer .fnames .amp{font-family:var(--ita);font-size:.46em;vertical-align:.26em;margin:0 .1em}
 footer .f1{margin-top:10px!important}
-footer.wrap{padding-top:40px;padding-bottom:80px}
+footer.wrap{padding-top:0;padding-bottom:80px}
+footer .hairline{margin-top:0}
 .parents .fams{line-height:1.3}
 .parents .fams .lbl{display:block;font-family:var(--ita);letter-spacing:.34em;text-indent:.34em;font-size:11.5px;font-weight:600;color:var(--gold-d);text-transform:uppercase;margin-bottom:8px}
 .parents .fams .fn{display:block;font-family:var(--scr);font-size:clamp(30px,9vw,40px);line-height:1.15;background:var(--goldtxt);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 2px rgba(255,255,255,.6))}
@@ -446,10 +448,7 @@ section.wrap:not(.hero)+section.wrap{padding-top:16px}
       <div class="sep">·</div>
       <div class="c"><div class="n" id="ss">00</div><div class="l">Secondes</div></div>
     </div></div>
-    <div class="calwrap rv"><a class="cta" id="btnCal" target="_blank" rel="noopener">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
-        AJOUTER AU CALENDRIER
-      </a></div>
+    <div class="calwrap rv"><a class="cta calbtn" id="btnCal" target="_blank" rel="noopener">AJOUTER AU CALENDRIER</a></div>
   </section>
 
   <section class="wrap">
