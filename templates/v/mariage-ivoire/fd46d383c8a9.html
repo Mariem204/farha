@@ -343,6 +343,14 @@ p.t{font-size:18px;font-weight:400;text-shadow:0 1px 8px rgba(255,250,240,.9)}
 .verse .ref{font-family:var(--ser);font-size:12.5px;letter-spacing:.08em;color:var(--ink-s);margin-top:2px}
 .form,#rsvpDone{width:88%;margin-left:auto;margin-right:auto}
 .form{padding:8px 18px 22px!important}
+.petals{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.petals .pt{position:absolute;top:-40px;display:block;animation:ptfall linear infinite}
+.petals .pt i{display:block;width:100%;height:100%;border-radius:150% 0 150% 0;
+  background:radial-gradient(120% 120% at 30% 25%,#fff 0%,#fffaf2 45%,#f1e4d1 100%);
+  box-shadow:0 2px 6px rgba(140,110,70,.18),inset 0 0 2px rgba(255,255,255,.9);animation:ptsway ease-in-out infinite alternate}
+@keyframes ptfall{0%{transform:translate3d(0,-5vh,0) rotate(0);opacity:0}8%{opacity:.95}90%{opacity:.9}100%{transform:translate3d(var(--dx),110vh,0) rotate(var(--rot));opacity:0}}
+@keyframes ptsway{from{transform:rotateX(0) rotateY(0) translateX(-8px)}to{transform:rotateX(55deg) rotateY(35deg) translateX(8px)}}
+@media (prefers-reduced-motion:reduce){.petals{display:none}}
 #scene .wash{position:absolute;inset:0;background:#fdf9f2;opacity:0;will-change:opacity}
 section.wrap:not(.hero){padding-top:48px;padding-bottom:48px}
 .hero.wrap{padding-left:20px;padding-right:20px}.count .c{min-width:0}.count .n{font-size:clamp(28px,9.5vw,48px)}.count .l{letter-spacing:.12em;text-indent:.12em}.count .sep{width:10px}
@@ -360,6 +368,7 @@ section.wrap:not(.hero)+section.wrap{padding-top:16px}
   <div class="wash" id="wash"></div>
 </div>
 <div class="dust" id="dust"></div>
+<div class="petals" id="petals" aria-hidden="true"></div>
 
 <!-- =============== MONOGRAMME (symbole) =============== -->
 <svg width="0" height="0" style="position:absolute">
@@ -578,6 +587,22 @@ const CONFIG = {
       h+='<i style="left:'+(Math.random()*100).toFixed(2)+'%;bottom:-10px;width:'+sz.toFixed(1)+'px;height:'+sz.toFixed(1)+'px;animation-duration:'+dur.toFixed(1)+'s;animation-delay:'+dl.toFixed(1)+'s"></i>';
     }
     box.innerHTML=h;
+  })();
+
+  /* ---- pétales blancs (discrets) ---- */
+  (function(){
+    var box=q("#petals"); if(!box) return;
+    for(var i=0;i<11;i++){
+      var e=document.createElement("span"), w=10+Math.random()*9, dur=14+Math.random()*12;
+      e.className="pt"; e.style.width=w+"px"; e.style.height=(w*1.15)+"px";
+      e.style.left=(Math.random()*96)+"%";
+      e.style.setProperty("--dx",(Math.random()*160-80)+"px");
+      e.style.setProperty("--rot",(Math.random()*540-270)+"deg");
+      e.style.animationDuration=dur+"s"; e.style.animationDelay=(-Math.random()*dur)+"s";
+      if(Math.random()<.25) e.style.filter="blur(1px)";
+      var ii=document.createElement("i"); ii.style.animationDuration=(2.4+Math.random()*2.6)+"s"; e.appendChild(ii);
+      box.appendChild(e);
+    }
   })();
 
   /* ---- apparitions ---- */
