@@ -351,6 +351,10 @@ p.t{font-size:18px;font-weight:400;text-shadow:0 1px 8px rgba(255,250,240,.9)}
 @keyframes ptfall{0%{transform:translate3d(0,-5vh,0) rotate(0);opacity:0}8%{opacity:.95}90%{opacity:.9}100%{transform:translate3d(var(--dx),110vh,0) rotate(var(--rot));opacity:0}}
 @keyframes ptsway{from{transform:rotateX(0) rotateY(0) translateX(-8px)}to{transform:rotateX(55deg) rotateY(35deg) translateX(8px)}}
 @media (prefers-reduced-motion:reduce){.petals{display:none}}
+.hero{justify-content:center!important;padding-top:60px!important;padding-bottom:70px!important}
+.cdsec{text-align:center}.cdsec .calwrap{margin:0 0 28px}.cdsec .cdwrap{margin-top:0}
+.prog .h{display:inline-block;position:relative;padding:5px 12px 5px 14px;border-radius:999px;background:#efe0c8;color:#7d5a1f;font-weight:600;box-shadow:0 0 0 4px rgba(247,239,228,.75)}
+.prog .ttl{position:relative}
 #scene .wash{position:absolute;inset:0;background:#fdf9f2;opacity:0;will-change:opacity}
 section.wrap:not(.hero){padding-top:48px;padding-bottom:48px}
 .hero.wrap{padding-left:20px;padding-right:20px}.count .c{min-width:0}.count .n{font-size:clamp(28px,9.5vw,48px)}.count .l{letter-spacing:.12em;text-indent:.12em}.count .sep{width:10px}
@@ -411,8 +415,14 @@ section.wrap:not(.hero)+section.wrap{padding-top:16px}
     <div class="hairline rv d3"><i></i></div>
     <div class="dateline rv d3" data-datedots></div>
     <div class="sub rv d4" data-hour style="margin-top:14px"></div>
-    <div class="calwrap rv d4"><a class="cta ghost" id="btnCal" target="_blank" rel="noopener">Ajouter au calendrier</a></div>
-    <div class="cdwrap rv d4"><div class="count " id="count">
+    <svg class="scrolldown" width="20" height="34" viewBox="0 0 20 34" fill="none" stroke="currentColor" stroke-width="1.2">
+      <path d="M4 20l6 7 6-7" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </section>
+
+  <section class="wrap cdsec">
+    <div class="calwrap rv"><a class="cta ghost" id="btnCal" target="_blank" rel="noopener">Ajouter au calendrier</a></div>
+    <div class="cdwrap rv"><div class="count " id="count">
       <div class="c"><div class="n" id="dd">00</div><div class="l">Jours</div></div>
       <div class="sep">·</div>
       <div class="c"><div class="n" id="hh">00</div><div class="l">Heures</div></div>
@@ -421,9 +431,6 @@ section.wrap:not(.hero)+section.wrap{padding-top:16px}
       <div class="sep">·</div>
       <div class="c"><div class="n" id="ss">00</div><div class="l">Secondes</div></div>
     </div></div>
-    <svg class="scrolldown" width="20" height="34" viewBox="0 0 20 34" fill="none" stroke="currentColor" stroke-width="1.2">
-      <path d="M4 20l6 7 6-7" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
   </section>
 
   <section class="wrap">
@@ -614,7 +621,7 @@ const CONFIG = {
   /* ---- voile blanc au scroll : le décor pâlit derrière le texte ---- */
   (function(){
     var w=q("#wash"), on=false;
-    function upd(){ on=false; var h=window.innerHeight||700, y=window.scrollY||0; w.style.opacity=Math.min(.3,Math.max(0,(y-h*.15)/(h*.7))*.3).toFixed(3); }
+    function upd(){ on=false; var h=window.innerHeight||700, y=window.scrollY||0; w.style.opacity=Math.min(.6,Math.max(0,(y-h*.15)/(h*.7))*.6).toFixed(3); }
     addEventListener("scroll",function(){ if(!on){ on=true; requestAnimationFrame(upd); } },{passive:true});
     addEventListener("resize",upd); upd();
   })();
