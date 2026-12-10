@@ -330,6 +330,12 @@ p.t{font-size:18px;font-weight:400;text-shadow:0 1px 8px rgba(255,250,240,.9)}
 .env3.open .sealglow{animation:none;opacity:0}
 .env.env3.fly{transform:scale(3.4);opacity:0}
 .btn-open{bottom:max(4vh,24px);padding:15px 40px}
+.calwrap{margin-top:22px}
+.count{justify-content:center}.count .c{flex:0 0 auto;width:68px}.count .sep{width:10px}
+[data-hour]{color:var(--gold-d)!important;font-weight:600!important;font-size:15px!important;letter-spacing:.3em!important;text-indent:.3em!important}
+.parents,.card-glass{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;box-shadow:none!important}
+.parents{padding:0 4px!important}.card-glass{padding:0!important}
+.venue .map{width:84%;margin-left:auto;margin-right:auto}.map iframe{height:160px}
 #scene .wash{position:absolute;inset:0;background:#fdf9f2;opacity:0;will-change:opacity}
 section.wrap:not(.hero){padding-top:48px;padding-bottom:48px}
 .hero.wrap{padding-left:20px;padding-right:20px}.count .c{min-width:0}.count .n{font-size:clamp(28px,9.5vw,48px)}.count .l{letter-spacing:.12em;text-indent:.12em}.count .sep{width:10px}
@@ -356,14 +362,8 @@ section.wrap:not(.hero)+section.wrap{padding-top:16px}
       <stop offset=".7" stop-color="#8a6526"/><stop offset="1" stop-color="#e0c386"/>
     </linearGradient>
     <symbol id="monogram" viewBox="0 0 100 130">
-      <path d="M50 2C66 30 92 48 92 78a42 42 0 0 1-84 0C8 48 34 30 50 2Z"
-            fill="url(#gg)" stroke="#8a6526" stroke-width="1.2"/>
-      <path d="M50 12C63 36 84 52 84 77a34 34 0 0 1-68 0c0-25 21-41 34-65Z"
-            fill="none" stroke="rgba(255,245,220,.55)" stroke-width="1.1"/>
-      <path d="M50 20C58 36 72 46 72 62" fill="none" stroke="rgba(255,245,220,.35)" stroke-width=".8"/>
-      <path d="M50 20C42 36 28 46 28 62" fill="none" stroke="rgba(255,245,220,.35)" stroke-width=".8"/>
-      <text x="50" y="90" text-anchor="middle" font-family="Pinyon Script, cursive" font-size="46"
-            fill="#fdf5e4" opacity=".97" style="filter:drop-shadow(0 1px 1px rgba(90,60,15,.6))">TB</text>
+      <text x="50" y="88" text-anchor="middle" font-family="Pinyon Script, cursive" font-size="64"
+            fill="url(#gg)" style="filter:drop-shadow(0 1px 1px rgba(255,255,255,.8)) drop-shadow(0 2px 4px rgba(120,90,40,.25))">TB</text>
     </symbol>
   </defs>
 </svg>
@@ -391,6 +391,7 @@ section.wrap:not(.hero)+section.wrap{padding-top:16px}
     <div class="hairline rv d3"><i></i></div>
     <div class="dateline rv d3" data-datedots></div>
     <div class="sub rv d4" data-hour style="margin-top:14px"></div>
+    <div class="calwrap rv d4"><a class="cta ghost" id="btnCal" target="_blank" rel="noopener">Ajouter au calendrier</a></div>
     <div class="cdwrap rv d4"><div class="count " id="count">
       <div class="c"><div class="n" id="dd">00</div><div class="l">Jours</div></div>
       <div class="sep">·</div>
@@ -435,7 +436,6 @@ section.wrap:not(.hero)+section.wrap{padding-top:16px}
           <path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
         ITINÉRAIRE
       </a>
-      <a class="cta ghost" id="btnCal" target="_blank" rel="noopener">Ajouter au calendrier</a>
     </div>
   </section>
 
@@ -572,7 +572,7 @@ const CONFIG = {
   /* ---- voile blanc au scroll : le décor pâlit derrière le texte ---- */
   (function(){
     var w=q("#wash"), on=false;
-    function upd(){ on=false; var h=window.innerHeight||700, y=window.scrollY||0; w.style.opacity=Math.min(.82,Math.max(0,(y-h*.15)/(h*.7))*.82).toFixed(3); }
+    function upd(){ on=false; var h=window.innerHeight||700, y=window.scrollY||0; w.style.opacity=Math.min(.5,Math.max(0,(y-h*.15)/(h*.7))*.5).toFixed(3); }
     addEventListener("scroll",function(){ if(!on){ on=true; requestAnimationFrame(upd); } },{passive:true});
     addEventListener("resize",upd); upd();
   })();
