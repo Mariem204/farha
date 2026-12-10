@@ -337,8 +337,8 @@ p.t{font-size:18px;font-weight:400;text-shadow:0 1px 8px rgba(255,250,240,.9)}
 .parents{padding:0 4px!important}.card-glass{padding:0!important}
 .venue .map{width:84%;margin-left:auto;margin-right:auto}.map iframe{height:160px}
 /* cœurs à la place des losanges */
-.hairline i{width:13px!important;height:12px!important;border:0!important;transform:none!important;box-shadow:none!important;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'><path d='M12 20.5S2 14.2 2 7.6A5 5 0 0 1 12 5a5 5 0 0 1 10 2.6C22 14.2 12 20.5 12 20.5Z' fill='%23fbf4ea' stroke='%23b2863c' stroke-width='1.6'/></svg>") center/contain no-repeat!important}
-.prog .dot{width:15px!important;height:14px!important;border:0!important;transform:none!important;box-shadow:none!important;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'><path d='M12 20.5S2 14.2 2 7.6A5 5 0 0 1 12 5a5 5 0 0 1 10 2.6C22 14.2 12 20.5 12 20.5Z' fill='%23fbf4ea' stroke='%23b2863c' stroke-width='1.6'/></svg>") center/contain no-repeat!important}
+.hairline i{width:13px!important;height:12px!important;border:0!important;transform:none!important;box-shadow:none!important;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'><path d='M12 20.5S2 14.2 2 7.6A5 5 0 0 1 12 5a5 5 0 0 1 10 2.6C22 14.2 12 20.5 12 20.5Z' fill='%23b2863c' stroke='%23b2863c' stroke-width='1.2'/></svg>") center/contain no-repeat!important}
+.prog .dot{width:15px!important;height:14px!important;border:0!important;transform:none!important;box-shadow:none!important;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'><path d='M12 20.5S2 14.2 2 7.6A5 5 0 0 1 12 5a5 5 0 0 1 10 2.6C22 14.2 12 20.5 12 20.5Z' fill='%23b2863c' stroke='%23b2863c' stroke-width='1.2'/></svg>") center/contain no-repeat!important}
 .parents .fams{flex:1;font-family:var(--ser);font-size:18px;letter-spacing:.02em;color:var(--ink)}
 .verse{text-align:center;margin-bottom:6px}
 .verse p{margin:0}
@@ -373,6 +373,7 @@ footer .hairline{margin-top:0}
 .parents .fams .lbl{display:block;font-family:var(--ita);letter-spacing:.34em;text-indent:.34em;font-size:11.5px;font-weight:600;color:var(--gold-d);text-transform:uppercase;margin-bottom:8px}
 .parents .fams .fn{display:block;font-family:var(--scr);font-size:clamp(30px,9vw,40px);line-height:1.15;background:var(--goldtxt);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 2px rgba(255,255,255,.6))}
 .parents .fams .fn .amp{font-family:var(--ita);font-size:.5em;vertical-align:.22em;margin:0 .12em}
+.hairline.sepx{margin:0 0 30px}
 #scene .wash{position:absolute;inset:0;background:#fdf9f2;opacity:0;will-change:opacity}
 section.wrap:not(.hero){padding-top:48px;padding-bottom:48px}
 .hero.wrap{padding-left:20px;padding-right:20px}.count .c{min-width:0}.count .n{font-size:clamp(28px,9.5vw,48px)}.count .l{letter-spacing:.12em;text-indent:.12em}.count .sep{width:10px}
@@ -471,6 +472,7 @@ section.wrap:not(.hero)+section.wrap{padding-top:16px}
   </section>
 
   <section class="wrap venue">
+    <div class="hairline sepx rv"><i></i></div>
     <span class="k rv">Le lieu</span>
     <div class="vn rv d1" data-venue></div>
     <div class="sub rv d1" data-address style="letter-spacing:.2em;text-indent:.2em"></div>
@@ -485,6 +487,7 @@ section.wrap:not(.hero)+section.wrap{padding-top:16px}
   </section>
 
   <section class="wrap">
+    <div class="hairline sepx rv"><i></i></div>
     <span class="k rv">Réponse souhaitée</span>
     <p class="t rv d1" data-rsvpnote></p>
     <form class="form rv d2" id="rsvpForm" novalidate>
@@ -535,10 +538,8 @@ const CONFIG = {
   prog1Time: "20:00",
   prog2Title: "Entrée des mariés",
   prog2Time: "21:00",
-  prog3Title: "Dîner",
+  prog3Title: "Dîner et soirée dansante",
   prog3Time: "22:00",
-  prog4Title: "Gâteau et soirée dansante",
-  prog4Time: "23:30",
   mapQuery: "",
   mapLink: ""
 };
@@ -594,7 +595,7 @@ const CONFIG = {
 
   /* ---- programme : 1 à 4 moments, la section disparaît s'il n'y en a aucun ---- */
   var prog=q("#prog"), n=0;
-  for(var k=1;k<=5;k++){
+  for(var k=1;k<=3;k++){
     var t=C["prog"+k+"Title"], hr=C["prog"+k+"Time"]||""; if(!t) continue;
     var el=document.createElement("div"); el.className="it rv d"+(n%4+1);
     el.innerHTML='<div class="dot"></div><div class="h"></div><div class="ttl"></div>';
