@@ -311,7 +311,7 @@ nav.bar a:hover,nav.bar button:hover{color:var(--sage)}
     <img class="corner tr" src="" data-img="img0" alt="" aria-hidden="true">
     <p class="kicker">Mariage</p>
     <div class="rule" style="margin-top:12px"><i></i><b></b><i></i></div>
-    <p class="when"><span data-c="whenLong">Samedi 16 juillet 2027</span>
+    <p class="when"><span data-c="whenLong">Vendredi 16 juillet</span>
       <span class="hour num" data-c="time">19:00</span>
     </p>
 
@@ -511,7 +511,7 @@ const CONFIG = {
   var MONTHS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
   var p2 = function (n) { return (n < 10 ? '0' : '') + n; }, cap = function (x) { return x.charAt(0).toUpperCase() + x.slice(1); };
   var V = { bride: C.bride || '', groom: C.groom || '', venue: C.venue || '', address: C.address || '', message: C.invitText || '',
-    whenLong: ok ? DAYS[d.getDay()] + ' ' + (d.getDate() === 1 ? '1er' : d.getDate()) + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear() : '',
+    whenLong: ok ? DAYS[d.getDay()] + ' ' + (d.getDate() === 1 ? '1er' : d.getDate()) + ' ' + MONTHS[d.getMonth()] : '',
     time: ok ? p2(d.getHours()) + ':' + p2(d.getMinutes()) : '', monthYear: ok ? cap(MONTHS[d.getMonth()]) + ' ' + d.getFullYear() : '', dayMonthYear: ok ? d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear() : '',
     day: ok ? String(d.getDate()) : '', dow: ok ? DAYS[d.getDay()] : '', dateShort: ok ? p2(d.getDate()) + ' / ' + p2(d.getMonth() + 1) + ' / ' + d.getFullYear() : '' };
   for (var k = 1; k <= 4; k++) { V['prog' + k + 'Title'] = C['prog' + k + 'Title'] || ''; V['prog' + k + 'Time'] = C['prog' + k + 'Time'] || ''; }
