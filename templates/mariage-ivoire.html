@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Italiana&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Italiana&display=swap" rel="stylesheet">
 <style>
 :root{
   --ivory:#f7efe4; --cream:#efe1cf; --sand:#e4d2ba;
@@ -336,6 +336,13 @@ p.t{font-size:18px;font-weight:400;text-shadow:0 1px 8px rgba(255,250,240,.9)}
 .parents,.card-glass{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;box-shadow:none!important}
 .parents{padding:0 4px!important}.card-glass{padding:0!important}
 .venue .map{width:84%;margin-left:auto;margin-right:auto}.map iframe{height:160px}
+.verse{text-align:center;margin-bottom:6px}
+.verse p{margin:0}
+.verse .ar{font-family:"Amiri",serif;font-weight:700;font-size:clamp(30px,9vw,38px);line-height:1.5;background:var(--goldtxt);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 1px rgba(255,255,255,.7))}
+.verse .tr{font-family:var(--ser);font-style:italic;font-size:16px;color:var(--ink);margin-top:2px}
+.verse .ref{font-family:var(--ser);font-size:12.5px;letter-spacing:.08em;color:var(--ink-s);margin-top:2px}
+.form,#rsvpDone{width:88%;margin-left:auto;margin-right:auto}
+.form{padding:8px 18px 22px!important}
 #scene .wash{position:absolute;inset:0;background:#fdf9f2;opacity:0;will-change:opacity}
 section.wrap:not(.hero){padding-top:48px;padding-bottom:48px}
 .hero.wrap{padding-left:20px;padding-right:20px}.count .c{min-width:0}.count .n{font-size:clamp(28px,9.5vw,48px)}.count .l{letter-spacing:.12em;text-indent:.12em}.count .sep{width:10px}
@@ -385,7 +392,11 @@ section.wrap:not(.hero)+section.wrap{padding-top:16px}
 <main id="page">
 
   <section class="hero wrap">
-    <div class="rv"><svg class="mono" viewBox="0 0 100 130"><use href="#monogram"/></svg></div>
+    <div class="verse rv" data-verse-box>
+      <p class="ar" data-verse-ar dir="rtl" lang="ar"></p>
+      <p class="tr" data-verse></p>
+      <p class="ref" data-verse-ref></p>
+    </div>
     <div class="sub rv d1" data-sig>Nous nous marions</div>
     <h1 class="names rv d2" data-names style="margin:16px 0 0"></h1>
     <div class="hairline rv d3"><i></i></div>
@@ -461,7 +472,7 @@ section.wrap:not(.hero)+section.wrap{padding-top:16px}
   </section>
 
   <footer class="wrap">
-    <svg class="mono rv" viewBox="0 0 100 130" style="width:58px"><use href="#monogram"/></svg>
+    <div class="hairline rv"><i></i></div>
     <div class="f1 rv d1"><span data-namesplain></span> — <span data-datefull></span></div>
   </footer>
 </main>
@@ -481,6 +492,9 @@ const CONFIG = {
   invitText: "Ont la joie de vous faire part du mariage de leurs enfants et vous prient de bien vouloir assister à la cérémonie, ainsi qu'à la réception qui suivra.",
   footer: "Votre présence sera notre plus beau cadeau.",
   rsvpBy: "",
+  verseAr: "وَخَلَقْنَاكُمْ أَزْوَاجًا",
+  verse: "And We created you in pairs.",
+  verseRef: "(Surah An-Naba 78:8)",
   prog1Title: "Accueil des invités",
   prog1Time: "20:00",
   prog2Title: "Entrée des mariés",
@@ -526,6 +540,9 @@ const CONFIG = {
   var fb=C.familyBride||"", fg=C.familyGroom||"";
   txt("data-p1",fb); txt("data-p2",fg);
   q("[data-p1]").hidden=!fb; q("[data-p2]").hidden=!fg; q("[data-fam] .vr").hidden=!(fb&&fg); q("[data-fam]").hidden=!(fb||fg);
+  txt("data-verse-ar",C.verseAr||""); txt("data-verse",C.verse||""); txt("data-verse-ref",C.verseRef||"");
+  q("[data-verse-ar]").hidden=!C.verseAr; q("[data-verse]").hidden=!C.verse; q("[data-verse-ref]").hidden=!C.verseRef;
+  q("[data-verse-box]").hidden=!(C.verseAr||C.verse||C.verseRef);
   var ini=(b1.charAt(0)+b2.charAt(0)).toUpperCase();
   all("#monogram text").forEach(function(t){ t.textContent=ini; });
 
@@ -572,7 +589,7 @@ const CONFIG = {
   /* ---- voile blanc au scroll : le décor pâlit derrière le texte ---- */
   (function(){
     var w=q("#wash"), on=false;
-    function upd(){ on=false; var h=window.innerHeight||700, y=window.scrollY||0; w.style.opacity=Math.min(.5,Math.max(0,(y-h*.15)/(h*.7))*.5).toFixed(3); }
+    function upd(){ on=false; var h=window.innerHeight||700, y=window.scrollY||0; w.style.opacity=Math.min(.3,Math.max(0,(y-h*.15)/(h*.7))*.3).toFixed(3); }
     addEventListener("scroll",function(){ if(!on){ on=true; requestAnimationFrame(upd); } },{passive:true});
     addEventListener("resize",upd); upd();
   })();
