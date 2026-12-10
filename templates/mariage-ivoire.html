@@ -336,6 +336,10 @@ p.t{font-size:18px;font-weight:400;text-shadow:0 1px 8px rgba(255,250,240,.9)}
 .parents,.card-glass{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;box-shadow:none!important}
 .parents{padding:0 4px!important}.card-glass{padding:0!important}
 .venue .map{width:84%;margin-left:auto;margin-right:auto}.map iframe{height:160px}
+/* cœurs à la place des losanges */
+.hairline i{width:13px!important;height:12px!important;border:0!important;transform:none!important;box-shadow:none!important;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'><path d='M12 20.5S2 14.2 2 7.6A5 5 0 0 1 12 5a5 5 0 0 1 10 2.6C22 14.2 12 20.5 12 20.5Z' fill='%23fbf4ea' stroke='%23b2863c' stroke-width='1.6'/></svg>") center/contain no-repeat!important}
+.prog .dot{width:15px!important;height:14px!important;border:0!important;transform:none!important;box-shadow:none!important;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'><path d='M12 20.5S2 14.2 2 7.6A5 5 0 0 1 12 5a5 5 0 0 1 10 2.6C22 14.2 12 20.5 12 20.5Z' fill='%23fbf4ea' stroke='%23b2863c' stroke-width='1.6'/></svg>") center/contain no-repeat!important}
+.parents .fams{flex:1;font-family:var(--ser);font-size:18px;letter-spacing:.02em;color:var(--ink)}
 .verse{text-align:center;margin-bottom:6px}
 .verse p{margin:0}
 .verse .ar{font-family:"Amiri",serif;font-weight:700;font-size:clamp(30px,9vw,38px);line-height:1.5;background:var(--goldtxt);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 1px rgba(255,255,255,.7))}
@@ -352,7 +356,7 @@ p.t{font-size:18px;font-weight:400;text-shadow:0 1px 8px rgba(255,250,240,.9)}
 @keyframes ptsway{from{transform:rotateX(0) rotateY(0) translateX(-8px)}to{transform:rotateX(55deg) rotateY(35deg) translateX(8px)}}
 @media (prefers-reduced-motion:reduce){.petals{display:none}}
 .hero{justify-content:center!important;padding-top:60px!important;padding-bottom:70px!important}
-.cdsec{text-align:center}.cdsec .calwrap{margin:0 0 28px}.cdsec .cdwrap{margin-top:0}
+.cdsec{text-align:center}.cdsec .calwrap{margin:30px 0 0}.cdsec .cdwrap{margin-top:0}
 .prog .h{display:inline-block;position:relative;padding:5px 12px 5px 14px;border-radius:999px;background:#efe0c8;color:#7d5a1f;font-weight:600;box-shadow:0 0 0 4px rgba(247,239,228,.75)}
 .prog .ttl{position:relative}
 #scene .wash{position:absolute;inset:0;background:#fdf9f2;opacity:0;will-change:opacity}
@@ -421,7 +425,6 @@ section.wrap:not(.hero)+section.wrap{padding-top:16px}
   </section>
 
   <section class="wrap cdsec">
-    <div class="calwrap rv"><a class="cta ghost" id="btnCal" target="_blank" rel="noopener">Ajouter au calendrier</a></div>
     <div class="cdwrap rv"><div class="count " id="count">
       <div class="c"><div class="n" id="dd">00</div><div class="l">Jours</div></div>
       <div class="sep">·</div>
@@ -431,6 +434,7 @@ section.wrap:not(.hero)+section.wrap{padding-top:16px}
       <div class="sep">·</div>
       <div class="c"><div class="n" id="ss">00</div><div class="l">Secondes</div></div>
     </div></div>
+    <div class="calwrap rv"><a class="cta ghost" id="btnCal" target="_blank" rel="noopener">Ajouter au calendrier</a></div>
   </section>
 
   <section class="wrap">
@@ -503,8 +507,8 @@ const CONFIG = {
   venue: "Salle Le Pacha",
   address: "Gammarth, Tunis",
   tagline: "Nous nous marions",
-  familyBride: "Famille Ben Salah",
-  familyGroom: "Famille Trabelsi",
+  familyBride: "Ben Salah",
+  familyGroom: "Trabelsi",
   invitText: "Ont la joie de vous faire part du mariage de leurs enfants et vous prient de bien vouloir assister à la cérémonie, ainsi qu'à la réception qui suivra.",
   footer: "Votre présence sera notre plus beau cadeau.",
   rsvpBy: "",
@@ -554,8 +558,12 @@ const CONFIG = {
   var ad=q("[data-address]"); if(C.address) ad.textContent=C.address; else ad.hidden=true;
   txt("data-rsvpnote",C.rsvpBy?"Merci de nous confirmer votre présence avant le "+C.rsvpBy+".":"Merci de nous confirmer votre présence.");
   var fb=C.familyBride||"", fg=C.familyGroom||"";
-  txt("data-p1",fb); txt("data-p2",fg);
-  q("[data-p1]").hidden=!fb; q("[data-p2]").hidden=!fg; q("[data-fam] .vr").hidden=!(fb&&fg); q("[data-fam]").hidden=!(fb||fg);
+  /* « Les familles X et Y » (le mot « famille » saisi par le client est retiré) */
+  var nf=function(x){return String(x).replace(/^\s*(la\s+)?famille\s+/i,"").trim();};
+  fb=nf(fb); fg=nf(fg);
+  var p1=q("[data-p1]"); p1.className="fams";
+  p1.textContent=fb&&fg?"Les familles "+fb+" et "+fg:(fb||fg?"La famille "+(fb||fg):"");
+  q("[data-p2]").hidden=true; q("[data-fam] .vr").hidden=true; q("[data-fam]").hidden=!(fb||fg);
   txt("data-verse-ar",C.verseAr||""); txt("data-verse",C.verse||""); txt("data-verse-ref",C.verseRef||"");
   q("[data-verse-ar]").hidden=!C.verseAr; q("[data-verse]").hidden=!C.verse; q("[data-verse-ref]").hidden=!C.verseRef;
   q("[data-verse-box]").hidden=!(C.verseAr||C.verse||C.verseRef);
@@ -621,7 +629,7 @@ const CONFIG = {
   /* ---- voile blanc au scroll : le décor pâlit derrière le texte ---- */
   (function(){
     var w=q("#wash"), on=false;
-    function upd(){ on=false; var h=window.innerHeight||700, y=window.scrollY||0; w.style.opacity=Math.min(.6,Math.max(0,(y-h*.15)/(h*.7))*.6).toFixed(3); }
+    function upd(){ on=false; var h=window.innerHeight||700, y=window.scrollY||0; w.style.opacity=Math.min(.8,Math.max(0,(y-h*.15)/(h*.7))*.8).toFixed(3); }
     addEventListener("scroll",function(){ if(!on){ on=true; requestAnimationFrame(upd); } },{passive:true});
     addEventListener("resize",upd); upd();
   })();
