@@ -3799,6 +3799,7 @@ body:has(#farhaConsent) .farha-dock{display:none}
 .pay-logo img{max-height:64px;max-width:130px;width:auto;height:auto;object-fit:contain}
 /* langue */
 .lang-sw{display:inline-flex;align-items:center;gap:0;margin-left:6px;padding:3px;border-radius:999px;background:#f6ece2;border:0;cursor:pointer}
+@media(min-width:681px){.farha-header{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center}.farha-header .farha-logo{justify-self:start}.farha-header .farha-nav{justify-self:center}.farha-header .ls-nav{justify-self:end;margin-left:0}}
 .ls-hero-wrap{display:none;justify-content:center;margin:-30px 0 26px}
 @media(max-width:680px){.ls-nav{display:none!important}.ls-hero-wrap{display:flex}}
 .lang-sw span{padding:6px 11px;border-radius:999px;font:600 11.5px 'DM Sans',sans-serif;color:#84685f;line-height:1}
@@ -3901,7 +3902,7 @@ html.lang-tn .ul-list,html.lang-tn .pkg ul,html.lang-tn .faq-items{text-align:ri
   function sw(where,cls){if(!where)return;var b=document.createElement('button');b.type='button';b.className='lang-sw '+cls;b.setAttribute('aria-label','Langue du site : Français ou تونسي');
     b.innerHTML='<span data-l="fr" lang="fr">FR</span><span data-l="tn" lang="ar">تونسي</span>';
     b.onclick=function(){var nl=lang()==='tn'?'fr':'tn';try{localStorage.setItem('farhaLang',nl)}catch(e){}apply()};where.appendChild(b);return b}
-  sw(document.querySelector('.farha-nav'),'ls-nav');
+  sw(document.querySelector('.farha-header'),'ls-nav');
   var hc=document.querySelector('#home .hero-copy');if(hc){var w=document.createElement('div');w.className='ls-hero-wrap';hc.insertBefore(w,hc.firstChild);sw(w,'ls-hero')}
   apply();
 })();
