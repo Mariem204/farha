@@ -3807,6 +3807,8 @@ body:has(#farhaConsent) .farha-dock{display:none}
 html.lang-tn [data-tn]{font-family:'Tajawal','DM Sans',sans-serif!important;letter-spacing:0!important;text-transform:none!important}
 html.lang-tn h1[data-tn],html.lang-tn h2[data-tn],html.lang-tn h3[data-tn],html.lang-tn .landing-heading[data-tn],html.lang-tn .catalog-title[data-tn],html.lang-tn summary[data-tn],html.lang-tn .pay-life strong[data-tn]{font-family:'Amiri',serif!important}
 html.lang-tn .hero-copy h1{line-height:1.35}
+html.lang-tn .steps-grid,html.lang-tn .pkg-grid,html.lang-tn .farha-nav,html.lang-tn .trust-bar,html.lang-tn .pay-grid,html.lang-tn .farha-foot-grid,html.lang-tn #inspCats{direction:rtl}
+html.lang-tn .step-card,html.lang-tn .pkg{text-align:right}
 html.lang-tn .ul-list,html.lang-tn .pkg ul,html.lang-tn .faq-items{text-align:right}
 </style>
 <script>
@@ -3882,22 +3884,29 @@ html.lang-tn .ul-list,html.lang-tn .pkg ul,html.lang-tn .faq-items{text-align:ri
 "Comment partager mon invitation ?":"كيفاش نبعث دعوتي؟","Le partage via une URL publique personnalisée sera activé après la mise en place de l'hébergement et de la publication des commandes.":"تاخو رابط خاص بيك، تبعثو للمعازيم على الواتساب، الميسنجر ولا وين تحب.",
 "UNE INVITATION. MILLE ÉMOTIONS.":"دعوة وحدة. ألف إحساس.","Votre histoire mérite":"حكايتكم تستاهل","une belle entrée.":"دخلة مزيانة.","Un souvenir digital qui commence bien avant le jour J. Une expérience à votre image, créée en quelques instants.":"ذكرى ديجيتال تبدا قبل النهار الكبير بياسر. تجربة تشبهلكم، تتعمل في دقايق.",
 "✦ Modèles animés":"✦ موديلات متحرّكة","✦ Création sur mesure":"✦ تصميم على القياس","✦ Animations interactives":"✦ حركات تفاعلية","✦ Musique & personnalisation":"✦ موسيقى وتخصيص","✦ Conçu pour mobile":"✦ معمول للتليفون","Explorer les invitations ↗":"اكتشف الدعوات ↗",
+"← Retour":"→ رجوع","Rechercher un thème…":"لوّج على موديل…","Tous nos modèles":"الموديلات الكل","Filtrez par événement, ouvrez la démo de chaque modèle, puis personnalisez-le.":"اختار المناسبة، حلّ الديمو متاع كل موديل، ومن بعد خصّصو على كيفك.","Budget":"الميزانية","Jusqu’à 20 DT":"حتى لـ 20 د","21 à 40 DT":"من 21 لـ 40 د","Plus de 40 DT":"أكثر من 40 د","Filtres":"الفلاتر","Événement":"المناسبة","Tous":"الكل","Wteya":"وطية","Fiançailles":"خطوبة","Bridal party":"بريدال بارتي","7enna":"حنّة","Baby shower":"بيبي شاور","Diplôme":"تخرّج","Réinitialiser les filtres":"نحّي الفلاتر","Voir tous les modèles":"شوف الموديلات الكل","Best-seller":"الأكثر طلبًا","◉ CLIQUEZ ICI":"◉ اضغط هنا","Nouveau modèle (preview)":"موديل جديد",
+"← Tous les modèles":"→ الموديلات الكل","✦ Une histoire à raconter ✦":"✦ حكاية تتحكى ✦","Découvrez votre invitation comme vos invités la verront. Touchez l'écran, ouvrez l'enveloppe et faites défiler la magie.":"شوف دعوتك كيف باش يشوفوها المعازيم. المس الشاشة، حلّ الظرف وسكرولي.","Personnaliser mon invitation ↗":"خصّص دعوتي ↗","↻ Rejouer l'animation":"↻ عاود الحركة","▶ Voir l'invitation":"▶ شوف الدعوة","✧ Faites défiler l'écran du téléphone pour découvrir l'invitation ✧":"✧ سكرولي في شاشة التليفون باش تكتشف الدعوة ✧","Henna & Wteya":"حنّة ووطية","Baby shower":"بيبي شاور",
 "Contact informations":"اتصل بينا","Invitations":"الدعوات","Mariage":"عرس","Anniversaire":"عيد ميلاد","Tahara":"طهارة","Aide":"مساعدة","Nous écrire":"ابعثلنا","Follow us":"تابعنا","Politique de confidentialité":"سياسة الخصوصية","Gestion des cookies":"الكوكيز"
   };
-  var ROOTS=function(){return [document.querySelector('.farha-header'),$('home')].filter(Boolean)};
+  var RX=[[/^(\d+) thèmes · (\d+)–(\d+) affichés$/,'$1 موديل · من $2 لـ $3'],[/^(\d+) thèmes?$/,'$1 موديل'],[/^Étape (\d) \/ 3 · Aperçu$/,'المرحلة $1 / 3 · المعاينة']];
+  function tr(k){if(TN[k])return TN[k];for(var i=0;i<RX.length;i++)if(RX[i][0].test(k))return k.replace(RX[i][0],RX[i][1]);return null}
+  var ROOTS=function(){return [document.querySelector('.farha-header'),$('home'),$('inspirations'),$('detail')].filter(Boolean)};
   var SKIP='#hmTrack,#hcRows,.hc-track,#catalog,.nv-carousel,.rv-row,script,style,svg,.ul-screen,.lang-sw';
   var ORIG=[];
   function lang(){try{return localStorage.getItem('farhaLang')==='tn'?'tn':'fr'}catch(e){return 'fr'}}
   function loadFonts(){if($('farhaTnFonts'))return;var l=document.createElement('link');l.id='farhaTnFonts';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap';document.head.appendChild(l)}
   function toTn(){
     loadFonts();
-    ROOTS().forEach(function(r){var w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT),n,todo=[];while((n=w.nextNode())){if(n.parentElement.closest(SKIP))continue;var k=n.textContent.replace(/\s+/g,' ').trim();if(k&&TN[k])todo.push([n,k])}
-      todo.forEach(function(x){var n=x[0],t=n.textContent,lead=t.match(/^\s*/)[0],tail=t.match(/\s*$/)[0];ORIG.push([n,t]);n.textContent=lead+TN[x[1]]+tail;var p=n.parentElement;if(!p.hasAttribute('data-tn')){p.setAttribute('data-tn','');p.setAttribute('dir','rtl')}})});
+    ROOTS().forEach(function(r){var w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT),n,todo=[];while((n=w.nextNode())){if(n.parentElement.closest(SKIP))continue;var k=n.textContent.replace(/\s+/g,' ').trim();if(k&&!n.__tn&&tr(k))todo.push([n,k])}
+      r.querySelectorAll('[placeholder]').forEach(function(e){var k=e.getAttribute('placeholder');if(TN[k]){ORIG.push([e,k,1]);e.setAttribute('placeholder',TN[k])}});
+      todo.forEach(function(x){var n=x[0],t=n.textContent,lead=t.match(/^\s*/)[0],tail=t.match(/\s*$/)[0];ORIG.push([n,t]);n.__tn=1;n.textContent=lead+tr(x[1])+tail;var p=n.parentElement;if(!p.hasAttribute('data-tn')){p.setAttribute('data-tn','');p.setAttribute('dir','rtl')}})});
   }
-  function toFr(){ORIG.forEach(function(x){x[0].textContent=x[1]});ORIG=[];document.querySelectorAll('[data-tn]').forEach(function(e){e.removeAttribute('data-tn');e.removeAttribute('dir')})}
+  function toFr(){ORIG.forEach(function(x){if(x[2]){x[0].setAttribute('placeholder',x[1]);return}x[0].__tn=0;x[0].textContent=x[1]});ORIG=[];document.querySelectorAll('[data-tn]').forEach(function(e){e.removeAttribute('data-tn');e.removeAttribute('dir')})}
   function apply(){var l=lang();toFr();document.documentElement.classList.toggle('lang-tn',l==='tn');if(l==='tn')toTn();
     document.querySelectorAll('.lang-sw span').forEach(function(s){s.classList.toggle('on',s.getAttribute('data-l')===l)});}
   window.farhaApplyLang=apply;
+  var mo=new MutationObserver(function(){if(lang()!=='tn'||mo.busy)return;mo.busy=1;requestAnimationFrame(function(){toTn();mo.busy=0})});
+  ['inspirations','detail','home'].forEach(function(id){var e=$(id);if(e)mo.observe(e,{childList:true,subtree:true,characterData:true})});
   function sw(where,cls){if(!where)return;var b=document.createElement('button');b.type='button';b.className='lang-sw '+cls;b.setAttribute('aria-label','Langue du site : Français ou تونسي');
     b.innerHTML='<span data-l="fr" lang="fr">FR</span><span data-l="tn" lang="ar">تونسي</span>';
     b.onclick=function(){var nl=lang()==='tn'?'fr':'tn';try{localStorage.setItem('farhaLang',nl)}catch(e){}apply()};where.appendChild(b);return b}
