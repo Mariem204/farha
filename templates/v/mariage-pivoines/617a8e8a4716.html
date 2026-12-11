@@ -435,8 +435,8 @@ nav.bar a:hover,nav.bar button:hover{color:var(--sage)}
 
   <!-- rsvp -->
   <section class="band" id="rsvp">
-    <h2 class="sectitle">Confirmez votre présence</h2>
-    <p class="mini center" style="margin-top:8px">Merci de nous confirmer votre présence.</p>
+    <h2 class="sectitle">Un mot pour les mariés</h2>
+    <p class="mini center" style="margin-top:8px">Laissez-nous un petit mot, il nous fera tellement plaisir.</p>
     <div class="card" style="margin-top:18px">
       <form class="form" id="rsvpForm" novalidate style="margin-top:0">
         <div class="field">
@@ -452,11 +452,11 @@ nav.bar a:hover,nav.bar button:hover{color:var(--sage)}
           </div>
         </fieldset>
         <div class="field">
-          <label for="gmsg">Un mot pour les mariés</label>
+          <label for="gmsg">Votre message</label>
           <textarea class="fld" id="gmsg" name="gmsg" placeholder="Votre message…"></textarea>
         </div>
         <div style="display:flex;justify-content:center;margin-top:2px">
-          <button class="btn" type="submit" id="rsvpBtn">Envoyer ma réponse</button>
+          <button class="btn" type="submit" id="rsvpBtn">Envoyer mon mot</button>
         </div>
         <p id="formErr" class="mini center" style="color:#a3364a;margin-top:8px" hidden></p>
       </form>
@@ -464,8 +464,8 @@ nav.bar a:hover,nav.bar button:hover{color:var(--sage)}
       <div class="sent" id="rsvpDone" hidden>
         <p class="big">Merci <span id="doneName"></span></p>
         <p id="doneLine" style="font-family:var(--display);font-size:19px"></p>
-        <p class="mini">Votre réponse a bien été envoyée aux mariés.</p>
-        <button class="btn ghost" type="button" id="againBtn" style="min-height:40px;padding:0 18px;font-size:11px">Modifier ma réponse</button>
+        <p class="mini">Votre mot a bien été envoyé aux mariés.</p>
+        <button class="btn ghost" type="button" id="againBtn" style="min-height:40px;padding:0 18px;font-size:11px">Écrire un autre mot</button>
       </div>
     </div>
   </section>
@@ -700,10 +700,10 @@ const CONFIG = {
     if (form.dataset.sending) return; form.dataset.sending = '1'; btn.textContent = 'Envoi…';
     var id = Math.random().toString(36).slice(2), fin = false;
     function finish(okay, e2) {
-      if (fin) return; fin = true; removeEventListener('message', on); delete form.dataset.sending; btn.textContent = 'Envoyer ma réponse';
+      if (fin) return; fin = true; removeEventListener('message', on); delete form.dataset.sending; btn.textContent = 'Envoyer mon mot';
       if (!okay) { err.textContent = e2 || 'Votre réponse n’a pas pu être envoyée. Vérifiez votre connexion et réessayez.'; err.hidden = false; return; }
       document.getElementById('doneName').textContent = name;
-      document.getElementById('doneLine').textContent = yes ? 'Nous vous attendons avec impatience.' : 'Vous nous manquerez — merci de votre réponse.';
+      document.getElementById('doneLine').textContent = 'Merci pour votre gentil message.';
       form.hidden = true; done.hidden = false;
       done.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
