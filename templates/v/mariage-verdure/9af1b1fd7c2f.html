@@ -215,6 +215,29 @@ footer{padding:30px 0 160px}
 #scene .vine.bot .pv{height:min(10vh,100px)}
 .fsec{padding:30px 0 0;text-align:center}
 .sent{text-align:center;padding:20px 10px}
+.herodeco{position:absolute;left:0;right:0;top:0;height:100svh;overflow:hidden;pointer-events:none;z-index:1}
+.herodeco .vine{position:absolute;left:0;right:0;top:-34px}
+.herodeco .vine .pv{display:block;width:100%;height:min(19vh,180px);background:url(/media/x/fb1b54957889b9.webp) 50% 0/cover no-repeat;
+  -webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.herodeco .lustre{position:absolute;left:50%;top:-6px;width:min(44vw,180px);transform:translateX(-50%);transform-origin:50% 0;z-index:2;
+  animation:chsway 6s ease-in-out infinite alternate,twinkle 3.5s ease-in-out infinite alternate;filter:drop-shadow(0 6px 10px rgba(120,100,80,.25))}
+.hero{padding-top:170px!important}
+.hero>*{position:relative;z-index:2}
+.cdhead{padding-top:10px}
+:root{--ink:#3d372d;--ink-s:#4f483c}
+.k{font-family:var(--ser);font-weight:600;font-size:12.5px;letter-spacing:.3em;text-indent:.3em;color:var(--ink-s)}
+p.t{font-weight:500;color:var(--ink)}
+.prog .tm{font-family:var(--ser);font-weight:600;font-size:17px}
+.prog .h{font-family:var(--ser);font-weight:700;font-size:12.5px}
+.prog .ds{font-weight:500;color:var(--ink-s)}
+.count .l{font-family:var(--ser);font-weight:700;font-size:10.5px}
+.count .n{font-family:var(--ser);font-weight:600}
+.opt,.fld{font-weight:500}.fld::placeholder{color:rgba(79,72,60,.8)}
+.arch .k{color:rgba(250,247,240,.92)}
+.btn,.send{font-family:var(--ser);font-weight:700}
+.hero>.scrolldown{position:absolute}
+.hero .k{letter-spacing:.18em;text-indent:.18em}
+
 .prog .tm:empty{display:none}
 .fsec .fountain{display:block;width:min(62vw,250px);margin:0 auto;filter:drop-shadow(0 14px 12px rgba(70,60,50,.25));animation:float2 6s ease-in-out infinite alternate}
 @keyframes float2{from{transform:translateY(0)}to{transform:translateY(-6px)}}
@@ -242,13 +265,11 @@ footer{padding:30px 0 160px}
   <div class="arcline"></div>
   <div class="drape l"></div>
   <div class="drape r"></div>
-  <img class="lustre" alt="" src="/media/x/1a66082d90aadb.webp">
-  <div class="vine top"><i class="pv"></i></div>
-  <div class="vine bot"><i class="pv"></i></div>
 </div>
 
 <!-- =============== INVITATION =============== -->
 <main id="page">
+  <div class="herodeco" aria-hidden="true"><div class="vine top"><i class="pv"></i></div><img class="lustre" alt="" src="/media/x/1a66082d90aadb.webp"></div>
 
   <section class="hero wrap">
     <img class="basmala rv" alt="" src="/media/x/d803ad670538b2.webp">
@@ -269,7 +290,6 @@ footer{padding:30px 0 160px}
   </section>
 
   <section class="cdsec" style="padding:0">
-    <img class="hang" alt="" src="/media/x/fb1b54957889b9.webp">
     <div class="cdhead rv"><div class="scr" style="font-size:44px">Compte à rebours</div>
       <span class="k" style="margin-top:8px" data-countnote></span></div>
     <div class="wrap cdwrap">
