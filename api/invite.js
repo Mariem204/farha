@@ -40,11 +40,14 @@ function description(d) {
 
 // Corrections ponctuelles demandées pour une invitation déjà envoyée (même lien) : appliquées aux données du lien.
 const FIXES = {
-  // Hamza & Rania : 20:00 au lieu de 08:00, pas de programme
+  // Hamza & Rania : 20:00 au lieu de 08:00, pas de programme, famille Aouay, pas de choix oui/non
   'mariage-hamza-et-rania': o => {
     o.d.time = '20:00';
     o.d.extra = Object.assign({}, o.d.extra);
     for (let k = 1; k <= 5; k++) { o.d.extra['prog' + k + 'Title'] = ''; o.d.extra['prog' + k + 'Time'] = ''; }
+    o.d.extra.familyBride = 'Aouay';
+    // copie de la version 89c66fc12372 sans le choix « Je viens / Je ne peux pas »
+    o.v = '617a8e8a4716';
   }
 };
 
