@@ -889,7 +889,7 @@ html.fp-lock main,html.fp-lock .farha-header{transform:scale(var(--fp-zoom,1.06)
 <!-- /FARHA-PROMO-BAR -->
 <header class="farha-header"><a class="farha-logo" href="#home" onclick="goSection('home');return false" aria-label="Farha — accueil"><img class="farha-logo-img" src="/media/farha-logo.webp" alt="Farha" width="480" height="131"></a><nav class="farha-nav" aria-label="Navigation principale"><a href="#home" onclick="goSection('home');return false">Accueil</a><a href="#themes" onclick="farhaOpenInspirations();return false">Thèmes</a><a href="#how-it-works" onclick="goSection('how-it-works');return false">L'Exception</a><a href="#packages" onclick="goSection('packages');return false">Tarifs</a><a href="/avis">Vos avis</a></nav></header><main>
 <section class="view active" id="home"><div class="landing-hero hero-v2 hero-sky">
- <div class="hero-deco" aria-hidden="true"><img class="hd-like" src="/media/x/86c31e0932fe72.webp" alt="" width="110" height="101"><div class="hd-stars"><span>★★★★★</span><b><span data-rv-avg>5</span>/5</b></div></div><div class="sky-deco" aria-hidden="true"><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i><i class="cloud c4"></i><i class="cloud c5"></i></div>
+ <div class="hero-deco" aria-hidden="true"><svg class="hd-like" viewBox="0 0 120 112" width="110" height="103"><defs><linearGradient id="hdg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbeedb"/><stop offset="1" stop-color="#ecd3ac"/></linearGradient></defs><path d="M22 6h76a16 16 0 0 1 16 16v44a16 16 0 0 1-16 16H74l-14 22-14-22H22A16 16 0 0 1 6 66V22A16 16 0 0 1 22 6z" fill="url(#hdg)"/><path d="M38 24l5.4 11 12.1 1.7-8.8 8.5 2.1 12L38 51.5 27.2 57.2l2.1-12-8.8-8.5 12.1-1.7z" fill="#4a0916"/><text x="84" y="58" text-anchor="middle" font-family="DM Sans,Arial,sans-serif" font-size="40" font-weight="700" fill="#4a0916">5</text></svg></div><div class="sky-deco" aria-hidden="true"><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i><i class="cloud c4"></i><i class="cloud c5"></i></div>
  <div class="hero-copy"><span class="landing-kicker">✦ FARHA · INVITATIONS DIGITALES ✦</span><div class="arabic-signature" lang="ar" dir="rtl">الفرحة فرحتنا</div><h1>Créez votre<br>invitation <em>inoubliable.</em></h1><p>Une invitation qui s’ouvre comme une lettre d’amour, s’anime au fil du scroll et raconte votre histoire. Personnalisez-la en quelques minutes.</p><div class="hero-actions"><button class="landing-button" onclick="farhaScrollToSection('themes')">Choisir un template &nbsp; ↗</button><button class="hero-secondary" onclick="openIdeaForm()" aria-haspopup="dialog">Personnaliser mon invitation ✦</button></div></div>
  <div class="hm" id="heroMarquee" aria-label="Nos derniers modèles"><div class="hm-track" id="hmTrack"></div></div>
 
@@ -3786,11 +3786,11 @@ body:has(#farhaConsent) .farha-dock{display:none}
 @media(max-width:680px){.trust-wrap{margin:-30px 0 40px}.trust-wrap .trust-bar{border-radius:22px;padding:14px 16px;gap:8px 12px}.trust-wrap .tb{font-size:12.5px}}
 @media(max-width:420px){.trust-wrap .dot{display:none}.trust-wrap .trust-bar{gap:10px 16px}}
 .hero-deco{position:absolute;right:max(110px,calc(50% - 580px));top:clamp(180px,26vh,260px);z-index:2;pointer-events:none}
-.hd-like{display:block;width:96px;height:auto;margin:0 0 0 auto;filter:drop-shadow(0 12px 18px rgba(0,0,0,.3));transform-origin:30% 100%;animation:hdpop 3.6s ease-in-out infinite}
+.hd-like{display:block;width:104px;height:auto;margin:0 0 0 auto;filter:drop-shadow(0 14px 20px rgba(0,0,0,.35));transform-origin:50% 100%;animation:hdpop 3.6s ease-in-out infinite,hdfloat 5s ease-in-out infinite}
 .hd-stars{display:flex;align-items:center;gap:8px;margin:10px 30px 0 0;padding:9px 15px;border-radius:999px;background:#fff;box-shadow:0 12px 26px -10px rgba(0,0,0,.35);animation:hdfloat 4.5s ease-in-out infinite}
 .hd-stars span{color:#e0a92e;letter-spacing:2px;font-size:15px}
 .hd-stars b{font:700 14px 'DM Sans',sans-serif;color:#4a0916}
-@keyframes hdpop{0%,100%{transform:scale(1) rotate(-4deg)}12%{transform:scale(1.12) rotate(3deg)}24%{transform:scale(1) rotate(-4deg)}}
+@keyframes hdpop{0%,100%{scale:1;rotate:-4deg}12%{scale:1.12;rotate:3deg}24%{scale:1;rotate:-4deg}}
 @keyframes hdfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @media(max-width:1180px){.hero-deco{right:24px;top:96px;transform:scale(.72);transform-origin:top right}}
 @media(max-width:680px){.hero-deco{right:4px;top:-26px;transform:scale(.42)}}
