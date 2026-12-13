@@ -229,6 +229,31 @@ html{overflow-x:hidden}#page{overflow-x:clip}
 .herocard .cardo{left:0;top:0;width:100%}
 .herocard .cardo .nm{font-size:clamp(46px,14vw,62px)}
 .herocard .cardo .t1{font-size:10.5px}.herocard .cardo .t2{font-size:13px}
+/* rideau légèrement flou */
+#bg{filter:blur(2.5px);transform:scale(1.04)}
+/* feuilles vertes */
+.leaves{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.leaves .lf{position:absolute;top:-40px;display:block;animation:lffall linear infinite;opacity:.85}
+.leaves .lf i{display:block;width:100%;height:100%;border-radius:0 100% 0 100%;box-shadow:inset -2px -2px 4px rgba(0,0,0,.15);animation:lfsway ease-in-out infinite alternate}
+@keyframes lffall{0%{transform:translate3d(0,-5vh,0) rotate(0);opacity:0}8%{opacity:.85}90%{opacity:.8}100%{transform:translate3d(var(--dx),110vh,0) rotate(var(--rot));opacity:0}}
+@keyframes lfsway{from{transform:rotateX(0) rotateY(0) translateX(-8px)}to{transform:rotateX(55deg) rotateY(35deg) translateX(8px)}}
+@media (prefers-reduced-motion:reduce){.leaves{display:none}}
+#page{position:relative;z-index:2}
+/* formulaire */
+.choice{display:flex;gap:10px;margin-bottom:6px}
+.pill{flex:1;position:relative;cursor:pointer}
+.pill input{position:absolute;opacity:0;pointer-events:none}
+.pill span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:50px;padding:8px 10px;border-radius:999px;
+  border:1px solid rgba(101,106,62,.45);background:rgba(255,255,255,.75);font:500 15px/1.2 var(--cg);color:var(--ink);transition:background .25s,color .25s,border-color .25s}
+.pill input:checked+span{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 8px 18px -10px rgba(70,75,40,.9)}
+.pill input:focus-visible+span{outline:2px solid var(--green);outline-offset:2px}
+.flab{display:block;margin:18px 4px 7px;font:400 9.5px/1 var(--ms);letter-spacing:.22em;text-transform:uppercase;color:var(--ink-s)}
+.fld2{display:block;width:100%;padding:14px 16px;border-radius:14px;border:1px solid rgba(101,106,62,.3);background:rgba(255,255,255,.85);
+  font:400 17px var(--cg);color:var(--ink);outline:none;box-shadow:0 6px 16px -12px rgba(0,0,0,.35);transition:border-color .25s,box-shadow .25s}
+textarea.fld2{min-height:110px;resize:vertical}
+.fld2::placeholder{color:#9a968c}
+.fld2:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(101,106,62,.15)}
+#rsvpForm .send{border-radius:999px;margin-top:22px}
 </style>
 </head>
 <body class="locked">
@@ -258,6 +283,7 @@ html{overflow-x:hidden}#page{overflow-x:clip}
 </svg>
 
 <div id="bg"></div>
+<div class="leaves" id="leaves" aria-hidden="true"></div>
 
 <!-- ============ PORTAIL : MÉDAILLON ============ -->
 <div id="gate">
@@ -314,7 +340,6 @@ html{overflow-x:hidden}#page{overflow-x:clip}
       <div class="hw"><div class="heart"><div class="inner"><div class="vk">Mois</div><div class="vv" data-v1></div></div><canvas class="sc2"></canvas><div class="spark"><i></i><i></i><i></i><i></i></div></div><div class="cap">À gratter</div></div>
       <div class="hw"><div class="heart"><div class="inner"><div class="vk">Année</div><div class="vv" data-v1></div></div><canvas class="sc2"></canvas><div class="spark"><i></i><i></i><i></i><i></i></div></div><div class="cap">À gratter</div></div>
     </div>
-    <div class="hint rv d3">Glissez le doigt sur l'argent · 3 cœurs à découvrir</div>
   </section>
 
   <section class="wrap" id="countdown" style="padding-top:20px">
@@ -338,10 +363,9 @@ html{overflow-x:hidden}#page{overflow-x:clip}
     </div>
     <div class="dbody">
       <div class="wrap">
-        <div class="big rv">Date &amp; Lieu</div>
+        <div class="big rv">Lieu</div>
         <div class="dt rv d1" data-datefull></div>
         <div class="vn rv d1" data-venue></div>
-        <div class="ad rv d1" data-address></div>
         <div class="hr rv d2" data-hour></div>
         <div class="map rv d2"><div class="ph vph"></div><img class="seal" data-seal alt=""></div>
         <div class="ctas rv">
@@ -359,10 +383,14 @@ html{overflow-x:hidden}#page{overflow-x:clip}
     <div class="k rv">Réponse souhaitée</div>
     <p class="notice rv" data-rsvpnote></p>
     <form class="rv d1" id="rsvpForm" style="margin-top:18px" novalidate>
-      <label class="opt"><input type="radio" name="rep" value="oui" checked><span class="box"></span><span>Avec grand plaisir, je serai présent(e)</span></label>
-      <label class="opt"><input type="radio" name="rep" value="non"><span class="box"></span><span>Je ne pourrai malheureusement pas venir</span></label>
-      <input class="fld" id="gname" placeholder="Nom et prénom" autocomplete="name">
-      <textarea class="fld" id="gmsg" placeholder="Un petit mot…"></textarea>
+      <div class="choice">
+        <label class="pill"><input type="radio" name="rep" value="oui" checked><span>Je serai présent(e)</span></label>
+        <label class="pill"><input type="radio" name="rep" value="non"><span>Je ne pourrai pas venir</span></label>
+      </div>
+      <label class="flab" for="gname">Nom et prénom</label>
+      <input class="fld2" id="gname" placeholder="Votre nom" autocomplete="name">
+      <label class="flab" for="gmsg">Un petit mot</label>
+      <textarea class="fld2" id="gmsg" placeholder="Votre message pour les mariés…"></textarea>
       <button class="send" type="submit" id="rsvpBtn">Envoyer</button>
       <div class="note" id="formErr"></div>
     </form>
@@ -437,7 +465,19 @@ const CONFIG = {
   var city=String(C.address||"").split(",").pop().trim();
   txt("data-city",city||C.venue||"");
   txt("data-venue",C.venue||"");
-  var ad=q("[data-address]"); if(C.address) ad.textContent=C.address; else ad.hidden=true;
+  /* ---- feuilles vertes qui tombent (discrètes) ---- */
+  (function(){
+    var box=q("#leaves"); if(!box) return;
+    var COL=["#7d8450","#656a3e","#93a06a","#a9b585"];
+    for(var i=0;i<12;i++){
+      var e=document.createElement("span"), w=9+Math.random()*9, dur=15+Math.random()*12;
+      e.className="lf"; e.style.width=w+"px"; e.style.height=(w*1.5)+"px"; e.style.left=(Math.random()*96)+"%";
+      e.style.setProperty("--dx",(Math.random()*160-80)+"px"); e.style.setProperty("--rot",(Math.random()*540-270)+"deg");
+      e.style.animationDuration=dur+"s"; e.style.animationDelay=(-Math.random()*dur)+"s";
+      var ii=document.createElement("i"); ii.style.background=COL[i%COL.length]; ii.style.animationDuration=(2.4+Math.random()*2.6)+"s";
+      e.appendChild(ii); box.appendChild(e);
+    }
+  })();
   txt("data-rsvpnote",C.rsvpBy?"Nous avons hâte de célébrer avec vous ! Merci de nous confirmer votre présence avant le "+C.rsvpBy+".":"Nous avons hâte de célébrer avec vous ! Merci de nous confirmer votre présence.");
   var mer=q("[data-merci]"); if(C.footer) mer.textContent=C.footer; else mer.hidden=true;
 
