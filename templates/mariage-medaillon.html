@@ -224,6 +224,11 @@ html{overflow-x:hidden}#page{overflow-x:clip}
 .ph{cursor:default}
 .dhead{padding:30px 20px 24px!important}
 #rsvp{padding-top:70px!important}
+.herocard{min-height:100svh;display:flex;align-items:center;justify-content:center}
+.herocard .collage{aspect-ratio:300/420;width:min(84%,330px);margin:0 auto}
+.herocard .cardo{left:0;top:0;width:100%}
+.herocard .cardo .nm{font-size:clamp(46px,14vw,62px)}
+.herocard .cardo .t1{font-size:10.5px}.herocard .cardo .t2{font-size:13px}
 </style>
 </head>
 <body class="locked">
@@ -272,15 +277,8 @@ html{overflow-x:hidden}#page{overflow-x:clip}
 <!-- ============ PAGE ============ -->
 <main id="page">
 
-  <section class="wrap" style="padding:60px 26px 30px">
+  <section class="wrap herocard" style="padding:40px 26px 30px">
     <div class="collage" id="collage">
-      <!-- enveloppe + photo -->
-      <div class="it envl">
-        <div class="photo ph" data-farha-photo="Photo de l’enveloppe"></div>
-        <div class="body"><div class="band"></div></div>
-        <img class="bw" data-bow alt="">
-      </div>
-      <img class="sp it" style="left:5%;top:0%;width:19%;--r:-6deg" alt="" data-sprig>
       <!-- carte festonnée -->
       <div class="it cardo scalw" data-scal="300,420,22,4">
         <div class="txt">
@@ -289,16 +287,7 @@ html{overflow-x:hidden}#page{overflow-x:clip}
           <div class="t2"><span data-dateshort></span><br><span data-city></span></div>
         </div>
       </div>
-      <img class="sp it" style="left:66%;top:35%;width:27%;--r:6deg" alt="" data-sprig>
-      <!-- bande photo -->
-      <div class="it strip">
-        <div class="ph" data-farha-photo="Photomaton · photo 1"></div><div class="ph" data-farha-photo="Photomaton · photo 2"></div><div class="ph" data-farha-photo="Photomaton · photo 3"></div>
-      </div>
-      <!-- détails -->
-      <div class="it det scalw" data-scal="200,200,10,0" data-go="#details">
-        <div class="txt"><div class="t1">Détails</div><div class="t2">Cliquez ici</div></div>
-      </div>
-      <img class="sp it" style="left:25%;top:73.5%;width:12%;--r:-4deg;transform:scaleX(-1)" alt="" data-sprig>
+      <img class="sp it" style="left:76%;top:-3%;width:30%;--r:6deg" alt="" data-sprig>
     </div>
   </section>
 
