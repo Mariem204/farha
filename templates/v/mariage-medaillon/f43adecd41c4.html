@@ -222,6 +222,8 @@ html{overflow-x:hidden}#page{overflow-x:clip}
 .sent{text-align:center;padding:20px 6px}
 #rsvp .notice{margin-top:14px}
 .ph{cursor:default}
+.dhead{padding:30px 20px 24px!important}
+#rsvp{padding-top:70px!important}
 </style>
 </head>
 <body class="locked">
@@ -344,7 +346,6 @@ html{overflow-x:hidden}#page{overflow-x:clip}
         <svg viewBox="0 0 160 160" width="128" height="128" style="position:absolute;inset:0"><use href="#laurel"/></svg>
         <div class="scr" style="position:relative;color:#fff;font-size:44px;line-height:128px" data-initials></div>
       </div>
-      <h2 class="rv d1">Les détails</h2>
     </div>
     <div class="dbody">
       <div class="wrap">
@@ -354,7 +355,6 @@ html{overflow-x:hidden}#page{overflow-x:clip}
         <div class="ad rv d1" data-address></div>
         <div class="hr rv d2" data-hour></div>
         <div class="map rv d2"><div class="ph vph"></div><img class="seal" data-seal alt=""></div>
-        <div class="gmap rv d2"><iframe id="gmap" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Carte"></iframe></div>
         <div class="ctas rv">
           <a class="btn solid" id="btnMap" target="_blank" rel="noopener">Itinéraire</a>
         </div>
@@ -513,7 +513,6 @@ const CONFIG = {
   /* ---- carte, itinéraire & calendrier ---- */
   var place=[C.venue,C.address].filter(Boolean).join(", ");
   var mq=encodeURIComponent(C.mapQuery||place||"Tunis");
-  q("#gmap").src="https://maps.google.com/maps?q="+mq+"&output=embed";
   q("#btnMap").href=/^https:\/\//.test(C.mapLink||"")?C.mapLink:"https://www.google.com/maps/search/?api=1&query="+mq;
   var cal=q("#btnCal");
   if(ok){
