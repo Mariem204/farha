@@ -1,5 +1,5 @@
-// Farha · Microsoft Clarity + Google Analytics 4 (statistiques de visite) et gestion des cookies.
-// Google Analytics suit exactement les mêmes règles que Clarity ci-dessous : chargé seulement après « Accepter »,
+// Farha · Microsoft Clarity + Google Analytics 4 (statistiques de visite) + Meta Pixel, et gestion des cookies.
+// Google Analytics et le Meta Pixel suivent exactement les mêmes règles que Clarity ci-dessous : chargé seulement après « Accepter »,
 // jamais sur /admin ni sur les invitations des invités, arrêté (cookies _ga supprimés) en cas de refus.
 // Chargé une seule fois par page, uniquement sur le site en ligne (invitation-digitale.tn, farha.tn, farha-bay.vercel.app).
 // Confidentialité :
@@ -16,6 +16,7 @@
   'use strict';
   var ID = 'z9c8rjwlil';
   var GA_ID = 'G-90JYT5NF8J'; // Google Analytics 4 · propriété « Farha Digital invitation »
+  var PIXEL_ID = '1466135665587903'; // Meta Pixel (Facebook / Instagram) · mêmes règles que Clarity et GA
   if (window.__farhaClarity) return; // déjà chargé
   window.__farhaClarity = true;
 
@@ -61,10 +62,34 @@
     try { if (window.gtag) window.gtag('consent', 'update', { analytics_storage: 'denied' }); } catch (e) {}
   }
 
+  // ----- Meta Pixel (une seule fois, après accord) -----
+  var pixelLoaded = false;
+  function startPixel() {
+    if (!pixelLoaded) {
+      pixelLoaded = true;
+      // code de base fourni par Meta
+      !function (f, b, e, v, n, t, s) {
+        if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+        if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = [];
+        t = b.createElement(e); t.async = !0; t.src = v;
+        s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s);
+      }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+      window.fbq('consent', 'grant');
+      window.fbq('init', PIXEL_ID);
+      window.fbq('track', 'PageView');
+    } else {
+      try { window.fbq('consent', 'grant'); } catch (e) {}
+    }
+  }
+  function stopPixel() {
+    try { if (window.fbq) window.fbq('consent', 'revoke'); } catch (e) {}
+  }
+
   // ----- chargement de Clarity (une seule fois) -----
   var loaded = false, running = false;
   function start() {
     startGA();
+    startPixel();
     mask();
     if (!observer) try { observer = new MutationObserver(later); observer.observe(document.body, { childList: true, subtree: true }); } catch (e) {}
     if (!loaded) {
@@ -84,7 +109,8 @@
 
   // ----- retrait du consentement : arrêt du suivi + suppression des cookies Clarity -----
   var CLARITY_COOKIES = ['_clck', '_clsk', 'CLID', 'ANONCHK', 'MR', 'MUID', 'SM',
-    '_ga', '_ga_' + GA_ID.replace(/^G-/, '')]; // + cookies de Google Analytics
+    '_ga', '_ga_' + GA_ID.replace(/^G-/, ''), // + cookies de Google Analytics
+    '_fbp', '_fbc']; // + cookies du Meta Pixel
   function eraseCookies() {
     var host = location.hostname, parts = host.split('.'), domains = ['', host, '.' + host];
     for (var i = 1; i < parts.length - 1; i++) domains.push('.' + parts.slice(i).join('.'));
@@ -100,6 +126,7 @@
   }
   function stop() {
     stopGA();
+    stopPixel();
     if (running) {
       try { window.clarity('consent', false); } catch (e) {} // demande à Clarity d'effacer ses cookies et de terminer la session
       try { window.clarity('stop'); } catch (e) {}
@@ -170,5 +197,5 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   // si un lien d'invitation est ouvert sans recharger la page, on arrête d'enregistrer
-  addEventListener('hashchange', function () { if (/^#i=/.test(location.hash)) { stopGA(); if (running) { try { window.clarity('stop'); } catch (e) {} running = false; } } });
+  addEventListener('hashchange', function () { if (/^#i=/.test(location.hash)) { stopGA(); stopPixel(); if (running) { try { window.clarity('stop'); } catch (e) {} running = false; } } });
 })();
