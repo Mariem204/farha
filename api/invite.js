@@ -101,5 +101,6 @@ module.exports = async function handler(req, res) {
     res.setHeader('Cache-Control', 'no-store');
   }
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow'); // invitation privée d'un client : jamais dans Google
   return res.status(code ? 200 : 404).send(page);
 };
