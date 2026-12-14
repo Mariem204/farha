@@ -180,5 +180,58 @@ footer.landing-footer{max-width:1120px;margin:0 auto;padding-left:20px!important
  }).catch(function(){empty('Les avis ne peuvent pas être chargés pour le moment. Réessayez dans quelques instants.')});
 })();
 </script>
+<!-- FARHA-LANGUE : même choix Français / تونسي que la page d'accueil (localStorage « farhaLang ») -->
+<style>
+.lang-sw{display:inline-flex;align-items:center;gap:0;margin-left:6px;padding:3px;border-radius:999px;background:#f6ece2;border:0;cursor:pointer}
+.lang-sw span{padding:6px 11px;border-radius:999px;font:600 11.5px 'DM Sans',sans-serif;color:#84685f;line-height:1}
+.lang-sw span.on{background:#4a0916;color:#fff}
+.lang-sw span[lang=ar]{font-family:'Tajawal','DM Sans',sans-serif;font-size:12.5px}
+html.lang-tn [data-tn]{font-family:'Tajawal','DM Sans',sans-serif!important;letter-spacing:0!important;text-transform:none!important}
+html.lang-tn h1[data-tn],html.lang-tn h2[data-tn],html.lang-tn h3[data-tn]{font-family:'Amiri',serif!important}
+html.lang-tn .farha-nav,html.lang-tn .farha-foot-grid,html.lang-tn .av-hero{direction:rtl}
+html.lang-tn .av-hero,html.lang-tn .farha-foot-grid{text-align:right}
+@media(max-width:680px){.farha-header .lang-sw{margin:4px 0 0}}
+</style>
+<script>
+(function(){
+ var TN={
+  "Accueil":"الرئيسية","Thèmes":"الموديلات","L'Exception":"علاش فرحة","Tarifs":"الأسوام","Vos avis":"آراء الحرفاء",
+  "ILS ONT CHOISI FARHA":"اختارو فرحة",
+  "Mariages, fiançailles, henna, anniversaires… Ce que nos clients pensent de leur invitation digitale Farha.":"أعراس، خطوبات، حنّة، أعياد ميلاد… شنوّة يقولو حرفاءنا على الدعوة الديجيتال متاع فرحة.",
+  "Note moyenne de nos clients":"المعدّل متاع حرفاءنا",
+  "Une invitation parfaite":"دعوة ممتازة","Très belle expérience":"تجربة مزيانة برشا","Bonne expérience":"تجربة باهية","Peut mieux faire":"تنجم تكون خير","Déçu":"مش عاجبني","Merci Farha":"يعيشك فرحة",
+  "Superbe design":"تصميم يهبّل","Très facile à utiliser":"ساهلة برشا","Rapide":"سريع","Invités ravis":"المعازيم فرحانين","Je recommande":"ننصح بيه","Merci beaucoup":"يعيشكم برشا",
+  "Bientôt vos premiers avis":"قريب أوّل آراءكم","Les avis de nos clients apparaîtront ici très bientôt.":"آراء حرفاءنا باش يظهرو هوني قريب.",
+  "Les avis ne peuvent pas être chargés pour le moment. Réessayez dans quelques instants.":"الآراء ما تنجمش تتحمّل توّا. عاود بعد شوية.",
+  "Contact informations":"اتصل بينا","Invitations":"الدعوات","Mariage":"عرس","Henna & Wteya":"حنّة ووطية","Anniversaire":"عيد ميلاد","Tahara":"طهارة","Baby shower":"بيبي شاور",
+  "Aide":"مساعدة","FAQ":"أسئلة متكرّرة","Nous écrire":"ابعثلنا","Follow us":"تابعنا","Politique de confidentialité":"سياسة الخصوصية","Gestion des cookies":"الكوكيز"
+ };
+ var MO=["جانفي","فيفري","مارس","أفريل","ماي","جوان","جويلية","أوت","سبتمبر","أكتوبر","نوفمبر","ديسمبر"],
+     FRM=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+ var RX=[[/^(\d+) avis$/,function(m,n){return n+' رأي'}],
+  [/^(\d{1,2}) ([a-zéû]+) (\d{4})$/,function(m,d,mo,y){var i=FRM.indexOf(mo);return i<0?m:d+' '+MO[i]+' '+y}],
+  [/^Modèle : (.+)$/,function(m,x){return 'الموديل : '+x}]];
+ function tr(k){if(TN[k])return TN[k];for(var i=0;i<RX.length;i++)if(RX[i][0].test(k)){var v=k.replace(RX[i][0],RX[i][1]);if(v!==k)return v}return null}
+ var SKIP='script,style,svg,.lang-sw,.av-card p,.av-who b,.av-ava';
+ var ORIG=[];
+ function lang(){try{return localStorage.getItem('farhaLang')==='tn'?'tn':'fr'}catch(e){return 'fr'}}
+ function fonts(){if(document.getElementById('farhaTnFonts'))return;var l=document.createElement('link');l.id='farhaTnFonts';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap';document.head.appendChild(l)}
+ function toTn(){fonts();var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n,todo=[];
+  while((n=w.nextNode())){if(n.__tn||n.parentElement.closest(SKIP))continue;var k=n.textContent.replace(/\s+/g,' ').trim();var v=k&&tr(k);if(v)todo.push([n,v])}
+  todo.forEach(function(x){var n=x[0],t=n.textContent;ORIG.push([n,t]);n.__tn=1;n.textContent=t.match(/^\s*/)[0]+x[1]+t.match(/\s*$/)[0];var p=n.parentElement;if(!p.hasAttribute('data-tn')){p.setAttribute('data-tn','');p.setAttribute('dir','rtl')}})}
+ function toFr(){ORIG.forEach(function(x){x[0].__tn=0;x[0].textContent=x[1]});ORIG=[];document.querySelectorAll('[data-tn]').forEach(function(e){e.removeAttribute('data-tn');e.removeAttribute('dir')})}
+ function apply(){var l=lang();toFr();document.documentElement.classList.toggle('lang-tn',l==='tn');document.documentElement.lang=l==='tn'?'ar-TN':'fr';if(l==='tn')toTn();
+  document.querySelectorAll('.lang-sw span').forEach(function(s){s.classList.toggle('on',s.getAttribute('data-l')===l)})}
+ var hd=document.querySelector('.farha-header');
+ if(hd){var b=document.createElement('button');b.type='button';b.className='lang-sw';b.setAttribute('aria-label','Langue du site : Français ou تونسي');
+  b.innerHTML='<span data-l="fr" lang="fr">FR</span><span data-l="tn" lang="ar">تونسي</span>';
+  b.onclick=function(){var nl=lang()==='tn'?'fr':'tn';try{localStorage.setItem('farhaLang',nl)}catch(e){}apply()};hd.appendChild(b)}
+ /* les avis arrivent après le chargement : on traduit aussi ce qui s'ajoute */
+ var busy=false,mo=new MutationObserver(function(){if(lang()!=='tn'||busy)return;busy=true;requestAnimationFrame(function(){toTn();busy=false})});
+ mo.observe(document.querySelector('.av-main')||document.body,{childList:true,subtree:true});
+ apply();
+})();
+</script>
+<!-- /FARHA-LANGUE -->
 </body>
 </html>
