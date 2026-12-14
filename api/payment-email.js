@@ -66,6 +66,37 @@ async function send(key, sender, to, replyTo, subject, html, txt) {
   }
 }
 
+// ---- WhatsApp automatique au client (API WhatsApp Cloud de Meta) ----
+// Message envoyé au numéro saisi par le client dès qu'il confirme sa commande. Meta n'accepte, pour un premier message
+// envoyé par une entreprise, qu'un modèle de message approuvé dans WhatsApp Manager : le texte « Aslemaaa ! Ici la team
+// FARHA 💌✨ … » est donc enregistré là-bas, pas ici. Variables d'environnement Vercel (rien n'est envoyé sans elles) :
+//   WHATSAPP_TOKEN            jeton d'accès permanent (utilisateur système) — jamais dans le code
+//   WHATSAPP_PHONE_NUMBER_ID  identifiant du numéro WhatsApp Business de Farha
+//   WHATSAPP_TEMPLATE         nom du modèle approuvé (par défaut farha_commande_recue)
+//   WHATSAPP_TEMPLATE_LANG    langue du modèle (par défaut fr)
+function waNumber(v) {
+  let d = String(v || '').replace(/[^0-9+]/g, '');
+  if (d.startsWith('+')) d = d.slice(1); else if (d.startsWith('00')) d = d.slice(2);
+  d = d.replace(/\D/g, '');
+  if (/^[2-9]\d{7}$/.test(d)) d = '216' + d;          // numéro tunisien saisi sans indicatif
+  return /^\d{10,15}$/.test(d) ? d : '';
+}
+async function sendWhatsApp(phone) {
+  const token = (process.env.WHATSAPP_TOKEN || '').trim(), id = (process.env.WHATSAPP_PHONE_NUMBER_ID || '').trim();
+  if (!token || !/^\d{5,30}$/.test(id)) return null;   // pas configuré : rien n'est envoyé
+  const to = waNumber(phone); if (!to) return false;
+  const tpl = (process.env.WHATSAPP_TEMPLATE || 'farha_commande_recue').trim(), lang = (process.env.WHATSAPP_TEMPLATE_LANG || 'fr').trim();
+  try {
+    const r = await fetch('https://graph.facebook.com/v21.0/' + id + '/messages', {
+      method: 'POST', signal: AbortSignal.timeout(8000),
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messaging_product: 'whatsapp', to, type: 'template', template: { name: tpl, language: { code: lang } } })
+    });
+    if (!r.ok) { console.error('payment-email: whatsapp', r.status, (await r.text()).slice(0, 300)); return false; }
+    return true;
+  } catch (e) { console.error('payment-email: whatsapp', e.message); return false; }
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).json({ error: 'Méthode non autorisée' }); }
@@ -151,12 +182,13 @@ module.exports = async function handler(req, res) {
     return res.status(502).json({ error: 'E-mail client non envoyé', status: e.status || null, brevo: e.code || null, message: e.brevoMessage || null,
       cle: { type: kind, longueur: key.length, espaces: key !== key.trim() } });
   }
+  const whatsapp = await sendWhatsApp(customer.phone);
   try {
     await send(key, sender, { email: admin, name: 'Farha' }, { email: customer.email, name: customer.name },
       '[Interne] Farha · ' + aTitle, page(aTitle, aIntro, aRows, aOutro, aBox), text(aTitle, aIntro, aRows, aOutro, aBox));
   } catch (e) {
     console.error('payment-email: admin', e.message);
-    return res.status(207).json({ client: true, admin: false });
+    return res.status(207).json({ client: true, admin: false, whatsapp });
   }
-  return res.status(200).json({ client: true, admin: true });
+  return res.status(200).json({ client: true, admin: true, whatsapp });
 };
