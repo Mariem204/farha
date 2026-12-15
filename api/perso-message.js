@@ -9,33 +9,32 @@ const PAGES = {
   'houssem-et-amel': { to: 'amalbensalem058@gmail.com', title: 'Mariage de Houssem & Amel', rsvp: true }
 };
 const MAX_PER_IP_10_MIN = 6;
-const recent = new Map();
-const clean = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, ' ').trim().slice(0, n);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const text = require('./_lib/text');
+const { esc } = text;
+const { allowMethods, sameOrigin, readJson, rateLimit } = require('./_lib/http');
+const brevo = require('./_lib/brevo');
+
+const limit = rateLimit(MAX_PER_IP_10_MIN);
+// Message de l'invité : retours à la ligne et tabulations gardés.
+const clean = (v, n) => text.clean(v, n, { keep: 'tabsNewlines' });
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
-  if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).json({ error: 'Méthode non autorisée' }); }
-  const origin = req.headers.origin;
-  if (!origin) return res.status(403).json({ error: 'Origine refusée' });
-  try { if (new URL(origin).host !== req.headers.host) return res.status(403).json({ error: 'Origine refusée' }); }
-  catch (e) { return res.status(403).json({ error: 'Origine refusée' }); }
+  if (!allowMethods(req, res, ['POST'])) return;
+  if (!sameOrigin(req, res, { required: true })) return;
 
-  let body = req.body;
-  if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = null; } }
+  const body = readJson(req);
   const page = PAGES[clean(body && body.page, 80)];
   const name = clean(body && body.name, 120), message = clean(body && body.message, 1200);
   if (!page) return res.status(404).json({ error: 'Invitation inconnue' });
   const att = typeof (body && body.attending) === 'boolean' ? body.attending : null;
   if (name.length < 2 || (!message && att === null)) return res.status(400).json({ error: 'Nom et message requis' });
 
-  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'inconnu';
-  const now = Date.now(), hits = (recent.get(ip) || []).filter(t => now - t < 10 * 60 * 1000);
-  if (hits.length >= MAX_PER_IP_10_MIN) return res.status(429).json({ error: 'Trop de messages, réessayez plus tard.' });
-  hits.push(now); recent.set(ip, hits);
+  if (!limit.ok(req)) return res.status(429).json({ error: 'Trop de messages, réessayez plus tard.' });
+  limit.hit(req);
 
-  const key = (process.env.BREVO_API_KEY || '').trim();
-  const sender = (process.env.FARHA_SENDER_EMAIL || 'farhacontact0@gmail.com').trim();
+  const key = brevo.brevoKey();
   if (!key) return res.status(503).json({ error: 'Envoi non configuré' });
   const answer = att === null ? '' : att ? 'Présent(e) ✅' : 'Absent(e) ❌';
   const subject = page.rsvp ? 'Farha · ' + name + ' — ' + (answer || 'réponse') + ' — ' + page.title : 'Farha · Un mot pour les mariés de ' + name + ' — ' + page.title;
@@ -45,8 +44,8 @@ module.exports = async function handler(req, res) {
     (message ? '<blockquote style="margin:0;padding:16px 18px;background:#fffaf4;border-left:3px solid #a57e5a;border-radius:6px;font-size:17px;line-height:1.6;white-space:pre-wrap">' + esc(message) + '</blockquote>' : '') +
     '<p style="margin:18px 0 0;font:12px Arial,sans-serif;color:#7d6760">Envoyé depuis l’invitation digitale Farha.</p></div>';
   try {
-    const r = await fetch('https://api.brevo.com/v3/smtp/email', { method: 'POST', headers: { 'api-key': key, 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ sender: { name: 'Farha', email: sender }, to: [{ email: page.to }], subject, htmlContent: html, textContent: page.title + '\n\n' + name + (answer ? ' — ' + answer : '') + (message ? '\n' + message : '') }) });
+    const r = await brevo.sendMail(key, { to: [{ email: page.to }], subject, html,
+      text: page.title + '\n\n' + name + (answer ? ' — ' + answer : '') + (message ? '\n' + message : '') });
     if (!r.ok) throw new Error('Brevo ' + r.status + ' ' + (await r.text()).slice(0, 160));
     return res.status(200).json({ ok: true });
   } catch (e) { console.error('perso-message:', e.message); return res.status(502).json({ error: 'Votre message n’a pas pu être envoyé. Réessayez.' }); }

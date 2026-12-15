@@ -8,39 +8,34 @@
 const BUCKET = 'invitation-links';
 const SITE = 'https://www.invitation-digitale.tn/';
 const MAX_PER_IP_10_MIN = 20;
-const recent = new Map();
+
+const { allowMethods, sameOrigin, isPreviewOrigin, previewCors, readJson, queryParam, rateLimit } = require('./_lib/http');
+const supabase = require('./_lib/supabase');
+
+const limit = rateLimit(MAX_PER_IP_10_MIN);
 // Préfixe du lien selon la collection (les mêmes préfixes sont reconnus par vercel.json et par le site).
 const KIND = { 'Mariage': 'mariage', '7enna': 'henna', 'Wteya': 'wteya', '7amem': 'hammam', 'Fiançailles': 'fiancailles', 'Anniversaire': 'anniversaire',
   'Baby shower': 'baby-shower', 'Bridal party': 'bridal-party', 'Tahara': 'tahara', 'Diplôme': 'soutenance', 'Naissance': 'naissance' };
 const SLUG_RE = /^(mariage|henna|wteya|hammam|fiancailles|anniversaire|baby-shower|bridal-party|tahara|soutenance|naissance|fete)-[a-z0-9-]{1,80}$/;
 
-function headers(key, extra) {
-  const h = Object.assign({ apikey: key }, extra || {});
-  if (/^eyJ/.test(key)) h.Authorization = 'Bearer ' + key; // ancienne clé JWT service_role
-  return h;
-}
 function slugify(s) {
   return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
     .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40).replace(/-$/, '');
-}
-function config() {
-  const base = (process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, '');
-  const key = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
-  return /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(base) && key ? { base, key } : null;
 }
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
 
-  const cfg = config();
-  if (!cfg && req.method !== 'OPTIONS') return res.status(503).json({ error: 'Service non configuré' });
-  const { base, key } = cfg || {};
+  const cfg = supabase.config();
+  if (!cfg.ok && req.method !== 'OPTIONS') return res.status(503).json({ error: 'Service non configuré' });
+  const { base, key } = cfg;
+  const headers = supabase.headers;
 
   if (req.method === 'GET') {
-    const s = String((req.query && req.query.s) || new URL(req.url, 'https://x').searchParams.get('s') || '');
+    const s = queryParam(req, 's');
     if (!SLUG_RE.test(s)) return res.status(404).json({ error: 'Lien introuvable' });
     try {
-      const r = await fetch(base + '/storage/v1/object/authenticated/' + BUCKET + '/' + s + '.json', { headers: headers(key) });
+      const r = await supabase.readObject(cfg, BUCKET, s + '.json');
       if (!r.ok) return res.status(404).json({ error: 'Lien introuvable' });
       const j = JSON.parse(await r.text());
       if (!j || typeof j.i !== 'string' || !/^[A-Za-z0-9_-]{10,12000}$/.test(j.i)) return res.status(404).json({ error: 'Lien introuvable' });
@@ -50,27 +45,20 @@ module.exports = async function handler(req, res) {
   }
 
   // Depuis le site lui-même, ou depuis une preview Vercel du projet (qui n'a pas accès à la base) : en-têtes CORS.
-  const origin = req.headers.origin;
-  const preview = /^https:\/\/farha-[a-z0-9-]+-maryemayadi05-7793s-projects\.vercel\.app$/.test(origin || '') || origin === 'https://farha-bay.vercel.app';
-  if (preview) { res.setHeader('Access-Control-Allow-Origin', origin); res.setHeader('Access-Control-Allow-Methods', 'POST'); res.setHeader('Access-Control-Allow-Headers', 'Content-Type'); res.setHeader('Vary', 'Origin'); }
+  const preview = previewCors(req, res);
   if (req.method === 'OPTIONS') return res.status(preview ? 204 : 403).end();
-  if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return res.status(405).json({ error: 'Méthode non autorisée' }); }
-  if (!origin) return res.status(403).json({ error: 'Origine refusée' });
-  try { if (new URL(origin).host !== req.headers.host && !preview) return res.status(403).json({ error: 'Origine refusée' }); }
-  catch (e) { return res.status(403).json({ error: 'Origine refusée' }); }
+  if (!allowMethods(req, res, ['GET', 'POST'])) return;
+  if (!sameOrigin(req, res, { required: true, alsoAllow: isPreviewOrigin })) return;
 
-  let body = req.body;
-  if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = null; } }
+  const body = readJson(req);
   const code = body && typeof body.i === 'string' ? body.i : '';
   if (!/^[A-Za-z0-9_-]{10,12000}$/.test(code)) return res.status(400).json({ error: 'Invitation invalide' });
   // le code doit être une invitation lisible (modèle + données)
   try { const o = JSON.parse(Buffer.from(code.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8')); if (!o || typeof o.t !== 'string' || !o.d) throw 0; }
   catch (e) { return res.status(400).json({ error: 'Invitation invalide' }); }
 
-  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'inconnu';
-  const now = Date.now(), list = (recent.get(ip) || []).filter(t => now - t < 10 * 60 * 1000);
-  if (list.length >= MAX_PER_IP_10_MIN) return res.status(429).json({ error: 'Trop de demandes, réessayez plus tard.' });
-  list.push(now); recent.set(ip, list);
+  if (!limit.ok(req)) return res.status(429).json({ error: 'Trop de demandes, réessayez plus tard.' });
+  limit.hit(req);
 
   const names = (Array.isArray(body.names) ? body.names : []).map(slugify).filter(Boolean);
   const uniq = names.filter((n, i) => names.indexOf(n) === i).slice(0, 2);

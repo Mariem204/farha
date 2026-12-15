@@ -8,14 +8,14 @@
 const BUCKET = 'invitation-photos';
 const MAX_BYTES = 3 * 1024 * 1024;       // photo déjà réduite à 1600 px par le site : quelques centaines de Ko
 const MAX_PER_IP_10_MIN = 80;            // limite anti-abus (par instance serveur)
-const recent = new Map();
+
+const { allowMethods, sameOrigin, isPreviewOrigin, previewCors, readJson, queryParam, rateLimit } = require('./_lib/http');
+const supabase = require('./_lib/supabase');
+const { headers } = supabase;
+
+const limit = rateLimit(MAX_PER_IP_10_MIN);
 const TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
-function headers(key, extra) {
-  const h = Object.assign({ apikey: key }, extra || {});
-  if (/^eyJ/.test(key)) h.Authorization = 'Bearer ' + key; // ancienne clé JWT service_role
-  return h;
-}
 // Vérifie que le contenu est bien une image du type annoncé (signature du fichier).
 function looksLike(buf, mime) {
   if (mime === 'image/jpeg') return buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
@@ -38,16 +38,15 @@ const PATH_RE = /^\d{4}-\d{2}\/[a-z2-9]{16}\.(jpg|png|webp)$/;
 const MIME = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 
 module.exports = async function handler(req, res) {
-  const base0 = (process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, '');
-  const key0 = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  const cfg = supabase.config();
   // GET /api/photo?f=2026-11/xxxx.jpg : la photo est servie par le site lui-même (lue dans le stockage avec la clé
   // serveur), elle s'affiche donc quel que soit le réglage public/privé du stockage.
   if (req.method === 'GET') {
-    const f = String((req.query && req.query.f) || new URL(req.url, 'https://x').searchParams.get('f') || '');
+    const f = queryParam(req, 'f');
     const m = f.match(PATH_RE);
-    if (!m || !key0) return res.status(404).end();
+    if (!m || !cfg.key) return res.status(404).end();
     try {
-      const r = await fetch(base0 + '/storage/v1/object/authenticated/' + BUCKET + '/' + f, { headers: headers(key0) });
+      const r = await supabase.readObject(cfg, BUCKET, f);
       if (!r.ok) { res.setHeader('Cache-Control', 'no-store'); return res.status(r.status === 400 || r.status === 404 ? 404 : 502).end(); }
       const buf = Buffer.from(await r.arrayBuffer());
       res.setHeader('Content-Type', MIME[m[1]]);
@@ -58,32 +57,23 @@ module.exports = async function handler(req, res) {
   }
   res.setHeader('Cache-Control', 'no-store');
   // Depuis le site lui-même, ou depuis une preview Vercel du projet (qui n'a pas accès au stockage) : en-têtes CORS.
-  const origin = req.headers.origin;
-  const preview = /^https:\/\/farha-[a-z0-9-]+-maryemayadi05-7793s-projects\.vercel\.app$/.test(origin || '') || origin === 'https://farha-bay.vercel.app';
-  if (preview) { res.setHeader('Access-Control-Allow-Origin', origin); res.setHeader('Access-Control-Allow-Methods', 'POST'); res.setHeader('Access-Control-Allow-Headers', 'Content-Type'); res.setHeader('Vary', 'Origin'); }
+  const preview = previewCors(req, res);
   if (req.method === 'OPTIONS') return res.status(preview ? 204 : 403).end();
-  if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return res.status(405).json({ error: 'Méthode non autorisée' }); }
+  if (!allowMethods(req, res, ['GET', 'POST'])) return;
+  if (!sameOrigin(req, res, { required: true, alsoAllow: isPreviewOrigin })) return;
 
-  if (!origin) return res.status(403).json({ error: 'Origine refusée' });
-  try { if (new URL(origin).host !== req.headers.host && !preview) return res.status(403).json({ error: 'Origine refusée' }); }
-  catch (e) { return res.status(403).json({ error: 'Origine refusée' }); }
+  if (!cfg.ok) return res.status(503).json({ error: 'Service non configuré' });
+  const { base, key } = cfg;
 
-  const base = (process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, '');
-  const key = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
-  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(base) || !key) return res.status(503).json({ error: 'Service non configuré' });
-
-  let body = req.body;
-  if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = null; } }
+  const body = readJson(req);
   const m = body && typeof body.image === 'string' && body.image.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
   if (!m) return res.status(400).json({ error: 'Image invalide' });
   const mime = m[1], buf = Buffer.from(m[2], 'base64');
   if (!buf.length || buf.length > MAX_BYTES) return res.status(413).json({ error: 'Photo trop lourde' });
   if (!looksLike(buf, mime)) return res.status(400).json({ error: 'Image invalide' });
 
-  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'inconnu';
-  const now = Date.now(), list = (recent.get(ip) || []).filter(t => now - t < 10 * 60 * 1000);
-  if (list.length >= MAX_PER_IP_10_MIN) return res.status(429).json({ error: 'Trop de photos envoyées, réessayez plus tard.' });
-  list.push(now); recent.set(ip, list);
+  if (!limit.ok(req)) return res.status(429).json({ error: 'Trop de photos envoyées, réessayez plus tard.' });
+  limit.hit(req);
 
   const path = name(TYPES[mime]);
   try {

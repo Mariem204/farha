@@ -6,6 +6,10 @@
 // Étape 5 : chaque commande de modèle crée aussi son invitation (lien /i/<slug>) :
 //   test gratuit → publiée tout de suite ; commande payante → brouillon, publiée par l'admin.
 
+const text = require('./_lib/text');
+const { allowMethods, sameOrigin, readJson } = require('./_lib/http');
+const supabase = require('./_lib/supabase');
+
 const SUR_MESURE_PRICE = 120;         // Création sur mesure, en DT (170 DT d'origine, -66 % pendant la promo)
 const SUR_MESURE_ORIGINAL = 170;
 const MUSIC_PRICE = 5;               // musique d'ambiance choisie dans le formulaire (+5 DT)
@@ -33,11 +37,8 @@ const FILE_TEMPLATES = {
 const MAX_PER_EMAIL_10_MIN = 5;       // Limite anti-abus
 const KINDS = ['template', 'test', 'sur_mesure'];
 
-function clean(v, max) {
-  if (v == null) return null;
-  const s = String(v).replace(/[\u0000-\u001f\u007f]/g, ' ').trim();
-  return s ? s.slice(0, max) : null;
-}
+// Champs sur une ligne ; vide → null.
+const clean = (v, max) => text.clean(v, max, { nullable: true });
 
 // Détails libres (prénoms, date, lieu…) : uniquement des textes courts, 30 champs au plus.
 function cleanDetails(obj) {
@@ -66,40 +67,18 @@ function randomSuffix() {
   return Array.from(b, x => a[x % a.length]).join('');
 }
 
-function headers(key, extra) {
-  const h = Object.assign({ apikey: key, 'Content-Type': 'application/json' }, extra || {});
-  if (/^eyJ/.test(key)) h.Authorization = 'Bearer ' + key; // ancienne clé JWT service_role
-  return h;
-}
-
-async function rest(base, key, path, opts) {
-  const r = await fetch(base + '/rest/v1/' + path, Object.assign({}, opts, { headers: headers(key, opts && opts.headers) }));
-  const text = await r.text();
-  const data = text ? JSON.parse(text) : null;
-  if (!r.ok) throw Object.assign(new Error((data && data.message) || 'Erreur base de données'), { status: r.status, code: data && data.code });
-  return data;
-}
-
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
-  if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).json({ error: 'Méthode non autorisée' }); }
-
+  if (!allowMethods(req, res, ['POST'])) return;
   // Uniquement depuis le site lui-même (même domaine).
-  const origin = req.headers.origin;
-  if (origin) {
-    try { if (new URL(origin).host !== req.headers.host) return res.status(403).json({ error: 'Origine refusée' }); }
-    catch (e) { return res.status(403).json({ error: 'Origine refusée' }); }
-  }
+  if (!sameOrigin(req, res)) return;
 
-  // Tolère les petites erreurs de saisie dans Vercel : espaces, « / » final, « /rest/v1 ».
-  const base = (process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, '');
-  const key = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
-  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(base) || !key) {
-    return res.status(503).json({ error: 'Service non configuré', manque: [!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(base) && 'SUPABASE_URL', !key && 'SUPABASE_SERVICE_ROLE_KEY'].filter(Boolean) });
-  }
+  const cfg = supabase.config();
+  if (!cfg.ok) return res.status(503).json({ error: 'Service non configuré', manque: cfg.missing });
+  const { base, key } = cfg;
+  const rest = (path, opts) => supabase.rest(cfg, path, opts);
 
-  let body = req.body;
-  if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = null; } }
+  const body = readJson(req);
   if (!body || typeof body !== 'object') return res.status(400).json({ error: 'Requête invalide' });
   if (JSON.stringify(body).length > 20000) return res.status(413).json({ error: 'Requête trop volumineuse' });
 
@@ -113,14 +92,14 @@ module.exports = async function handler(req, res) {
   };
   if (!kind) return res.status(400).json({ error: 'Type de commande invalide' });
   if (!customer.name || customer.name.length < 2) return res.status(400).json({ error: 'Nom manquant' });
-  if (!customer.email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(customer.email)) return res.status(400).json({ error: 'E-mail invalide' });
+  if (!customer.email || !text.EMAIL_RE.test(customer.email)) return res.status(400).json({ error: 'E-mail invalide' });
   const details = cleanDetails(body.details);
 
   let step = 'limite';  // étape en cours, renvoyée en cas d'erreur pour faciliter le diagnostic
   try {
     // Limite : 5 commandes par e-mail sur 10 minutes.
     const since = new Date(Date.now() - 10 * 60 * 1000).toISOString();
-    const recent = await rest(base, key,
+    const recent = await rest(
       'orders?select=id&customer_email=ilike.' + encodeURIComponent(customer.email.replace(/[%_*,()]/g, '')) +
       '&created_at=gte.' + encodeURIComponent(since));
     if (recent.length >= MAX_PER_EMAIL_10_MIN) return res.status(429).json({ error: 'Trop de demandes, réessayez plus tard.' });
@@ -135,7 +114,7 @@ module.exports = async function handler(req, res) {
       const slug = clean(body.template_slug, 40);
       if (!slug || !/^[a-zA-Z0-9-]{2,40}$/.test(slug)) return res.status(400).json({ error: 'Modèle invalide' });
       step = 'modele';
-      const rows = await rest(base, key,
+      const rows = await rest(
         'templates?select=id,name,price_dt,status,category:categories(name,default_price_dt,is_active)&slug=eq.' + encodeURIComponent(slug));
       template = rows[0];
       const file = !template && FILE_TEMPLATES[slug];
@@ -159,7 +138,7 @@ module.exports = async function handler(req, res) {
     const music = kind === 'template' && details.music_type ? MUSIC_PRICE : 0;
     if (kind === 'template') { details.prix_modele = String(unit); details.supplement_musique = String(music); details.prix_total = String(unit + music); }
     step = 'commande';
-    const [order] = await rest(base, key, 'orders?select=id,reference,total_dt', {
+    const [order] = await rest('orders?select=id,reference,total_dt', {
       method: 'POST',
       headers: { Prefer: 'return=representation' },
       body: JSON.stringify({
@@ -174,12 +153,12 @@ module.exports = async function handler(req, res) {
       })
     });
     step = 'article';
-    await rest(base, key, 'order_items', {
+    await rest('order_items', {
       method: 'POST',
       headers: { Prefer: 'return=minimal' },
       body: JSON.stringify({ order_id: order.id, template_id: template ? template.id : null, label, unit_price_dt: unit, quantity: 1, details })
     });
-    if (music) await rest(base, key, 'order_items', {
+    if (music) await rest('order_items', {
       method: 'POST',
       headers: { Prefer: 'return=minimal' },
       body: JSON.stringify({ order_id: order.id, template_id: null, label: 'Musique d’ambiance', unit_price_dt: music, quantity: 1, details: { music_type: details.music_type } })
@@ -193,7 +172,7 @@ module.exports = async function handler(req, res) {
       const slugStart = slugBase([data.bride, data.groom].filter(Boolean).join(' ')) || 'invitation';
       for (let i = 0; i < 3 && !invitation; i++) {
         try {
-          [invitation] = await rest(base, key, 'invitations?select=slug,status', {
+          [invitation] = await rest('invitations?select=slug,status', {
             method: 'POST',
             headers: { Prefer: 'return=representation' },
             body: JSON.stringify({ slug: slugStart + '-' + randomSuffix(), order_id: order.id, template_id: template.id, data, status })
@@ -208,10 +187,10 @@ module.exports = async function handler(req, res) {
       INVITATION_FIELDS.forEach(k => { if (details[k]) data[k] = details[k]; });
       const kslug = (slugBase([data.bride, data.groom].filter(Boolean).join(' ')) || 'invitation') + '-' + randomSuffix();
       const put = () => fetch(base + '/storage/v1/object/invitation-keys/' + kslug + '.json', { method: 'POST',
-        headers: headers(key, { 'Content-Type': 'application/json', 'x-upsert': 'false' }), body: JSON.stringify({ order_id: order.id, data, created: new Date().toISOString() }) });
+        headers: supabase.jsonHeaders(key, { 'x-upsert': 'false' }), body: JSON.stringify({ order_id: order.id, data, created: new Date().toISOString() }) });
       let r = await put();
       if (!r.ok && /bucket/i.test(await r.text())) {
-        await fetch(base + '/storage/v1/bucket', { method: 'POST', headers: headers(key), body: JSON.stringify({ id: 'invitation-keys', name: 'invitation-keys', public: false, file_size_limit: 65536 }) });
+        await fetch(base + '/storage/v1/bucket', { method: 'POST', headers: supabase.jsonHeaders(key), body: JSON.stringify({ id: 'invitation-keys', name: 'invitation-keys', public: false, file_size_limit: 65536 }) });
         r = await put();
       }
       if (r.ok) invitation = { slug: kslug, status: kind === 'test' ? 'published' : 'draft' };

@@ -17,15 +17,12 @@ function bank() {
 // Téléphone et WhatsApp de l'équipe, affichés en signature de l'e-mail client.
 const PHONE = '+216 92 891 770';
 const MAX_PER_IP_10_MIN = 5; // limite anti-abus (par instance serveur)
-const recent = new Map();
 
-function clean(v, max) {
-  if (v == null) return '';
-  return String(v).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
-}
-function esc(s) {
-  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
+const { clean, esc, EMAIL_RE } = require('./_lib/text');
+const { allowMethods, sameOrigin, readJson, rateLimit } = require('./_lib/http');
+const brevo = require('./_lib/brevo');
+
+const limit = rateLimit(MAX_PER_IP_10_MIN);
 function money(v) {
   const n = Number(v);
   return Number.isFinite(n) && n >= 0 && n <= 10000 ? Math.round(n * 1000) / 1000 : null;
@@ -54,11 +51,7 @@ function text(title, intro, rows, outro, box) {
 }
 
 async function send(key, sender, to, replyTo, subject, html, txt) {
-  const r = await fetch('https://api.brevo.com/v3/smtp/email', {
-    method: 'POST',
-    headers: { 'api-key': key, 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({ sender: { name: 'Farha', email: sender }, to: [to], replyTo, subject, htmlContent: html, textContent: txt })
-  });
+  const r = await brevo.sendMail(key, { sender, to: [to], replyTo, subject, html, text: txt });
   if (!r.ok) {
     const t = await r.text();
     let code = null, message = null; try { const j = JSON.parse(t); code = j.code || null; message = String(j.message || '').slice(0, 160) || null; } catch (e) {}
@@ -99,28 +92,24 @@ async function sendWhatsApp(phone) {
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
-  if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).json({ error: 'Méthode non autorisée' }); }
-
+  if (!allowMethods(req, res, ['POST'])) return;
   // Uniquement depuis le site lui-même (même domaine).
-  const origin = req.headers.origin;
-  if (!origin) return res.status(403).json({ error: 'Origine refusée' });
-  try { if (new URL(origin).host !== req.headers.host) return res.status(403).json({ error: 'Origine refusée' }); }
-  catch (e) { return res.status(403).json({ error: 'Origine refusée' }); }
+  if (!sameOrigin(req, res, { required: true })) return;
 
+  // Clé lue telle quelle (non nettoyée) : le diagnostic ci-dessous signale les espaces en trop.
   const key = process.env.BREVO_API_KEY || '';
-  const sender = process.env.FARHA_SENDER_EMAIL || 'farhacontact0@gmail.com';
-  const admin = process.env.FARHA_ADMIN_EMAIL || 'farhacontact0@gmail.com';
+  const sender = brevo.senderEmail();
+  const admin = brevo.adminEmail();
   if (!key) return res.status(503).json({ error: 'Envoi d’e-mails non configuré' });
 
-  let body = req.body;
-  if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = null; } }
+  const body = readJson(req);
   if (!body || typeof body !== 'object') return res.status(400).json({ error: 'Requête invalide' });
   if (JSON.stringify(body).length > 12000) return res.status(413).json({ error: 'Requête trop volumineuse' });
 
   const c = body.customer || {}, o = body.order || {};
   const customer = { name: clean(c.name, 120), email: clean(c.email, 160), phone: clean(c.phone, 40), address: clean(c.address, 300) };
   if (customer.name.length < 2) return res.status(400).json({ error: 'Nom manquant' });
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(customer.email)) return res.status(400).json({ error: 'E-mail invalide' });
+  if (!EMAIL_RE.test(customer.email)) return res.status(400).json({ error: 'E-mail invalide' });
   const order = {
     reference: clean(body.reference, 40), model: clean(o.model, 120), names: clean(o.names, 160), date: clean(o.date, 80), eventDate: clean(o.event_date, 60),
     category: clean(o.category, 40), place: clean(o.place, 200), music: clean(o.music, 120), base: money(o.base), musicPrice: money(o.music_price), total: money(o.total)
@@ -134,10 +123,8 @@ module.exports = async function handler(req, res) {
     (/^#i=[A-Za-z0-9_-]+$/.test(u.hash) || (!u.hash && !u.search && /^\/(mariage|henna|wteya|hammam|fiancailles|anniversaire|baby-shower|bridal-party|tahara|soutenance|naissance|fete)-[a-z0-9-]{1,80}$/.test(u.pathname))); } catch (e) {}
 
   // Limite comptée uniquement sur les demandes valides.
-  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'inconnu';
-  const now = Date.now(), list = (recent.get(ip) || []).filter(t => now - t < 10 * 60 * 1000);
-  if (list.length >= MAX_PER_IP_10_MIN) return res.status(429).json({ error: 'Trop de demandes, réessayez plus tard.' });
-  list.push(now); recent.set(ip, list);
+  if (!limit.ok(req)) return res.status(429).json({ error: 'Trop de demandes, réessayez plus tard.' });
+  limit.hit(req);
 
   // Date et heure de la commande (heure de Tunis).
   const placedAt = new Date().toLocaleString('fr-FR', { timeZone: 'Africa/Tunis', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });

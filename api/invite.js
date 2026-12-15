@@ -8,9 +8,9 @@ const BUCKET = 'invitation-links';
 const SLUG_RE = /^(mariage|henna|wteya|hammam|fiancailles|anniversaire|baby-shower|bridal-party|tahara|soutenance|naissance|fete)-[a-z0-9-]{1,80}$/;
 const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 
-function headers(key) { const h = { apikey: key }; if (/^eyJ/.test(key)) h.Authorization = 'Bearer ' + key; return h; }
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n);
+const { clean, esc } = require('./_lib/text');
+const { queryParam } = require('./_lib/http');
+const supabase = require('./_lib/supabase');
 
 // Titre de l'aperçu selon la collection (préfixe du lien) et les prénoms.
 function title(kind, d) {
@@ -52,7 +52,7 @@ const FIXES = {
 };
 
 module.exports = async function handler(req, res) {
-  const s = String((req.query && req.query.s) || new URL(req.url, 'https://x').searchParams.get('s') || '');
+  const s = queryParam(req, 's');
   const host = String(req.headers.host || 'www.invitation-digitale.tn');
   const site = 'https://' + host;
   let page;
@@ -63,11 +63,10 @@ module.exports = async function handler(req, res) {
   } catch (e) { console.error('invite: page', e.message); res.setHeader('Location', '/'); return res.status(302).end(); }
 
   let code = '', d = {}, created = '';
-  const base = (process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, '');
-  const key = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
-  if (SLUG_RE.test(s) && /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(base) && key) {
+  const cfg = supabase.config();
+  if (SLUG_RE.test(s) && cfg.ok) {
     try {
-      const r = await fetch(base + '/storage/v1/object/authenticated/' + BUCKET + '/' + s + '.json', { headers: headers(key) });
+      const r = await supabase.readObject(cfg, BUCKET, s + '.json');
       if (r.ok) {
         const j = JSON.parse(await r.text());
         if (j && /^[A-Za-z0-9_-]{10,12000}$/.test(j.i || '')) {

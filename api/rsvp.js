@@ -9,27 +9,16 @@ const MAX_PER_IP_10_MIN = 8;
 // Adresse de réception choisie par les mariés pour une invitation précise (clé du lien → e-mail), à la place de celle de la commande.
 const RSVP_TO = { 'rania-hamza-ej2zzw': 'hamzabibani@yahoo.com' };
 const MAX_PER_INVITATION = 500;
-const recent = new Map();
 
-function clean(v, max) {
-  if (v == null) return '';
-  return String(v).replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').trim().slice(0, max);
-}
-function esc(s) {
-  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
-function headers(key, extra) {
-  const h = Object.assign({ apikey: key, 'Content-Type': 'application/json' }, extra || {});
-  if (/^eyJ/.test(key)) h.Authorization = 'Bearer ' + key;
-  return h;
-}
-async function rest(base, key, path, opts) {
-  const r = await fetch(base + '/rest/v1/' + path, Object.assign({}, opts, { headers: headers(key, opts && opts.headers) }));
-  const t = await r.text();
-  const data = t ? JSON.parse(t) : null;
-  if (!r.ok) throw Object.assign(new Error((data && data.message) || 'Erreur base de données'), { status: r.status });
-  return data;
-}
+const text = require('./_lib/text');
+const { esc, EMAIL_RE } = text;
+const { allowMethods, sameOrigin, readJson, rateLimit } = require('./_lib/http');
+const supabase = require('./_lib/supabase');
+const brevo = require('./_lib/brevo');
+
+const limit = rateLimit(MAX_PER_IP_10_MIN);
+// Nom et mot de l'invité : les retours à la ligne sont gardés.
+const clean = (v, max) => text.clean(v, max, { keep: 'newlines' });
 function when(iso) {
   try { return new Date(iso).toLocaleString('fr-FR', { timeZone: 'Africa/Tunis', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
   catch (e) { return ''; }
@@ -78,22 +67,15 @@ function mail(title, latest, rows) {
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
-  if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).json({ error: 'Méthode non autorisée' }); }
-  const origin = req.headers.origin;
-  if (!origin) return res.status(403).json({ error: 'Origine refusée' });
-  try { if (new URL(origin).host !== req.headers.host) return res.status(403).json({ error: 'Origine refusée' }); }
-  catch (e) { return res.status(403).json({ error: 'Origine refusée' }); }
+  if (!allowMethods(req, res, ['POST'])) return;
+  if (!sameOrigin(req, res, { required: true })) return;
+  if (!limit.ok(req)) return res.status(429).json({ error: 'Trop de réponses, réessayez plus tard.' });
 
-  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'inconnu', now = Date.now();
-  const hits = (recent.get(ip) || []).filter(t => now - t < 10 * 60 * 1000);
-  if (hits.length >= MAX_PER_IP_10_MIN) return res.status(429).json({ error: 'Trop de réponses, réessayez plus tard.' });
+  const cfg = supabase.config();
+  if (!cfg.ok) return res.status(503).json({ error: 'Service non configuré' });
+  const rest = (path, opts) => supabase.rest(cfg, path, opts);
 
-  const base = (process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, '');
-  const key = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
-  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(base) || !key) return res.status(503).json({ error: 'Service non configuré' });
-
-  let body = req.body;
-  if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = null; } }
+  const body = readJson(req);
   if (!body || typeof body !== 'object' || JSON.stringify(body).length > 4000) return res.status(400).json({ error: 'Requête invalide' });
   const slug = clean(body.key, 80).toLowerCase();
   const name = clean(body.name, 120);
@@ -108,40 +90,34 @@ module.exports = async function handler(req, res) {
   if (typeof body.attending !== 'boolean') return res.status(400).json({ error: 'Réponse manquante' });
 
   try {
-    let [inv] = await rest(base, key, 'invitations?select=slug,status,order_id,data&slug=eq.' + encodeURIComponent(slug) + '&limit=1');
+    let [inv] = await rest('invitations?select=slug,status,order_id,data&slug=eq.' + encodeURIComponent(slug) + '&limit=1');
     if (!inv) {
       // modèle en fichier : clé gardée dans le stockage par /api/orders
-      const h = { apikey: key }; if (/^eyJ/.test(key)) h.Authorization = 'Bearer ' + key;
-      const r = await fetch(base + '/storage/v1/object/authenticated/invitation-keys/' + slug + '.json', { headers: h });
+      const r = await supabase.readObject(cfg, 'invitation-keys', slug + '.json');
       if (r.ok) { const j = JSON.parse(await r.text()); if (j && j.order_id) inv = { slug, status: 'published', order_id: j.order_id, data: j.data || {} }; }
     }
     if (!inv || inv.status === 'disabled') return res.status(404).json({ error: 'Invitation inconnue' });
-    const count = await rest(base, key, 'rsvps?select=id&invitation_slug=eq.' + encodeURIComponent(slug) + '&limit=' + (MAX_PER_INVITATION + 1));
+    const count = await rest('rsvps?select=id&invitation_slug=eq.' + encodeURIComponent(slug) + '&limit=' + (MAX_PER_INVITATION + 1));
     if (count.length >= MAX_PER_INVITATION) return res.status(429).json({ error: 'Nombre maximum de réponses atteint' });
-    hits.push(now); recent.set(ip, hits);
-    await rest(base, key, 'rsvps', { method: 'POST', headers: { Prefer: 'return=minimal' },
+    limit.hit(req);
+    await rest('rsvps', { method: 'POST', headers: { Prefer: 'return=minimal' },
       body: JSON.stringify({ invitation_slug: slug, guest_name: name, attending: body.attending, message: message || null }) });
 
     // E-mail au client (l'enregistrement reste fait même si l'envoi échoue).
     let mailed = false;
     try {
-      const brevo = (process.env.BREVO_API_KEY || '').trim();
-      const [order] = inv.order_id ? await rest(base, key, 'orders?select=customer_email,customer_name&id=eq.' + encodeURIComponent(inv.order_id) + '&limit=1') : [];
+      const brevoKey = brevo.brevoKey();
+      const [order] = inv.order_id ? await rest('orders?select=customer_email,customer_name&id=eq.' + encodeURIComponent(inv.order_id) + '&limit=1') : [];
       const to = RSVP_TO[slug] || (order && order.customer_email);
-      if (brevo && to && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) {
-        const rows = await rest(base, key, 'rsvps?select=guest_name,attending,message,created_at&invitation_slug=eq.' + encodeURIComponent(slug) + '&order=created_at.asc&limit=' + MAX_PER_INVITATION);
+      if (brevoKey && to && EMAIL_RE.test(to)) {
+        const rows = await rest('rsvps?select=guest_name,attending,message,created_at&invitation_slug=eq.' + encodeURIComponent(slug) + '&order=created_at.asc&limit=' + MAX_PER_INVITATION);
         const latest = rows[rows.length - 1] || { guest_name: name, attending: body.attending, message, created_at: new Date().toISOString() };
         const d = inv.data || {}, who = /^\d{1,3}$/.test(String(d.groom || '')) ? d.bride + ' (' + d.groom + ' ans)' : [d.bride, d.groom].filter(Boolean).join(' & ');
         const title = 'Réponses à votre invitation' + (who ? ' · ' + who : '');
         const m = mail(title, latest, rows);
-        const sender = (process.env.FARHA_SENDER_EMAIL || 'farhacontact0@gmail.com').trim();
-        const r = await fetch('https://api.brevo.com/v3/smtp/email', {
-          method: 'POST',
-          headers: { 'api-key': brevo, 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ sender: { name: 'Farha', email: sender }, to: [{ email: to, name: order.customer_name || undefined }],
+        const r = await brevo.sendMail(brevoKey, { to: [{ email: to, name: (order && order.customer_name) || undefined }],
             subject: 'Farha · ' + name + (mot ? ' vous a laissé un mot 💌' : guess ? ' vous a laissé un mot (' + (guess === 'garcon' ? 'garçon 💙' : 'fille 💗') + ')' : body.attending ? ' arrive ✅' : ' ne peut pas venir ❌') + ' (' + rows.length + ' réponse' + (rows.length > 1 ? 's' : '') + ')',
-            htmlContent: m.html, textContent: m.txt })
-        });
+            html: m.html, text: m.txt });
         mailed = r.ok;
         if (!r.ok) console.error('rsvp: brevo', r.status, (await r.text()).slice(0, 200));
       }

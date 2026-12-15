@@ -9,34 +9,27 @@
 const MAX_PER_IP_10_MIN = 5;
 const MAX_IMAGES = 4;
 const MAX_IMAGE_BYTES = 1200 * 1024;
-const recent = new Map();
 
-function clean(v, max) {
-  if (v == null) return '';
-  return String(v).replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').trim().slice(0, max);
-}
-function esc(s) {
-  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
+const text = require('./_lib/text');
+const { esc, EMAIL_RE } = text;
+const { allowMethods, sameOrigin, readJson, rateLimit } = require('./_lib/http');
+const brevo = require('./_lib/brevo');
+
+const limit = rateLimit(MAX_PER_IP_10_MIN);
+// Champs du formulaire : les retours à la ligne sont gardés.
+const clean = (v, max) => text.clean(v, max, { keep: 'newlines' });
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
-  if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).json({ error: 'Méthode non autorisée' }); }
-  const origin = req.headers.origin;
-  if (!origin) return res.status(403).json({ error: 'Origine refusée' });
-  try { if (new URL(origin).host !== req.headers.host) return res.status(403).json({ error: 'Origine refusée' }); }
-  catch (e) { return res.status(403).json({ error: 'Origine refusée' }); }
+  if (!allowMethods(req, res, ['POST'])) return;
+  if (!sameOrigin(req, res, { required: true })) return;
+  if (!limit.ok(req)) return res.status(429).json({ error: 'Trop de demandes, réessayez plus tard.' });
 
-  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'inconnu', now = Date.now();
-  const hits = (recent.get(ip) || []).filter(t => now - t < 10 * 60 * 1000);
-  if (hits.length >= MAX_PER_IP_10_MIN) return res.status(429).json({ error: 'Trop de demandes, réessayez plus tard.' });
-
-  const key = (process.env.BREVO_API_KEY || '').trim();
+  const key = brevo.brevoKey();
   const waKey = (process.env.CALLMEBOT_API_KEY || '').trim();
   if (!key && !waKey) return res.status(503).json({ error: 'Service non configuré' });
 
-  let body = req.body;
-  if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = null; } }
+  const body = readJson(req);
   if (!body || typeof body !== 'object') return res.status(400).json({ error: 'Requête invalide' });
 
   const f = {
@@ -46,7 +39,7 @@ module.exports = async function handler(req, res) {
   };
   const missing = Object.keys(f).filter(k => !f[k]);
   if (missing.length) return res.status(400).json({ error: 'Champs manquants', champs: missing });
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email)) return res.status(400).json({ error: 'E-mail invalide' });
+  if (!EMAIL_RE.test(f.email)) return res.status(400).json({ error: 'E-mail invalide' });
   // numéro tunisien : 8 chiffres (l'indicatif 216 / 00216 est accepté)
   let digits = f.whatsapp.replace(/\D/g, '');
   if (/^00216\d{8}$/.test(digits)) digits = digits.slice(5); else if (/^216\d{8}$/.test(digits)) digits = digits.slice(3);
@@ -88,17 +81,11 @@ module.exports = async function handler(req, res) {
     'Images d’inspiration : ' + (attachment.length ? attachment.length + ' (dans l’e-mail)' : 'aucune'),
     'Répondre : ' + wa].join('\n');
 
-  hits.push(now); recent.set(ip, hits);
+  limit.hit(req);
   const sendMail = async () => {
     if (!key) return false;
-    const sender = (process.env.FARHA_SENDER_EMAIL || 'farhacontact0@gmail.com').trim();
-    const admin = (process.env.FARHA_ADMIN_EMAIL || 'farhacontact0@gmail.com').trim();
-    const payload = { sender: { name: 'Farha', email: sender }, to: [{ email: admin }], replyTo: { email: f.email, name: f.client },
-      subject: 'Farha · Nouvelle demande — ' + f.names + ' (' + f.event + ')', htmlContent: html, textContent: txt };
-    if (attachment.length) payload.attachment = attachment;
-    const r = await fetch('https://api.brevo.com/v3/smtp/email', {
-      method: 'POST', headers: { 'api-key': key, 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload)
-    });
+    const r = await brevo.sendMail(key, { to: [{ email: brevo.adminEmail() }], replyTo: { email: f.email, name: f.client },
+      subject: 'Farha · Nouvelle demande — ' + f.names + ' (' + f.event + ')', html, text: txt, attachment });
     if (!r.ok) console.error('idea: brevo', r.status, (await r.text()).slice(0, 200));
     return r.ok;
   };
