@@ -141,6 +141,11 @@
   "rewrites": [
     {
       "source": "/invitation/tadhkira-dhahab",
+      "has": [{ "type": "header", "key": "user-agent", "value": "(?i).*(whatsapp|facebookexternalhit|facebot|telegrambot|twitterbot|linkedinbot|slackbot|discordbot|skypeuripreview|viber).*" }],
+      "destination": "/perso/tadhkira-dhahab-og.html"
+    },
+    {
+      "source": "/invitation/tadhkira-dhahab",
       "destination": "/perso/tadhkira-dhahab.html"
     },
     {
