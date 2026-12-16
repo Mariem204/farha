@@ -412,7 +412,6 @@ var CONFIG = {
   lieuDesc   : "فضاء للكتاب والفنّ والثقافة، في قلب ميتيال فيل.",
   lieuBadge  : "AL KITAB",
   maps       : "https://www.google.com/maps/search/?api=1&query=Librairie+Al+Kitab+Mutuelleville+Tunis",
-  whatsapp   : "216XXXXXXXX",
   limite     : "18 ديسمبر 2026",
   limiteFr   : "Merci de confirmer votre présence avant le 18 décembre 2026",
   bio        : "يوقّع كتابه الأوّل «تذكرة ذهاب» – سيرة طفولة تونسيّة ورحلة من الخوف نحو الأمل.",
@@ -461,9 +460,14 @@ tick();setInterval(tick,1000);
     var a=pre.value.trim().replace(/\s+/g," ");
     pre.classList.toggle("err",!a);
     if(!a){m.className="rmsg";m.textContent="الرجاء كتابة الاسم واللقب · Merci d’indiquer votre nom et prénom";return}
-    var t=(v==="1"?"✓ سأكون حاضرًا":"✕ أعتذر عن الحضور")+" — "+a+"\n«"+CONFIG.livre+"» · "+CONFIG.dateTxt;
-    window.open("https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(t),"_blank","noopener");
-    m.className="rmsg ok";m.textContent=v==="1"?"شكرًا "+a.split(" ")[0]+" ، في انتظاركم 🤍":"شكرًا "+a.split(" ")[0]+" على الردّ 🤍";});})();
+    if(a.length<2){pre.classList.add("err");m.className="rmsg";m.textContent="الرجاء كتابة الاسم واللقب · Merci d’indiquer votre nom et prénom";return}
+    var btn=q("#rSend");if(btn.disabled)return;btn.disabled=true;btn.style.opacity=".6";m.className="rmsg ok";m.textContent="جارٍ الإرسال…";
+    function done(ok){btn.disabled=false;btn.style.opacity="";
+      if(!ok){m.className="rmsg";m.textContent="لم يصل التأكيد، الرجاء إعادة المحاولة · Réessayez s’il vous plaît";return}
+      m.className="rmsg ok";m.textContent=v==="1"?"شكرًا "+a.split(" ")[0]+" ، في انتظاركم 🤍":"شكرًا "+a.split(" ")[0]+" على الردّ 🤍";}
+    fetch("/api/perso-message",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({page:"tadhkira-dhahab",name:a,attending:v==="1",message:""})})
+      .then(function(r){done(r.ok)}).catch(function(){done(false)});});})();
 
 /* ---- reveal ---- */
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}})},
