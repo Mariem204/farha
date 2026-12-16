@@ -65,6 +65,9 @@
   // ----- Meta Pixel (une seule fois, après accord) -----
   var pixelLoaded = false;
   function startPixel() {
+    // déjà installé dans le <head> de la page d'accueil (consentement bloqué) : il suffit de l'accorder,
+    // les événements retenus (PageView) partent alors.
+    if (window.__farhaPixelHead) pixelLoaded = true;
     if (!pixelLoaded) {
       pixelLoaded = true;
       // code de base fourni par Meta
