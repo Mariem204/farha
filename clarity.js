@@ -16,7 +16,7 @@
   'use strict';
   var ID = 'z9c8rjwlil';
   var GA_ID = 'G-90JYT5NF8J'; // Google Analytics 4 · propriété « Farha Digital invitation »
-  var PIXEL_ID = '1466135665587903'; // Meta Pixel (Facebook / Instagram) · mêmes règles que Clarity et GA
+  var PIXEL_ID = '1128033920213148'; // Meta Pixel (Facebook / Instagram) · mêmes règles que Clarity et GA
   if (window.__farhaClarity) return; // déjà chargé
   window.__farhaClarity = true;
 
