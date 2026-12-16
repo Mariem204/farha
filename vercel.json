@@ -59,6 +59,10 @@
   ],
   "rewrites": [
     {
+      "source": "/invitation/tadhkira-dhahab",
+      "destination": "/perso/tadhkira-dhahab.html"
+    },
+    {
       "source": "/invitation/houssem-et-amel",
       "destination": "/perso/houssem-et-amel.html"
     },
