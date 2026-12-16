@@ -13,6 +13,20 @@
 <meta property="og:image" content="https://www.invitation-digitale.tn/favicon/web-app-manifest-512x512.png">
 <link rel="canonical" href="https://www.invitation-digitale.tn/">
 <link rel="preload" as="image" href="/media/x/b9b586c6595c65.webp" fetchpriority="high"><script src="/clarity.js" defer></script>
+<!-- Meta Pixel Code : visible par Meta, mais aucun événement envoyé avant « Accepter » (consent revoke) -->
+<script>
+(function(){
+  if (!/^(www\.)?(farha\.tn|farha-bay\.vercel\.app|invitation-digitale\.tn)$/i.test(location.hostname)) return;
+  if (!/^\/(index\.html)?$/.test(location.pathname) || /^#i=/.test(location.hash)) return; // jamais sur les invitations des invités
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  var c=null; try{ c=localStorage.getItem('farha-consent-analytics'); }catch(e){}
+  fbq('consent', c==='granted' ? 'grant' : 'revoke');
+  fbq('init', '1466135665587903');
+  fbq('track', 'PageView');
+  window.__farhaPixelHead = true;
+})();
+</script>
+<!-- End Meta Pixel Code -->
 <!-- Farha : suivi des actions importantes dans Google Analytics -->
 <script>
 (function(){
