@@ -31,6 +31,7 @@
   {id:'fiancailles-voilee',name:'Vert & marron · voilée',category:'Fiançailles',color:'#6f8456',file:'templates/fiancailles-voilee.html',preview:'templates/apercus/fiancailles-voilee.webp',description:'Version avec la fiancée voilée : rideaux verts et lustre, bague dans son écrin, calendrier, programme de la soirée, compte à rebours et réponses des invités.'},
   {id:'fiancailles-roses',name:'Écrin de roses',category:'Fiançailles',color:'#8c1c26',file:'templates/fiancailles-roses.html',preview:'templates/apercus/fiancailles-roses.webp',description:'Un écrin de velours rouge qui s’ouvre au cadenas en cœur, la bague qui s’envole, roses et pétales, compte à rebours doré, programme sur une branche fleurie et réponses des invités.'},
   {id:'single-bye-bye',name:'Single bye bye',category:'Bridal party',color:'#e8749a',file:'templates/single-bye-bye.html',preview:'templates/apercus/single-bye-bye.webp',description:'Ballons « bride to be », la mariée et ses copines illustrées, dress code rose, programme de la soirée, carte, compte à rebours et réponses des invitées.'},
+  {id:'tadhkira-dhahab',name:'Tadhkira Dhahab · Signature de livre',category:'Business',color:'#7a1d22',file:'templates/vitrine/tadhkira-dhahab.html',preview:'templates/apercus/tadhkira-dhahab.webp',readonly:true,description:'Création sur mesure pour la présentation et la signature d’un livre : rideau rouge, billet « save the date », compte à rebours, lieu avec la carte et confirmation de présence.'},
   {id:'carthage',name:'Carthage',category:'Mariage',color:'#6A2525',file:'templates/carthage.html',preview:'templates/apercus/carthage.webp',description:'Sceau de Tanit à briser, parchemin d’Élyssa, éléphants d’Hannibal, galère punique, date dorée à gratter et un mot pour les mariés.'}
  ];
  var ready={},H=window.FARHA_TPL_HISTORY||{};
@@ -44,7 +45,7 @@
  LIST.forEach(function(n){
   fetch(n.file,{cache:'no-store'}).then(function(r){return r.ok?r.text():Promise.reject(r.status)}).then(function(html){
    if(templates.some(function(x){return x.id===n.id&&x.custom}))return; // déjà fourni par l'admin
-   var t={id:n.id,name:n.name,category:n.category,color:n.color,style:'editorial',base:'editorial',createdAt:born(n,LIST.indexOf(n)),description:n.description,hasPreviewImage:!!n.preview};
+   var t={id:n.id,name:n.name,category:n.category,color:n.color,style:'editorial',base:'editorial',createdAt:born(n,LIST.indexOf(n)),description:n.description,hasPreviewImage:!!n.preview,readonly:!!n.readonly};
    farhaRegisterCustom(t,html);
    if(n.preview&&typeof previewMarkup!=='undefined')previewMarkup[n.id]='<img class="card-shot" alt="" loading="lazy" src="'+n.preview+'">';
    ready[n.id]=t;ensure();renderCatalog();if(window.farhaGuestPending)farhaGuestPending();
