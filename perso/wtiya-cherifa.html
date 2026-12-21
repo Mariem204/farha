@@ -39,7 +39,7 @@ body{
 img{display:block;max-width:100%;height:auto}
 h1,h2,h3{margin:0;font-weight:400}
 .wrap{max-width:600px;margin:0 auto;padding:0 24px;position:relative;z-index:2}
-.caps{font-family:'Amiri',serif;font-size:clamp(1.05rem,4.6vw,1.3rem);letter-spacing:.12em;color:#9a6b3f}
+.caps{font-family:'Amiri',serif;font-size:clamp(1.05rem,4.6vw,1.3rem);letter-spacing:0;color:#9a6b3f}
 .rv{opacity:0;transform:translateY(26px);transition:opacity 1s cubic-bezier(.2,.7,.3,1),transform 1s cubic-bezier(.2,.7,.3,1)}
 .rv.in{opacity:1;transform:none}
 .d1{transition-delay:.14s}.d2{transition-delay:.28s}.d3{transition-delay:.42s}
@@ -60,13 +60,13 @@ h1,h2,h3{margin:0;font-weight:400}
   background:radial-gradient(ellipse at 50% 62%,rgba(255,232,190,.30),rgba(255,226,170,.10) 46%,transparent 72%)}
 .hero .vignette{position:absolute;inset:0;z-index:2;pointer-events:none;
   background:radial-gradient(ellipse at 50% 55%,transparent 42%,rgba(40,6,12,.42) 100%)}
-.hero .inside{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;z-index:4;padding:40% 11% 0}
+.hero .inside{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;z-index:4;padding:45% 11% 0}
 .hero .titre{font-family:'Gulzar','Aref Ruqaa',serif;font-weight:400;font-size:clamp(1.9rem,9vw,2.8rem);line-height:2.1;
   background:linear-gradient(180deg,#f7e4b0 0%,#e2c379 40%,#b98a3f 70%,#f3dca6 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 2px 6px rgba(0,0,0,.55))}
 .hero .name{font-family:'Aref Ruqaa',serif;font-weight:700;font-size:clamp(1.8rem,8.4vw,2.6rem);color:var(--gold-l);line-height:1.6;text-shadow:0 2px 16px rgba(0,0,0,.7)}
-.hero .heure{font-family:'Jost',sans-serif;font-size:.72rem;letter-spacing:.34em;color:var(--gold-l);margin-top:8px;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.hero .heure{font-family:'Amiri',serif;font-size:1.02rem;letter-spacing:0;color:var(--gold-l);margin-top:8px;text-shadow:0 2px 10px rgba(0,0,0,.7)}
 .hero .date{font-family:'Jost',sans-serif;font-size:.72rem;letter-spacing:.34em;color:var(--gold-l);margin-top:10px;direction:ltr;text-shadow:0 2px 10px rgba(0,0,0,.7)}
 .hero .tilt{height:clamp(54px,9vh,76px);width:auto;margin-top:16px;transform:rotate(-13deg);opacity:.92;
   filter:drop-shadow(0 6px 10px rgba(0,0,0,.45));animation:tiltf 7s ease-in-out infinite}
@@ -150,8 +150,8 @@ h1,h2,h3{margin:0;font-weight:400}
 .beige .choices label.on{background:#7a1327;color:#f6ecd9;border-color:#7a1327}
 /* cadre doré autour du compte à rebours */
 .frame-wrap{position:relative;width:min(300px,80%);margin:0 auto 6px}
-.frame-wrap img{width:100%}
-.frame-wrap .in-f{position:absolute;left:19.5%;top:15%;width:62.4%;height:53.7%;display:grid;place-items:center;overflow:hidden;border-radius:50%/50%;background:#efe1c8}
+.frame-wrap>img{width:100%;position:relative;z-index:2;pointer-events:none}
+.frame-wrap .in-f{position:absolute;left:19.5%;top:15%;width:62.4%;height:53.7%;display:grid;place-items:center;overflow:hidden;border-radius:50%/50%;background:#efe1c8;z-index:1}
 .frame-wrap .in-f img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .frame-wrap .in-f img:not([src]),.frame-wrap .in-f img[src=""]{display:none}
 .frame-wrap .in-f .ph{display:flex;flex-direction:column;align-items:center}
@@ -330,12 +330,13 @@ html.revealing .hero .inside{animation:insideReveal 1.5s var(--ease-out) 2.7s bo
 
 
 /* ---- Chérifa : ajouts ---- */
-.scene .mariee{width:33%;bottom:0}
-.scrollhint{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;align-items:center;gap:2px;
-  font-family:'Aref Ruqaa',serif;font-size:1rem;color:#f3dca6;text-shadow:0 2px 10px rgba(0,0,0,.75);pointer-events:none;opacity:0;transition:opacity .6s}
+.scene .mariee{width:31%;bottom:0}
+.scrollhint{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;align-items:center;gap:0;
+  padding:8px 20px 6px;border-radius:22px;background:#7a1327;border:1px solid rgba(243,220,166,.55);box-shadow:0 6px 18px rgba(0,0,0,.35);
+  font-family:'Aref Ruqaa',serif;font-size:1.05rem;line-height:1.4;color:#f6e7c4;pointer-events:none;opacity:0;transition:opacity .6s}
 .scrollhint.on{opacity:1}
-.scrollhint svg{width:30px;height:30px;stroke:#f3dca6;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6));animation:blinkdown 1.4s ease-in-out infinite}
-.scrollhint svg+svg{margin-top:-20px;animation-delay:.2s}
+.scrollhint svg{width:24px;height:24px;stroke:#f6e7c4;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;animation:blinkdown 1.4s ease-in-out infinite}
+.scrollhint svg+svg{margin-top:-16px;animation-delay:.2s}
 @keyframes blinkdown{0%,100%{opacity:.15;transform:translateY(-4px)}50%{opacity:1;transform:translateY(4px)}}
 html.lock .scrollhint{display:none}
 .merci{padding:10px 26px 6px;text-align:center}
@@ -452,7 +453,7 @@ html.lock .scrollhint{display:none}
   </div>
   <div class="scene">
     <span class="floor"></span>
-    <img class="mariee" src="/media/x/cherifa-mariee.webp" alt="" width="545" height="1200">
+    <img class="mariee" src="/media/x/cherifa-mariee-2.webp" alt="" width="544" height="1200">
   </div>
 </header>
 
@@ -473,7 +474,7 @@ html.lock .scrollhint{display:none}
     <p class="caps rv">الموعد</p>
     <div class="frame-wrap rv">
       <img src="/media/x/5c8e51b9391911.webp" alt="" width="620" height="953">
-      <div class="in-f"><img data-farha-photo="Photo de la mariée (dans le cadre)" alt=""><span class="ph"><span class="d1l" data-fname></span><span class="d2l" data-fdate></span></span></div>
+      <div class="in-f"><img data-farha-photo="Photo de la mariée (dans le cadre)" src="/media/x/cherifa-portrait.webp" alt="" width="480" height="640"><span class="ph" hidden><span class="d1l" data-fname></span><span class="d2l" data-fdate></span></span></div>
     </div>
     <h2 class="t rv" data-date-full style="margin-top:12px">السبت 26 أوت 2027</h2>
     <div class="cd rv d1" id="cd"></div>
@@ -762,7 +763,7 @@ const CONFIG = {
 </script>
 
 <div class="scrollhint" id="scrollHint" aria-hidden="true"><span>اسحب لتحت</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
-<button type="button" id="musicBtn" aria-label="الموسيقى" hidden>♫</button>
+<button type="button" id="musicBtn" aria-label="الموسيقى">♫</button>
 <div id="ytbox" aria-hidden="true"><div id="ytplayer"></div></div>
 <script>
 /* lien du bouton « دعوة العرس » */
@@ -777,18 +778,20 @@ const CONFIG = {
   if(!ID)return;
   window.onYouTubeIframeAPIReady=function(){
     player=new YT.Player("ytplayer",{width:200,height:200,videoId:ID,
-      playerVars:{start:START,autoplay:0,controls:0,playsinline:1,loop:1,playlist:ID,rel:0},
-      events:{onReady:function(){ready=true;if(want)go()},
+      playerVars:{start:START,autoplay:1,controls:0,playsinline:1,loop:1,playlist:ID,rel:0},
+      events:{onReady:function(){ready=true;go()},
         onStateChange:function(e){if(e.data===YT.PlayerState.ENDED){player.seekTo(START,true);player.playVideo()}ui()}}});
   };
   var s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s);
-  function ui(){var on=player&&player.getPlayerState&&player.getPlayerState()===1;btn.textContent=on?"♫":"🔇";btn.style.opacity=on?"1":".75"}
-  function go(){if(!ready||off)return;try{player.setVolume(85);player.playVideo()}catch(e){}btn.hidden=false;setTimeout(ui,800)}
+  function ui(){var on=!off;btn.textContent=on?"♫":"🔇";btn.style.opacity=on?"1":".75"}
+  function playing(){return player&&player.getPlayerState&&player.getPlayerState()===1}
+  function go(){if(!ready||off||playing())return;try{player.unMute();player.setVolume(85);player.playVideo()}catch(e){}setTimeout(ui,800)}
   function start(){want=true;go()}
   var env=document.getElementById("env");
   if(env){env.addEventListener("click",start);env.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" ")start()})}
-  document.addEventListener("touchend",function once(){if(!document.documentElement.classList.contains("lock")){start();document.removeEventListener("touchend",once)}},{passive:true});
-  btn.addEventListener("click",function(){if(!ready)return;if(player.getPlayerState()===1){off=true;player.pauseVideo()}else{off=false;player.playVideo()}setTimeout(ui,300)});
+  /* lecture par défaut : on relance à chaque geste de l'invité tant que la musique ne joue pas (les navigateurs exigent un geste) */
+  ["pointerdown","touchend","click","keydown"].forEach(function(t){document.addEventListener(t,function(e){if(e.target===btn)return;if(!off&&!playing())start()},{passive:true,capture:true})});
+  btn.addEventListener("click",function(){off=!off;if(ready){if(off)player.pauseVideo();else{player.unMute();player.playVideo()}}ui()});
 })();
 </script>
 </body>
