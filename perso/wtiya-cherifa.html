@@ -331,23 +331,23 @@ html.revealing .hero .inside{animation:insideReveal 1.5s var(--ease-out) 2.7s bo
 
 /* ---- Chérifa : ajouts ---- */
 .scene .mariee{width:31%;bottom:0}
-.scrollhint{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;align-items:center;gap:0;
-  padding:8px 20px 6px;border-radius:22px;background:#7a1327;border:1px solid rgba(243,220,166,.55);box-shadow:0 6px 18px rgba(0,0,0,.35);
+.scrollhint{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;display:flex;flex-direction:row;align-items:center;gap:10px;white-space:nowrap;
+  padding:8px 16px;border-radius:0;background:#7a1327;border:1px solid rgba(243,220,166,.55);box-shadow:0 6px 18px rgba(0,0,0,.35);
   font-family:'Aref Ruqaa',serif;font-size:1.05rem;line-height:1.4;color:#f6e7c4;pointer-events:none;opacity:0;transition:opacity .6s}
 .scrollhint.on{opacity:1}
 .scrollhint svg{width:24px;height:24px;stroke:#f6e7c4;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;animation:blinkdown 1.4s ease-in-out infinite}
-.scrollhint svg+svg{margin-top:-16px;animation-delay:.2s}
+.scrollhint svg+svg{animation-delay:.35s}
 @keyframes blinkdown{0%,100%{opacity:.15;transform:translateY(-4px)}50%{opacity:1;transform:translateY(4px)}}
 html.lock .scrollhint{display:none}
 .merci{padding:10px 26px 6px;text-align:center}
 .merci .t{font-family:'Aref Ruqaa',serif;font-size:1.7rem;color:var(--bord,#7a1327);margin:0 0 10px}
 .merci p{font-family:'Amiri','Aref Ruqaa',serif;font-size:1.15rem;line-height:2;color:#5a3a32;max-width:340px;margin:0 auto}
-.toWedding{margin:26px auto 6px;max-width:340px;padding:24px 20px 22px;border-radius:18px;text-align:center;
+.toWedding{margin:26px auto 6px;max-width:340px;padding:24px 20px 22px;border-radius:0;text-align:center;
   background:linear-gradient(160deg,#7a1327,#4a0916);color:#f7e4b0;box-shadow:0 18px 40px rgba(74,9,22,.28);border:1px solid rgba(243,220,166,.35)}
 .toWedding .k{font-family:'Jost',sans-serif;font-size:.68rem;letter-spacing:.32em;opacity:.8}
 .toWedding h3{font-family:'Aref Ruqaa',serif;font-weight:700;font-size:1.55rem;margin:8px 0 6px;color:#f7e4b0}
 .toWedding p{font-family:'Amiri',serif;font-size:1.05rem;line-height:1.9;margin:0 0 16px;color:rgba(247,228,176,.9)}
-.toWedding a{display:inline-flex;align-items:center;gap:8px;padding:13px 26px;border-radius:999px;background:linear-gradient(180deg,#f3dca6,#c9a24a);color:#4a0916;
+.toWedding a{display:inline-flex;align-items:center;gap:8px;padding:13px 26px;border-radius:0;background:linear-gradient(180deg,#f3dca6,#c9a24a);color:#4a0916;
   font-family:'Aref Ruqaa',serif;font-weight:700;font-size:1.1rem;text-decoration:none;box-shadow:0 8px 20px rgba(0,0,0,.25)}
 #musicBtn{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:14px;z-index:70;width:42px;height:42px;border-radius:50%;border:1px solid rgba(243,220,166,.6);
   background:rgba(74,9,22,.75);color:#f3dca6;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(4px)}
@@ -762,7 +762,7 @@ const CONFIG = {
 })();
 </script>
 
-<div class="scrollhint" id="scrollHint" aria-hidden="true"><span>اسحب لتحت</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
+<div class="scrollhint" id="scrollHint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><span>اسحب لتحت</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
 <button type="button" id="musicBtn" aria-label="الموسيقى">♫</button>
 <div id="ytbox" aria-hidden="true"><div id="ytplayer"></div></div>
 <script>
