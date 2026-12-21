@@ -158,6 +158,11 @@
     },
     {
       "source": "/invitation/wtiya-cherifa",
+      "has": [{ "type": "header", "key": "user-agent", "value": "(?i).*(whatsapp|facebookexternalhit|facebot|telegrambot|twitterbot|linkedinbot|slackbot|discordbot|skypeuripreview|viber).*" }],
+      "destination": "/perso/wtiya-cherifa-og.html"
+    },
+    {
+      "source": "/invitation/wtiya-cherifa",
       "destination": "/perso/wtiya-cherifa.html"
     },
     {
