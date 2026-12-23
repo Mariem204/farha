@@ -8,7 +8,8 @@ const PAGES = {
   'wtiya-nesrine': { to: 'Nesrinetahari5@gmail.com', title: 'Wtiya de Nesrine', rsvp: true },
   'houssem-et-amel': { to: 'amalbensalem058@gmail.com', title: 'Mariage de Houssem & Amel', rsvp: true },
   'tadhkira-dhahab': { to: 'maryemayadi05@gmail.com', title: 'Tadhkira Dhahab — Salem Bouarada · 20 décembre 2026', rsvp: true },
-  'wtiya-cherifa': { to: 'maryemayadi05@gmail.com', title: 'Wtiya de Chérifa · 23 mai 2027', rsvp: true }
+  'wtiya-cherifa': { to: 'maryemayadi05@gmail.com', title: 'Wtiya de Chérifa · 23 mai 2027', rsvp: true },
+  'fin-annee-sahara-beach': { to: 'maryemayadi05@gmail.com', title: 'Soirée de fin d’année · Sahara Beach · 31 décembre 2026', rsvp: true }
 };
 const MAX_PER_IP_10_MIN = 6;
 const recent = new Map();
