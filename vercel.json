@@ -157,6 +157,15 @@
       "destination": "/perso/oussema-et-nesrine.html"
     },
     {
+      "source": "/invitation/fin-annee-sahara-beach",
+      "has": [{ "type": "header", "key": "user-agent", "value": "(?i).*(whatsapp|facebookexternalhit|facebot|telegrambot|twitterbot|linkedinbot|slackbot|discordbot|skypeuripreview|viber).*" }],
+      "destination": "/perso/fin-annee-sahara-beach-og.html"
+    },
+    {
+      "source": "/invitation/fin-annee-sahara-beach",
+      "destination": "/perso/fin-annee-sahara-beach.html"
+    },
+    {
       "source": "/invitation/wtiya-cherifa",
       "has": [{ "type": "header", "key": "user-agent", "value": "(?i).*(whatsapp|facebookexternalhit|facebot|telegrambot|twitterbot|linkedinbot|slackbot|discordbot|skypeuripreview|viber).*" }],
       "destination": "/perso/wtiya-cherifa-og.html"
