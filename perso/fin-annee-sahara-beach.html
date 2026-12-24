@@ -199,7 +199,13 @@ footer .by b{color:var(--gold)}
 #musicBtn span{font-size:.95rem;line-height:1}
 @keyframes mpulse{0%,100%{box-shadow:0 0 0 0 rgba(241,200,106,.55)}50%{box-shadow:0 0 0 8px rgba(241,200,106,0)}}
 @media (prefers-reduced-motion:reduce){#musicBtn.ask{animation:none}}
-#ytbox{position:fixed;left:-9999px;top:0;width:200px;height:200px;overflow:hidden}
+#ytsheet{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:80;width:min(92vw,360px);padding:12px;border-radius:14px;
+  background:rgba(10,18,48,.97);border:1px solid rgba(241,200,106,.55);box-shadow:0 18px 40px rgba(0,0,0,.45);transform:translate(-50%,calc(100% + 60px));transition:transform .45s cubic-bezier(.2,.7,.3,1)}
+#ytsheet.on{transform:translate(-50%,0)}
+#ytsheet .yth{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 10px;color:rgba(241,200,106,.55);font-family:'Amiri',serif;font-size:1.02rem;line-height:1.4}
+#ytsheet .yth button{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(241,200,106,.55);background:transparent;color:rgba(241,200,106,.55);font-size:16px;cursor:pointer}
+#ytsheet .ytf{position:relative;width:100%;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000}
+#ytsheet .ytf iframe,#ytsheet .ytf>div{position:absolute;inset:0;width:100%;height:100%}
 </style>
 </head>
 <body>
@@ -357,7 +363,7 @@ footer .by b{color:var(--gold)}
 
 
 <button type="button" id="musicBtn" aria-label="الموسيقى">♫</button>
-<div id="ytbox" aria-hidden="true"><div id="ytplayer"></div></div>
+<div id="ytsheet" role="dialog" aria-label="الموسيقى"><p class="yth"><span>اضغط ▶ باش تسمع الموسيقى</span><button type="button" id="ytclose" aria-label="سكّر">✕</button></p><div class="ytf"><div id="ytplayer"></div></div></div>
 <script>
 /* À modifier facilement : date et heure de la soirée (heure de Tunis) */
 var CONFIG={
@@ -450,27 +456,38 @@ var CONFIG={
       '<ellipse cx="20" cy="20" rx="16" ry="19" fill="'+c[0]+'"/><path d="M17 38l3 4 3-4z" fill="'+c[1]+'"/><ellipse cx="14" cy="13" rx="4" ry="6" fill="rgba(255,255,255,.45)" transform="rotate(-20 14 13)"/></svg></span>';}
   box.innerHTML=h;})();
 
-/* musique YouTube : les navigateurs exigent un toucher de l'invité ; tant qu'elle ne joue pas, le bouton affiche « شغّل الموسيقى » */
+/* musique YouTube : on tente de la lancer au toucher de l'invité (Android, ordinateur).
+   Sur iPhone, Safari n'accepte le son que si l'on touche le lecteur YouTube lui-même :
+   on affiche alors un petit lecteur en bas « اضغط ▶ », qui se range tout seul dès que la musique joue. */
 (function(){
-  var ID=CONFIG.youtubeId,START=CONFIG.youtubeStart||0,btn=document.getElementById("musicBtn"),player=null,ready=false,off=false;
-  if(!ID){btn.hidden=true;return}
+  var ID=CONFIG.youtubeId,START=CONFIG.youtubeStart||0,btn=document.getElementById("musicBtn"),sheet=document.getElementById("ytsheet"),player=null,ready=false,off=false,asked=false;
+  if(!ID){btn.hidden=true;sheet.hidden=true;return}
+  var IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
   window.onYouTubeIframeAPIReady=function(){
-    player=new YT.Player("ytplayer",{width:200,height:200,videoId:ID,
-      playerVars:{start:START,autoplay:1,controls:0,playsinline:1,loop:1,playlist:ID,rel:0},
-      events:{onReady:function(){ready=true;go()},
-        onStateChange:function(e){if(e.data===YT.PlayerState.ENDED){player.seekTo(START,true);player.playVideo()}ui()}}});
+    player=new YT.Player("ytplayer",{width:"100%",height:"100%",videoId:ID,
+      playerVars:{start:START,autoplay:0,controls:1,playsinline:1,loop:1,playlist:ID,rel:0,modestbranding:1},
+      events:{onReady:function(){ready=true;ui()},
+        onStateChange:function(e){if(e.data===YT.PlayerState.ENDED){player.seekTo(START,true);player.playVideo()}
+          if(e.data===1){off=false;try{if(player.isMuted())player.unMute();player.setVolume(85)}catch(x){}if(audible())setTimeout(hide,900)}ui()}}});
   };
   var sc=document.createElement("script");sc.src="https://www.youtube.com/iframe_api";document.head.appendChild(sc);
   function playing(){return !!(player&&player.getPlayerState&&player.getPlayerState()===1)}
   function muted(){try{return player.isMuted()}catch(e){return true}}
   function audible(){return playing()&&!muted()}
+  function show(){asked=true;sheet.classList.add("on")}
+  function hide(){sheet.classList.remove("on")}
   function ui(){var on=!off&&audible();btn.classList.toggle("ask",!off&&!on);
-    btn.innerHTML=off?"🔇":on?"♫":"♫<span>شغّل الموسيقى</span>";btn.setAttribute("aria-label",off?"شغّل الموسيقى":on?"وقّف الموسيقى":"شغّل الموسيقى")}
-  function go(){if(!ready||off)return;try{player.unMute();player.setVolume(85);if(!playing())player.playVideo()}catch(e){}setTimeout(ui,400);setTimeout(ui,1500)}
-  /* chaque toucher (pas le défilement seul) relance la musique tant qu'on ne l'entend pas */
-  ["pointerup","touchend","click","keydown"].forEach(function(t){document.addEventListener(t,function(e){if(btn.contains(e.target))return;if(!off&&!audible())go()},{passive:true,capture:true})});
+    btn.innerHTML=off?"🔇":on?"♫":"♫<span>شغّل الموسيقى</span>";btn.setAttribute("aria-label",on?"وقّف الموسيقى":"شغّل الموسيقى")}
+  function tryPlay(){if(!ready||off||audible())return;
+    if(IOS){if(!asked)show();return}
+    try{player.unMute();player.setVolume(85);if(!playing())player.playVideo()}catch(e){}
+    setTimeout(function(){ui();if(!audible()&&!asked)show()},1500)}
+  /* premier toucher sur la page (pas le défilement seul) */
+  ["pointerup","touchend","click","keydown"].forEach(function(t){document.addEventListener(t,function(e){if(btn.contains(e.target)||sheet.contains(e.target))return;tryPlay()},{passive:true,capture:true})});
   btn.addEventListener("click",function(){
-    if(off||!audible()){off=false;go()}else{off=true;try{player.pauseVideo()}catch(e){}}ui()});
+    if(audible()&&!off){off=true;try{player.pauseVideo()}catch(e){}ui();return}
+    off=false;asked=false;if(IOS){show();return}tryPlay()});
+  document.getElementById("ytclose").addEventListener("click",hide);
   ui();
 })();
 </script>
