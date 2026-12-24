@@ -6,6 +6,7 @@
  var LABEL='Création sur mesure',NOTE='Création réalisée sur mesure pour un client. Elle est présentée en exemple : ce modèle ne peut pas être personnalisé ni commandé.';
  function ro(t){return !!(t&&t.readonly)}
  if(typeof FARHA_COLLECTION_TAGLINES==='object'&&!FARHA_COLLECTION_TAGLINES.Business)FARHA_COLLECTION_TAGLINES.Business='Lancements, signatures et événements pro';
+ if(typeof FARHA_COLLECTION_TAGLINES==='object'&&!FARHA_COLLECTION_TAGLINES['Fin d’année'])FARHA_COLLECTION_TAGLINES['Fin d’année']='Réveillons et soirées du Nouvel An';
 
  // cartes : « Création sur mesure » à la place du prix
  var card=farhaTemplateCard;
